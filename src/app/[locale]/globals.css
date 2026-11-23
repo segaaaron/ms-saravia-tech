@@ -129,9 +129,12 @@ body {
 }
 
 /* ===========================================================================
-   Agent Runtime — único elemento con preserve-3d del sitio (direccion-visual.md v2 § 14.3,
-   confirmado único en v3 § 4/5: el panel de /services/ai-agents es la versión PLANA, 2×2, sin
-   perspective/preserve-3d — ver ese componente). Pose de reposo visible sin JS y con movimiento
+   Agent Runtime — primero de los DOS elementos con preserve-3d del sitio (direccion-visual.md
+   v2 § 14.3 fijaba "único"; el dueño lo reabrió 2026-11-23 pidiendo explícitamente "3D si
+   gusta" tras ver Work.tsx en vivo — ver `.work-frame-3d` más abajo para el segundo. El panel de
+   /services/ai-agents SIGUE siendo la versión PLANA, 2×2, sin perspective/preserve-3d — ver ese
+   componente: la regla que no cambió es "no reusar el 3D del hero fuera del hero por comodidad",
+   no "solo uno en todo el sitio"). Pose de reposo visible sin JS y con movimiento
    reducido: el HTML del servidor ya pinta las 4 capas en su sitio final (ver
    AgentRuntimeStack.tsx), estas reglas solo añaden la SECUENCIA de entrada.
 
@@ -206,6 +209,25 @@ body {
     animation: none !important;
   }
   .agent-log-line { opacity: 1 !important; transform: none !important; }
+}
+
+/* ===========================================================================
+   Work — segundo y último elemento con preserve-3d del sitio (ver la nota junto a
+   `.agent-stack` arriba). Marco en el que se enmarca el entregable real de cada caso (Work.tsx:
+   ShotSkeleton/PhoneSkeleton): una inclinación fija que se endereza al pasar el ratón, igual
+   mecanismo que Agent Runtime (perspective + transform 3D, sin three.js, sin bucle infinito).
+   Sin `prefers-reduced-motion` no hay secuencia que desactivar porque la inclinación es una
+   POSE, no una animación — igual que la pose de reposo del Agent Runtime, se desactiva solo la
+   transición de enderezado para quien pide menos movimiento. */
+.work-frame { perspective: 1200px; }
+.work-frame-3d {
+  transform: rotateY(-7deg) rotateX(3deg);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .work-frame-3d { transform: rotateY(0deg) rotateX(0deg) scale(1.02); }
+
+@media (prefers-reduced-motion: reduce) {
+  .work-frame-3d { transition: none; }
 }
 
 /* El fallback sin JS para las secciones `whileInView` de framer-motion vive en un <noscript>
