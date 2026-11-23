@@ -41,7 +41,8 @@ Capturas con Chrome headless a 1440 px sobre `pnpm dev` el 2026-11-22 (no se gua
 
 Lo que **sí** funciona y se conserva: el contenido técnico de las páginas interiores (RAG, evals,
 recall@k, idempotencia) es el mejor activo de marca del sitio, y la v3 lo pone en primer plano; el sistema
-de color por servicio (significa algo); el CTA índigo (R2); el 3D único y explicativo (§ 14 v2); el
+de color por servicio (significa algo); el CTA índigo (R2); el 3D CSS explicativo (§ 14 v2 —
+autorizado un segundo uso en Work el 2026-11-23, ver nota más abajo); el
 trabajo de accesibilidad ya medido.
 
 ### 0.2 Qué es «Plano vivo» en una frase
@@ -137,7 +138,8 @@ contra R3 (First Load ≤ 199–210 kB). **Plan B ya decidido:** si no cabe, Mon
   vivo o diagrama fijo en SVG. Capturas disponibles: `public/showcase/thumbs/` (aura, pulse-landing,
   vesper-dashboard, vesper-store). Prohibido: stock, cerebros, robots, grafos de nodos decorativos.
 - **Imágenes generadas:** esta dirección **no necesita** imágenes ni renders generados para el sitio: el
-  objeto 3D es CSS (v2 § 14) y el resto son capturas reales. Si `equipo:disenador` justifica un render,
+  objeto 3D es CSS (v2 § 14; segundo uso autorizado en Work, ver nota al final de § 1) y el resto son
+  capturas reales. Si `equipo:disenador` justifica un render,
   el canal fijado por el dueño (2026-11-22) es **Gemini en gemini.google.com vía claude-in-chrome**, no
   nanobanana, y nunca como relleno ni sustituto de una captura de cliente.
 - **Movimiento:** tokens y movimiento reducido de v2 § 8, sin cambios. Un solo momento orquestado por
@@ -160,7 +162,7 @@ Cada puerta convierte sola (brief § 2.3). Todas: 390 y 1440 px, en y es; las de
 | Plantilla | Campo de color | Jerarquía y forma | Estados que hay que dibujar |
 |---|---|---|---|
 | **Home** (re-piel) | lima en el hero | Hero como la lámina; datos duros dentro del lead (sin tira de cifras). Servicios: lista editorial (ya está) con barra de 6 px del color. Trabajo: 3 bandas a sangre alternas, una por caso, en su color. Demos: tira de capturas sin etiquetas mono. Estimador: tarjeta blanca sobre campo **sun** (sin lavanda). Pie índigo | Pila del agente sin JS y con movimiento reducido; caso sin permiso de captura |
-| **/services/[service]** ×4 | el del servicio | Cabecera: h1 + intro a la izquierda, a la derecha el campo con la cosa real (saas: captura vesper-dashboard; ai-agents: panel de registro **plano** — el 3D es único en el sitio, v2 § 14.3.12; mobile-apps: captura en marco de teléfono; tech-consulting: diagrama fijo SVG de arquitectura). 6 capacidades como lista de 2 columnas con regla de 4 px del color, no tarjetas. 4 pasos numerados (secuencia real). Stack agrupado en texto con encabezados de grupo en tipo normal. Entregables con check. 4 FAQ visibles (R7). CTA | Sin demos ni trabajos relacionados (bloques opcionales: la página no deja hueco); texto español más largo a 320 px |
+| **/services/[service]** ×4 | el del servicio | Cabecera: h1 + intro a la izquierda, a la derecha el campo con la cosa real (saas: captura vesper-dashboard; ai-agents: panel de registro **plano** — el 3D no se reusa aquí por comodidad, v2 § 14.3.12; mobile-apps: captura en marco de teléfono; tech-consulting: diagrama fijo SVG de arquitectura). 6 capacidades como lista de 2 columnas con regla de 4 px del color, no tarjetas. 4 pasos numerados (secuencia real). Stack agrupado en texto con encabezados de grupo en tipo normal. Entregables con check. 4 FAQ visibles (R7). CTA | Sin demos ni trabajos relacionados (bloques opcionales: la página no deja hueco); texto español más largo a 320 px |
 | **/solutions/[industry]** ×4 | ninguno propio; las demos van sobre el color del servicio que las construye | Público PyME desde anuncios Meta (supuesto: móvil). CTA arriba, 5 viñetas en lenguaje llano, 1–3 demos grandes, 4 FAQ visibles, CTA | 1 sola demo; demo caída (enlace a la galería) |
 | **/nearshore** | ninguno; tabla en blanco sobre porcelana | Tabla 3 modelos × 7 filas: en escritorio tabla real con nuestra columna marcada por borde índigo 2 px; **a menos de 768 px, 7 bloques (uno por criterio) con los 3 modelos dentro**, sin pestañas ni scroll lateral (no se oculta información). 6 motivos en lista, no tarjetas. 6 FAQ. CTA | Texto español largo a 320 px; «Get a free estimate» con dos destinos (brief § 3.3, pendiente del dueño) |
 | **/work** | color de cada caso | 3 bandas a sangre: color del caso + captura (o, sin permiso, nombre del caso en display grande + alcance y año). Sector en tipo normal, no mono | Caso «Coming soon» (NOVA) sin enlace muerto |
@@ -221,7 +223,14 @@ cabecera de servicio.
    expandida + el color de servicio a sangre detrás de cosas reales.
 4. ¿Algo repetido por comodidad? El riesgo es repetir el «campo + objeto» en las 9 plantillas. Por eso
    solo lo llevan home, servicio, caso y estimador; nearshore, solutions y blog son tipográficas.
-5. ¿Algo pedido que perjudica? Ninguno nuevo. Recordatorio: el 3D sigue siendo uno solo (v2 § 14).
+5. ¿Algo pedido que perjudica? Ninguno nuevo.
+
+**Nota 2026-11-23:** el dueño pidió explícitamente más imágenes/animación/3D "si gusta" tras ver el
+Home en vivo. Se autorizó un **segundo** uso del 3D CSS (perspective+transform, sin three.js, sin
+bucle infinito) en `Work.tsx` para enmarcar el trabajo real — acotado a eso, no decorativo. La regla
+de "3D único" de v2 § 14 queda reinterpretada como "3D acotado a enmarcar entregables reales, nunca
+decorativo ni en bucle", no como "un solo lugar en todo el sitio". El panel de `/services/ai-agents`
+sigue plano por decisión aparte (no reusar el 3D del hero por comodidad).
 
 ## 9. Validación pendiente («aproximación, no validado»)
 
