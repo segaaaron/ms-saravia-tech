@@ -19,6 +19,10 @@ export default function AnimatedCounter({ to, from = 0, suffix = '', prefix = ''
 
   useEffect(() => {
     if (!isInView) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(to)
+      return
+    }
     const start = Date.now()
     const step = () => {
       const elapsed = Date.now() - start

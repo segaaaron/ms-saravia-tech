@@ -1,5 +1,4 @@
 import { Toaster } from 'sonner'
-import dynamic from 'next/dynamic'
 // Navbar and Footer are imported from components (written by other agents)
 import Navbar from '@/components/nav/Navbar'
 import Footer from '@/components/sections/Footer'
@@ -10,10 +9,11 @@ import JsonLd from '@/components/seo/JsonLd'
 // (site) y (demos)). Vive en el grupo (site) para NO envolver a las demos, que tienen su propio
 // chrome en (demos). El <html>/<body> es compartido con (demos) → soft-nav site↔demo.
 
-// Decorative-only WebGL particles: defer to client, keep out of SSR/LCP path.
-const InteractiveParticles = dynamic(
-  () => import('@/components/fx/InteractiveParticles'),
-)
+// InteractiveParticles (WebGL decorativo) quitado: el brief del rediseño lo prohíbe
+// explícitamente y este layout envuelve TODAS las páginas de (site), home incluida — no hay
+// forma de sacarlo solo de home sin leer la ruta aquí. Las páginas interiores (nearshore/
+// services/solutions/work/blog) quedan sin partículas también; si alguna las necesitara de
+// vuelta sería una decisión de producto nueva, no una omisión.
 
 export default async function SiteLayout({
   children,
@@ -26,7 +26,6 @@ export default async function SiteLayout({
   return (
     <>
       <JsonLd locale={locale} />
-      <InteractiveParticles />
       <Navbar />
       <main>{children}</main>
       <Footer />

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Space_Grotesk, Inter } from 'next/font/google'
+import { Mona_Sans } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages } from 'next-intl/server'
 import './globals.css'
@@ -12,17 +12,16 @@ import LazyMotionProvider from '@/components/fx/LazyMotionProvider'
 // rompa la hidratación entre dos <html>). Antes /demos tenía su propio root layout — de ahí el
 // hard-nav obligado y los parches `hardNav`/`crossesRootLayout` que ya se eliminaron.
 
-const spaceGrotesk = Space_Grotesk({
+// Dirección v3 "Plano vivo" (docs/diseno/direccion-visual-v3-2026-11-22.md § 2): UNA sola
+// familia variable (ejes wdth 75-125, wght 200-900 — confirmado en el font-data.json de
+// Next 15.3.2) sustituye a Bricolage Grotesque + Inter. `display: 'swap'`, subset latin,
+// mismo patrón que las fuentes que reemplaza. Riesgo R3 (First Load ≤199-210kB): si
+// `equipo:qa` mide que el archivo de dos ejes empuja el First Load sobre el umbral, el plan
+// B ya decidido es Mona Sans solo en titulares + Inter en cuerpo — no activado aquí porque
+// no hay medición que lo exija todavía.
+const monaSans = Mona_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
-})
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-inter',
+  variable: '--font-mona-sans',
   display: 'swap',
 })
 
@@ -120,11 +119,23 @@ export default async function RootLayout({
   const { locale } = await params
   const messages = await getMessages()
   return (
-    <html lang={locale} className={`${spaceGrotesk.variable} ${inter.variable}`}>
+    <html lang={locale} className={monaSans.variable}>
       {/* Umami (+ GA4 opt-in) una sola vez en el root: cubre tanto (site) como (demos). Antes las
           demos tenían su propio <Analytics/> en su root layout aparte; al unificar, este único
           montaje registra los pageviews de todo el árbol. */}
       <body suppressHydrationWarning>
+        {/* Sin JS: los `m.div` con `initial="hidden"`/`whileInView="visible"` (lib/motion.ts)
+            renderizan su estado "hidden" como `style="opacity:0;..."` en el HTML servido por
+            Next — eso lo hace React en el servidor, no el navegador, así que ocurre aunque el
+            cliente nunca hidrate. Sin hidratación nadie dispara `whileInView` y el título/
+            párrafo de cada sección (About, Services, Work, Faq, Contact...) queda invisible
+            para siempre. `<noscript>` solo se evalúa cuando el scripting está desactivado:
+            fuerza opacity:1 y anula el transform de entrada sin tocar a quien sí tiene JS (la
+            regla ni se parsea con JS activo). No toca el backdrop/drawer móvil del Navbar —
+            esos usan clases Tailwind (`opacity-0`), no `style=`. */}
+        <noscript>
+          <style>{'[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important;transform:none!important}'}</style>
+        </noscript>
         <Analytics />
         {/* Provider de next-intl en la RAÍZ compartida: así lo heredan AMBOS grupos, (site) y
             (demos). Los client components de demos (el Link locale-aware de @/i18n/navigation en

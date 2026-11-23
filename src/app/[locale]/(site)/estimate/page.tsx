@@ -60,10 +60,11 @@ export default async function EstimatePage({
 
   return (
     <>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24" style={{ background: 'var(--color-porcelain)' }}>
         <Link
           href={home}
-          className="inline-flex items-center gap-1.5 rounded-sm text-sm text-white/45 transition-colors hover:text-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#6366F1]"
+          className="inline-flex items-center gap-1.5 rounded-sm text-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ color: 'var(--color-ink-600)' }}
         >
           <ArrowLeft size={15} />
           {tCrumb('home')}

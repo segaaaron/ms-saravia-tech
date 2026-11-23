@@ -5,7 +5,6 @@ import { useTranslations, useLocale } from 'next-intl'
 import Link from 'next/link'
 import MagneticButton from '@/components/ui/MagneticButton'
 import LocaleToggle from './LocaleToggle'
-import NavCircuit from './NavCircuit'
 import { cn } from '@/lib/utils'
 import { track, umamiAttrs } from '@/lib/analytics'
 import { Menu, X } from 'lucide-react'
@@ -207,46 +206,44 @@ export default function Navbar() {
   return (
     <>
       <m.header
-        className={cn(
-          // transition-colors, no transition-all: con `all` el navegador interpolaba también el
-          // backdrop-filter, o sea medio segundo de blur a pantalla completa recalculado por
-          // frame justo mientras el drawer anima.
-          'fixed top-0 left-0 right-0 z-50 transition-colors duration-300',
-          scrolled && 'backdrop-blur-md'
-        )}
+        // canvas sólido SIEMPRE (direccion-visual.md § 4.5.6: "El nav es canvas sólido; al
+        // hacer scroll gana shadow-1 y la línea inferior"), no transparente-sobre-hero: con
+        // texto oscuro sobre un hero claro, un nav transparente se volvía ilegible.
+        className="fixed top-0 left-0 right-0 z-50 transition-shadow duration-300"
         style={{
-          backgroundColor: scrolled ? 'rgba(5,6,10,0.85)' : 'transparent',
-          // El header es z-50 y pinta ENCIMA del backdrop (z-40): un pan que empieza en esta
-          // franja de 64px a ancho completo nunca toca el backdrop y llegaba al scroller del
-          // documento. `touch-action` solo aplica al elemento donde ARRANCA el gesto, así que
-          // el bloqueo hay que replicarlo aquí. Mismo motivo en el botón hamburguesa.
+          backgroundColor: 'var(--color-porcelain)',
+          boxShadow: scrolled ? '0 1px 2px rgb(27 25 64 / 0.06)' : 'none',
           touchAction: mobileOpen ? 'none' : undefined,
         }}
       >
         {/* Border bottom that appears on scroll */}
         <m.div
-          className="absolute bottom-0 left-0 right-0 h-px bg-white/[0.06]"
-          style={{ opacity: borderOpacity }}
+          className="absolute bottom-0 left-0 right-0 h-px"
+          style={{ opacity: borderOpacity, background: 'var(--color-line)' }}
         />
 
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3" aria-label="MS Tech Stack">
-            <NavCircuit size={38} />
-            <span className="font-display font-semibold text-[15px] sm:text-[17px] tracking-tight text-[#EEF3F8]">
-              MS<span className="hidden sm:inline font-normal text-[#8896A6]"> Tech Stack</span>
+          <Link href="/" className="flex items-center gap-2.5" aria-label="MS Tech Stack">
+            <span className="font-display font-extrabold text-[15px] sm:text-[17px] tracking-tight" style={{ color: 'var(--color-ink-900)' }}>
+              MS<span className="hidden sm:inline font-normal" style={{ color: 'var(--color-ink-600)' }}> Tech Stack</span>
             </span>
+            <span className="w-2 h-2 rounded-full" style={{ background: 'var(--color-lime-400)' }} aria-hidden />
           </Link>
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-8" aria-label={t('aria')}>
             {NAV_LINKS.map((link) => {
-              const className =
-                'text-sm text-white/60 hover:text-white transition-colors duration-200 font-medium relative group'
+              const className = 'text-sm transition-colors duration-200 font-medium relative group'
               const inner = (
                 <>
-                  {t(link.key)}
-                  <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-gradient-to-r from-cyan-400 to-violet-500 group-hover:w-full transition-all duration-300" />
+                  <span style={{ color: 'var(--color-ink-600)' }} className="group-hover:text-[var(--color-ink-900)] transition-colors duration-200">
+                    {t(link.key)}
+                  </span>
+                  <span
+                    className="absolute -bottom-0.5 left-0 w-0 h-px group-hover:w-full transition-all duration-300"
+                    style={{ background: 'var(--color-indigo-700)' }}
+                  />
                 </>
               )
               // Todo con <Link> soft-nav: anclas, rutas in-locale y /demos comparten ahora el
@@ -259,17 +256,20 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right side: locale toggle + CTA */}
+          {/* Right side: locale toggle + CTA.
+              Outline, no relleno (direccion-visual.md § 10.5: UN solo CTA índigo relleno por
+              vista; el relleno vive en el Hero). Sin esto, nav + hero mostraban DOS botones
+              índigo sólidos a la vez sobre el pliegue en 1440×900. */}
           <div className="hidden lg:flex items-center gap-4">
             <LocaleToggle />
-            <MagneticButton
-              variant="primary"
+            <Link
               href={ctaHref}
-              className="text-xs px-5 py-2.5"
-              dataUmami={umamiAttrs('cta-click', { placement: 'nav', target: 'contact' })}
+              className="text-xs font-semibold px-5 py-2.5 rounded-full border-2 transition-colors duration-200 hover:bg-[var(--color-indigo-700)] hover:text-white"
+              style={{ borderColor: 'var(--color-indigo-700)', color: 'var(--color-indigo-700)' }}
+              {...umamiAttrs('cta-click', { placement: 'nav', target: 'contact' })}
             >
               {t('cta')}
-            </MagneticButton>
+            </Link>
           </div>
 
           {/* Mobile: hueco reservado para el botón hamburguesa, que vive fuera del header
@@ -285,11 +285,16 @@ export default function Navbar() {
       <button
         ref={toggleRef}
         onClick={() => setMobileOpen((v) => { if (!v) track('menu-open'); return !v })}
-        className="lg:hidden fixed top-0 right-6 z-[70] w-11 h-11 flex items-center justify-center text-white/70 hover:text-white transition-colors active:scale-90"
+        className="lg:hidden fixed top-0 right-6 z-[70] w-11 h-11 flex items-center justify-center transition-colors active:scale-90"
         // touch-action por style, no por clase: con el drawer abierto tiene que ser `none`
         // (el botón es z-[70], está por encima del backdrop, y `manipulation` = `pan-x pan-y`
         // autorizaba explícitamente el scroll del fondo justo donde queda el dedo tras abrir).
-        style={{ marginTop: '10px', WebkitTapHighlightColor: 'transparent', touchAction: mobileOpen ? 'none' : 'manipulation' }}
+        style={{
+          marginTop: '10px',
+          WebkitTapHighlightColor: 'transparent',
+          touchAction: mobileOpen ? 'none' : 'manipulation',
+          color: 'var(--color-ink-900)',
+        }}
         // La etiqueta era "Toggle menu" fija en inglés incluso en /es, y no decía qué iba a pasar
         // al pulsar. Ahora está traducida y refleja la acción según el estado.
         aria-label={mobileOpen ? t('closeMenu') : t('openMenu')}
@@ -369,9 +374,11 @@ export default function Navbar() {
           willChange: mobileOpen ? 'transform' : undefined,
           overscrollBehavior: 'contain',
           scrollbarWidth: 'none',
+          background: 'var(--color-porcelain)',
+          borderColor: 'var(--color-line)',
         }}
         data-mobile-drawer
-        className="fixed top-0 right-0 bottom-0 z-50 w-[300px] max-w-[85vw] bg-[#05060A] border-l border-white/[0.06] flex flex-col overflow-y-auto outline-none [&::-webkit-scrollbar]:w-0 lg:hidden"
+        className="fixed top-0 right-0 bottom-0 z-50 w-[300px] max-w-[85vw] border-l flex flex-col overflow-y-auto outline-none [&::-webkit-scrollbar]:w-0 lg:hidden"
         // Semántica de diálogo modal: `aria-modal` declara inerte todo lo de detrás para
         // el lector de pantalla (que es lo que el backdrop ya hace visualmente), y el
         // trap de Tab del efecto de arriba hace cumplir lo mismo con el teclado.
@@ -384,9 +391,9 @@ export default function Navbar() {
         tabIndex={-1}
       >
         {/* Drawer header */}
-        <div className="flex items-center justify-between px-6 h-16 border-b border-white/[0.06]">
-          <span className="font-display font-bold text-xl bg-gradient-to-r from-cyan-400 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent">
-            MS▲
+        <div className="flex items-center justify-between px-6 h-16 border-b" style={{ borderColor: 'var(--color-line)' }}>
+          <span className="font-display font-extrabold text-xl" style={{ color: 'var(--color-ink-900)' }}>
+            MS Tech Stack
           </span>
         </div>
 
@@ -399,8 +406,10 @@ export default function Navbar() {
             <div
               key={link.key}
               onClick={closeMobile}
-              className="flex items-center py-4 text-lg font-medium text-white/70 hover:text-white border-b border-white/[0.04] transition-colors duration-200 group"
+              className="flex items-center py-4 text-lg font-medium border-b transition-colors duration-200 group"
               style={{
+                color: 'var(--color-ink-600)',
+                borderColor: 'var(--color-line)',
                 opacity: mobileOpen ? 1 : 0,
                 transform: mobileOpen ? 'translateX(0)' : 'translateX(16px)',
                 transitionProperty: 'opacity, transform, color',
@@ -409,9 +418,9 @@ export default function Navbar() {
                 transitionDelay: mobileOpen ? `${i * 15}ms` : '0ms',
               }}
             >
-              <Link href={hrefFor(link)} onClick={closeMobile} className="flex items-center flex-1" {...umamiAttrs('nav-click', { item: link.key, placement: 'drawer' })}>
+              <Link href={hrefFor(link)} onClick={closeMobile} className="flex items-center flex-1 group-hover:text-[var(--color-ink-900)]" {...umamiAttrs('nav-click', { item: link.key, placement: 'drawer' })}>
                 <span className="flex-1">{t(link.key)}</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400/0 group-hover:bg-cyan-400 transition-colors duration-200" />
+                <span className="w-1.5 h-1.5 rounded-full transition-colors duration-200" style={{ background: 'var(--color-lime-400)', opacity: 0 }} />
               </Link>
             </div>
           ))}

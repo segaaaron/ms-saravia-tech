@@ -1,32 +1,16 @@
 'use client'
 import { m } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import { MapPin, Shield, Zap, Globe, UserRoundCheck } from 'lucide-react'
 import AnimatedCounter from '@/components/ui/AnimatedCounter'
-import TiltCard from '@/components/ui/TiltCard'
-import GradientText from '@/components/ui/GradientText'
-import SectionLabel from '@/components/ui/SectionLabel'
 import { fadeInUp, staggerContainer, slideInLeft, slideInRight } from '@/lib/motion'
 
-const STAT_ICONS = [Zap, Globe, Shield, MapPin]
-
 const TECH_STACK = [
-  { label: 'React', color: 'hover:text-cyan-300 hover:border-cyan-400/40' },
-  { label: 'React Native', color: 'hover:text-cyan-300 hover:border-cyan-400/40' },
-  { label: 'Next.js', color: 'hover:text-white hover:border-white/30' },
-  { label: 'Node.js', color: 'hover:text-emerald-300 hover:border-emerald-400/40' },
-  { label: 'TypeScript', color: 'hover:text-blue-300 hover:border-blue-400/40' },
-  { label: 'Swift', color: 'hover:text-orange-300 hover:border-orange-400/40' },
-  { label: 'SwiftUI', color: 'hover:text-orange-300 hover:border-orange-400/40' },
-  { label: 'RxSwift', color: 'hover:text-orange-300 hover:border-orange-400/40' },
-  { label: 'Kotlin', color: 'hover:text-purple-300 hover:border-purple-400/40' },
-  { label: 'Java', color: 'hover:text-red-300 hover:border-red-400/40' },
-  { label: 'Flutter', color: 'hover:text-sky-300 hover:border-sky-400/40' },
-  { label: 'Ionic', color: 'hover:text-blue-300 hover:border-blue-400/40' },
-  { label: 'Python', color: 'hover:text-yellow-300 hover:border-yellow-400/40' },
-  { label: 'PostgreSQL', color: 'hover:text-sky-300 hover:border-sky-400/40' },
-  { label: 'Docker', color: 'hover:text-blue-300 hover:border-blue-400/40' },
+  'React', 'React Native', 'Next.js', 'Node.js', 'TypeScript', 'Swift', 'SwiftUI',
+  'RxSwift', 'Kotlin', 'Java', 'Flutter', 'Ionic', 'Python', 'PostgreSQL', 'Docker',
 ]
+
+// Alterna índigo / tinta, como en la maqueta aprobada (las cifras más "de marca" en índigo).
+const STAT_COLOR = ['var(--color-indigo-600)', 'var(--color-ink-900)', 'var(--color-ink-900)', 'var(--color-indigo-600)']
 
 type Stat = { value: number; label: string; suffix: string }
 
@@ -35,92 +19,42 @@ export default function About() {
   const stats = t.raw('stats') as Stat[]
 
   return (
-    <section id="about" className="relative py-24 overflow-hidden">
-      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse 70% 50% at 80% 50%, rgba(0,229,255,0.04) 0%, transparent 70%)',
-        }}
-      />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-
-          {/* LEFT: Copy */}
+    <section id="about" className="relative py-20 lg:py-28" style={{ background: 'var(--color-porcelain)' }}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-14">
           <m.div
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-100px' }}
-            className="space-y-8"
+            className="lg:col-span-6 space-y-4"
           >
-            <m.div variants={slideInLeft}>
-              <SectionLabel color="cyan">{t('label')}</SectionLabel>
-            </m.div>
-
             <m.h2
               variants={slideInLeft}
-              className="text-4xl sm:text-5xl font-display font-bold tracking-tight leading-tight"
+              className="font-display font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl"
+              style={{ color: 'var(--color-ink-900)' }}
             >
-              <GradientText gradient="primary">{t('title')}</GradientText>
+              {t('title')}
             </m.h2>
-
-            <m.p variants={slideInLeft} className="text-white/65 text-lg leading-relaxed">
+            <m.p variants={slideInLeft} className="text-base sm:text-lg leading-relaxed pt-2" style={{ color: 'var(--color-ink-600)' }}>
               {t('subtitle')}
             </m.p>
-
-            <m.p variants={slideInLeft} className="text-white/55 text-base leading-relaxed">
+            <m.p variants={slideInLeft} className="text-base leading-relaxed" style={{ color: 'var(--color-ink-600)' }}>
               {t('body')}
             </m.p>
 
-            {/* Founder-led trust card — el mensaje de confianza más fuerte, elevado a glass card */}
-            <m.div
-              variants={slideInLeft}
-              className="group relative overflow-hidden rounded-2xl p-6"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
-                border: '1px solid rgba(120,200,255,0.14)',
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              {/* Resplandor de acento (decorativo) */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -left-10 -top-10 h-32 w-32 rounded-full"
-                style={{ background: 'radial-gradient(circle, rgba(47,245,224,0.14), transparent 70%)' }}
-              />
-              <div className="relative flex gap-4">
-                <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center text-[#2FF5E0]"
-                  style={{
-                    borderRadius: 14,
-                    background: 'rgba(120,200,255,0.06)',
-                    border: '1px solid rgba(120,200,255,0.20)',
-                  }}
-                >
-                  <UserRoundCheck size={20} strokeWidth={1.6} />
-                </div>
-                <div className="space-y-2">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2FF5E0]/85">
-                    {t('highlightLabel')}
-                  </p>
-                  <p className="text-[15px] leading-[1.65] text-white/75">{t('highlight')}</p>
-                </div>
-              </div>
-            </m.div>
-
-            {/* Tech stack pills — más aire respecto a la card superior */}
-            <m.div variants={fadeInUp} className="space-y-3 pt-6">
-              <p className="text-white/30 text-xs font-semibold tracking-widest uppercase">
+            <m.div variants={fadeInUp} className="space-y-3 pt-4">
+              {/* ink-400 es solo para bordes de control (nunca texto, lección del lote 1):
+                  medía 4.11:1, falla AA 4.5:1 a 12px. ink-600 cumple. */}
+              <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--color-ink-600)' }}>
                 Tech Stack
               </p>
               <div className="flex flex-wrap gap-2">
-                {TECH_STACK.map(({ label, color }) => (
+                {TECH_STACK.map((label) => (
                   <span
                     key={label}
-                    className={`text-xs font-medium px-3 py-1 rounded-full border border-white/10 text-white/40 bg-white/5 cursor-default transition-all duration-200 ${color}`}
+                    className="text-xs font-medium px-3 py-1 rounded-full border cursor-default"
+                    style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)', background: 'var(--color-white)' }}
                   >
                     {label}
                   </span>
@@ -129,65 +63,63 @@ export default function About() {
             </m.div>
           </m.div>
 
-          {/* RIGHT: Stat cards 2×2 */}
           <m.div
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-100px' }}
-            className="grid grid-cols-2 gap-5"
+            className="lg:col-span-6 grid grid-cols-2 gap-4"
           >
-            {stats.map((stat, i) => {
-              const Icon = STAT_ICONS[i]
-              return (
-                <TiltCard
-                  key={stat.label}
-                  variants={slideInRight}
-                  className="relative flex flex-col gap-3 overflow-hidden p-6"
-                  style={{
-                    borderRadius: 20,
-                    background:
-                      'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
-                    border: '1px solid rgba(120,200,255,0.10)',
-                  }}
+            {stats.map((stat, i) => (
+              <m.div
+                key={stat.label}
+                variants={slideInRight}
+                className="p-6 rounded-lg border"
+                style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
+              >
+                <div
+                  className="font-display font-extrabold text-3xl sm:text-4xl tabular-nums block mb-1"
+                  style={{ color: STAT_COLOR[i] }}
                 >
-                  <div className="relative z-[1] flex flex-col gap-3">
-                    <div
-                      className="flex h-10 w-10 items-center justify-center text-[#2FF5E0]"
-                      style={{
-                        borderRadius: 12,
-                        background: 'rgba(120,200,255,0.06)',
-                        border: '1px solid rgba(120,200,255,0.18)',
-                      }}
-                    >
-                      <Icon size={18} strokeWidth={1.6} />
-                    </div>
-                    <div>
-                      <div
-                        className="font-display text-4xl font-black tabular-nums"
-                        style={{
-                          background:
-                            'linear-gradient(120deg, #2FF5E0 0%, #4D7CFF 50%, #9B6CFF 100%)',
-                          WebkitBackgroundClip: 'text',
-                          backgroundClip: 'text',
-                          color: 'transparent',
-                        }}
-                      >
-                        <AnimatedCounter
-                          to={stat.value}
-                          suffix={stat.suffix}
-                          duration={2200}
-                        />
-                      </div>
-                      <p className="mt-1 text-sm font-medium text-white/45">{stat.label}</p>
-                    </div>
-                  </div>
-                </TiltCard>
-              )
-            })}
+                  <AnimatedCounter to={stat.value} suffix={stat.suffix} duration={1600} />
+                </div>
+                <p className="text-xs sm:text-sm font-medium" style={{ color: 'var(--color-ink-600)' }}>
+                  {stat.label}
+                </p>
+              </m.div>
+            ))}
           </m.div>
-
         </div>
+
+        {/* Founder-led trust card */}
+        <m.div
+          variants={fadeInUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' }}
+          className="w-full rounded-lg p-8 lg:p-12 border flex flex-col md:flex-row items-center gap-8"
+          style={{ borderColor: 'var(--color-line)', background: 'var(--color-porcelain)' }}
+        >
+          {/* Blanco sobre coral-500 mide 2.85:1 — combinación prohibida (direccion-visual.md
+              § 4.4). ink-900 sobre coral-500 es el texto oscuro que la tabla permite. */}
+          <div
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex-shrink-0 flex items-center justify-center font-display font-extrabold text-3xl sm:text-4xl"
+            style={{ background: 'var(--color-coral-500)', color: 'var(--color-ink-900)' }}
+          >
+            MS
+          </div>
+          <div className="flex-1 text-center md:text-left space-y-2">
+            <p
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"
+              style={{ background: 'var(--color-white)', color: 'var(--color-ink-600)' }}
+            >
+              {t('highlightLabel')}
+            </p>
+            <p className="text-base leading-relaxed" style={{ color: 'var(--color-ink-600)' }}>
+              {t('highlight')}
+            </p>
+          </div>
+        </m.div>
       </div>
     </section>
   )

@@ -36,7 +36,8 @@ export default function LocaleToggle({ onSwitch }: { onSwitch?: () => void } = {
       onClick={switchLocale}
       aria-label={other === 'es' ? 'Cambiar a español' : 'Switch to English'}
       whileTap={{ scale: 0.93 }}
-      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold tracking-wider text-white/70 transition-colors duration-200 hover:border-cyan-400/30 hover:text-cyan-400 cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6366F1]"
+      className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold tracking-wider transition-colors duration-200 cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)', color: 'var(--color-ink-600)' }}
     >
       <Globe size={13} className="opacity-70" />
       {other.toUpperCase()}

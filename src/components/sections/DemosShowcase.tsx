@@ -5,12 +5,9 @@ import { useTranslations, useLocale } from 'next-intl'
 // sitio (grupo (demos) bajo [locale]) → soft-nav normal, sin el <a> hard-nav que había antes.
 import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
-import { ArrowUpRight, Sparkles, Smartphone } from 'lucide-react'
-import GradientText from '@/components/ui/GradientText'
-import SectionLabel from '@/components/ui/SectionLabel'
-import TiltCard from '@/components/ui/TiltCard'
+import { Sparkles, Smartphone } from 'lucide-react'
 import CtaButton from '@/components/ui/CtaButton'
-import { floatUp3D, staggerContainer } from '@/lib/motion'
+import { fadeInUp, staggerContainer } from '@/lib/motion'
 import { umamiAttrs } from '@/lib/analytics'
 
 type Item = { name: string; tag: string }
@@ -18,11 +15,24 @@ type Item = { name: string; tag: string }
 // Diseño fijo por card (slug/imagen/acento); nombre + tag vienen de i18n.
 // Los thumbs son webp optimizados (~800px, <40KB) generados en public/showcase/thumbs/
 // — nunca los masters de 6-8MB. Se sirven vía next/image para lazy + responsive.
+// `accent` (4 hex a mano fuera de la paleta) se quitó: no se leía en ningún JSX de abajo —
+// código muerto de un diseño anterior.
+//
+// La 1ª tarjeta ya NO es "Savera GT" (foto de stock de Unsplash sin licencia anotada, de un
+// hypercar que no existe ni como cliente ni como demo propia construida — a diferencia de
+// Pulse/Vesper/Aura, que sí son demos reales con su propio thumb en public/showcase/thumbs/).
+// Se sustituye por un caso real del catálogo (`src/content/projects.ts`): Valhalla Resume (AI
+// resume builder, color lime del servicio de agentes IA — direccion-visual.md § 4.2), elegido
+// porque no pisa ninguna de las 3 categorías que ya cubren las otras tarjetas (gym SaaS /
+// e-commerce / clínica de piel). Sin permiso de captura del cliente (brief § 9), así que usa el
+// patrón que ya existe en el repo para un caso real sin screenshot (igual que Work.tsx): campo
+// de color a sangre + nombre, nunca una foto inventada. Enlaza a su caso interno
+// (`/work/valhalla-resume`), no a una ruta `/demos/*` que no existe para un cliente real.
 const CARDS = [
-  { slug: 'savera-gt', thumb: 'https://images.unsplash.com/photo-1626002595481-688505bc19ba', accent: '#e50914' },
-  { slug: 'pulse-landing', thumb: '/showcase/thumbs/pulse-landing.webp', accent: '#3b5bdb' },
-  { slug: 'vesper-store', thumb: '/showcase/thumbs/vesper-store.webp', accent: '#a855f7' },
-  { slug: 'aura', thumb: '/showcase/thumbs/aura.webp', accent: '#c2a274' },
+  { kind: 'case', slug: 'valhalla-resume', field: 'var(--color-lime-400)', text: 'var(--color-ink-900)' },
+  { kind: 'demo', slug: 'pulse-landing', thumb: '/showcase/thumbs/pulse-landing.webp' },
+  { kind: 'demo', slug: 'vesper-store', thumb: '/showcase/thumbs/vesper-store.webp' },
+  { kind: 'demo', slug: 'aura', thumb: '/showcase/thumbs/aura.webp' },
 ] as const
 
 export default function DemosShowcase() {
@@ -31,9 +41,7 @@ export default function DemosShowcase() {
   const items = t.raw('items') as Item[]
 
   return (
-    <section id="demos" className="relative py-24 overflow-hidden">
-      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
-
+    <section id="demos" className="relative py-20 lg:py-28 border-t" style={{ background: 'var(--color-white)', borderColor: 'var(--color-line)' }}>
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <m.div
@@ -41,15 +49,12 @@ export default function DemosShowcase() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
-          className="text-center mb-16 space-y-4"
+          className="max-w-3xl mb-14 space-y-4"
         >
-          <m.div variants={floatUp3D}>
-            <SectionLabel color="violet">{t('label')}</SectionLabel>
-          </m.div>
-          <m.h2 variants={floatUp3D} className="text-4xl sm:text-5xl font-display font-bold tracking-tight">
-            <GradientText gradient="violet">{t('title')}</GradientText>
+          <m.h2 variants={fadeInUp} className="font-display font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl" style={{ color: 'var(--color-ink-900)' }}>
+            {t('title')}
           </m.h2>
-          <m.p variants={floatUp3D} className="text-white/50 text-lg max-w-xl mx-auto">
+          <m.p variants={fadeInUp} className="text-lg" style={{ color: 'var(--color-ink-600)' }}>
             {t('subtitle')}
           </m.p>
         </m.div>
@@ -61,77 +66,92 @@ export default function DemosShowcase() {
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-          style={{ perspective: '1000px' }}
         >
           {CARDS.map((card, i) => {
             const item = items[i]
+            const isCase = card.kind === 'case'
+            const href = isCase ? `/work/${card.slug}` : `/demos/${card.slug}`
             return (
-              <TiltCard
+              <m.div
                 key={card.slug}
-                variants={floatUp3D}
-                max={13}
-                className="group relative overflow-hidden transition-shadow duration-300"
-                style={{
-                  borderRadius: 20,
-                  border: '1px solid rgba(120,200,255,0.12)',
-                  background: 'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
-                  boxShadow: '0 22px 44px -24px rgba(0,0,0,0.75), 0 2px 8px -2px rgba(0,0,0,0.4)',
-                }}
+                variants={fadeInUp}
+                className="group relative overflow-hidden rounded-lg border transition-shadow duration-300 hover:shadow-md"
+                style={{ borderColor: 'var(--color-line)', background: 'var(--color-porcelain)' }}
               >
                 <Link
-                  href={`/demos/${card.slug}`}
-                  className="relative z-[2] block"
-                  aria-label={`${t('open')} — ${item.name}`}
-                  {...umamiAttrs('demo-open', { demo: card.slug, placement: 'showcase' })}
+                  href={href}
+                  className="relative z-[2] block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--color-indigo-700)]"
+                  aria-label={`${isCase ? t('viewCase') : t('open')} — ${item.name}`}
+                  {...umamiAttrs(isCase ? 'work-open' : 'demo-open', isCase ? { project: item.name } : { demo: card.slug, placement: 'showcase' })}
                 >
-                  {/* Image header — next/image (lazy + responsive) debajo, overlay encima */}
-                  <div
-                    className="relative flex items-end p-4"
-                    style={{ height: 150 }}
-                  >
-                    <Image
-                      src={card.thumb}
-                      alt=""
-                      aria-hidden
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover brightness-110 contrast-[1.05] transition-transform duration-500 group-hover:scale-105"
-                    />
-                    {/* Overlay más ligero: solo lo justo para legibilidad del tag (que tiene su
-                        propio fondo). Antes 0.88 abajo oscurecía demasiado la imagen. */}
+                  {isCase ? (
+                    /* Caso real sin permiso de captura: campo de color a sangre + nombre, el
+                       mismo patrón que Work.tsx usa para Yasmin Medrano, Valhalla Resume y
+                       NOVA — nunca una foto de stock. */
                     <div
-                      aria-hidden
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        backgroundImage: `linear-gradient(180deg, rgba(6,8,16,0) 45%, rgba(6,8,16,0.42) 100%), radial-gradient(70% 120% at 30% 0%, ${card.accent}1c, transparent 60%)`,
-                      }}
-                    />
-                    <span
-                      className="font-mono uppercase relative z-[1]"
-                      style={{
-                        fontSize: 10.5,
-                        letterSpacing: '0.16em',
-                        color: '#EAF0F7',
-                        background: 'rgba(8,12,20,0.55)',
-                        border: `1px solid ${card.accent}77`,
-                        borderRadius: 999,
-                        padding: '4px 10px',
-                        backdropFilter: 'blur(4px)',
-                      }}
+                      className="relative flex items-end p-4"
+                      style={{ height: 150, background: card.field, color: card.text }}
                     >
-                      {item.tag}
-                    </span>
-                  </div>
+                      <span
+                        className="absolute top-4 left-4 font-medium"
+                        style={{
+                          fontSize: 12,
+                          color: card.text,
+                          background: 'rgba(27,25,64,0.1)',
+                          borderRadius: 999,
+                          padding: '4px 10px',
+                        }}
+                      >
+                        {item.tag}
+                      </span>
+                    </div>
+                  ) : (
+                    /* Image header — next/image (lazy + responsive) debajo, overlay encima */
+                    <div
+                      className="relative flex items-end p-4"
+                      style={{ height: 150 }}
+                    >
+                      <Image
+                        src={card.thumb}
+                        alt=""
+                        aria-hidden
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover brightness-110 contrast-[1.05] transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {/* Overlay más ligero: solo lo justo para legibilidad del tag (que tiene su
+                          propio fondo). */}
+                      <div
+                        aria-hidden
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          backgroundImage: `linear-gradient(180deg, rgba(27,25,64,0) 45%, rgba(27,25,64,0.35) 100%)`,
+                        }}
+                      />
+                      {/* Texto plano, sin mono/mayúsculas (v3 § 4.6 / § 3.1). */}
+                      <span
+                        className="relative z-[1] font-medium"
+                        style={{
+                          fontSize: 12,
+                          color: '#FFFFFF',
+                          background: 'rgba(27,25,64,0.65)',
+                          borderRadius: 999,
+                          padding: '4px 10px',
+                        }}
+                      >
+                        {item.tag}
+                      </span>
+                    </div>
+                  )}
                   {/* Body */}
                   <div className="p-5">
-                    <h3 className="text-[19px] font-bold tracking-tight text-white">{item.name}</h3>
-                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white/55 transition-colors duration-200 group-hover:text-[#2FF5E0]">
-                      {t('open')}
-                      <ArrowUpRight size={13} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <h3 className="text-[19px] font-bold tracking-tight" style={{ color: 'var(--color-ink-900)' }}>{item.name}</h3>
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors duration-200 group-hover:underline" style={{ color: 'var(--color-indigo-700)' }}>
+                      {isCase ? t('viewCase') : t('open')}
                     </span>
                   </div>
                 </Link>
-              </TiltCard>
+              </m.div>
             )
           })}
         </m.div>
@@ -142,31 +162,27 @@ export default function DemosShowcase() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-80px' }}
-          className="mt-10 relative overflow-hidden"
-          style={{
-            borderRadius: 20,
-            border: '1px solid rgba(120,200,255,0.12)',
-            background: 'linear-gradient(120deg, rgba(155,108,255,0.08), rgba(47,245,224,0.05))',
-          }}
+          className="mt-10 relative overflow-hidden rounded-lg border"
+          style={{ borderColor: 'var(--color-line)', background: 'var(--color-porcelain)' }}
         >
           <div className="grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-            <m.div variants={floatUp3D} className="space-y-5">
-              <h3 className="text-2xl sm:text-[28px] font-display font-bold tracking-tight text-white">
+            <m.div variants={fadeInUp} className="space-y-5">
+              <h3 className="text-2xl sm:text-[28px] font-display font-bold tracking-tight" style={{ color: 'var(--color-ink-900)' }}>
                 {t('pitchTitle')}
               </h3>
               <div className="space-y-3">
-                <p className="flex items-start gap-3 text-[15px] leading-[1.65] text-white/60">
-                  <Sparkles size={18} className="mt-0.5 shrink-0 text-violet-400" />
+                <p className="flex items-start gap-3 text-[15px] leading-[1.65]" style={{ color: 'var(--color-ink-600)' }}>
+                  <Sparkles size={18} className="mt-0.5 shrink-0" style={{ color: 'var(--color-indigo-600)' }} />
                   {t('pitch')}
                 </p>
-                <p className="flex items-start gap-3 text-[15px] leading-[1.65] text-white/60">
-                  <Smartphone size={18} className="mt-0.5 shrink-0 text-cyan-400" />
+                <p className="flex items-start gap-3 text-[15px] leading-[1.65]" style={{ color: 'var(--color-ink-600)' }}>
+                  <Smartphone size={18} className="mt-0.5 shrink-0" style={{ color: 'var(--color-indigo-600)' }} />
                   {t('appsPitch')}
                 </p>
               </div>
             </m.div>
 
-            <m.div variants={floatUp3D} className="flex lg:justify-end">
+            <m.div variants={fadeInUp} className="flex lg:justify-end">
               <CtaButton href={locale === 'es' ? '/es/demos' : '/demos'} dataUmami={umamiAttrs('demos-all')}>{t('cta')}</CtaButton>
             </m.div>
           </div>

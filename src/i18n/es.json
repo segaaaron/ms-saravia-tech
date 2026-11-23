@@ -19,11 +19,12 @@
     "title": "Algunos de nuestros proyectos",
     "subtitle": "Algunos demos interactivos que puedes abrir ahora mismo — flujos reales, datos reales, construidos de punta a punta.",
     "open": "Abrir demo",
+    "viewCase": "Ver caso",
     "cta": "Ver todos los demos",
     "items": [
       {
-        "name": "SAVERA GT",
-        "tag": "Superdeportivo"
+        "name": "VALHALLA RESUME",
+        "tag": "Creador de CV con IA"
       },
       {
         "name": "PULSE",
@@ -46,13 +47,21 @@
     "headline_1": "SaaS, apps móviles y agentes IA",
     "headline_highlight": "listos para escalar.",
     "headline_2": "",
-    "lead": "Diseñamos y construimos plataformas SaaS, apps móviles y arquitecturas a la medida. Tu idea, llevada a producción con un stack moderno y a prueba de futuro.",
+    "lead": "Diseñamos y construimos plataformas SaaS, apps móviles y arquitecturas a la medida — 8+ años de ingeniería senior, llevada a producción con un stack moderno y a prueba de futuro.",
     "cta_primary": "Inicia tu proyecto",
     "cta_secondary": "Ver servicios",
     "stat1": "Productos lanzados",
     "stat2": "Uptime promedio",
     "stat3": "Años de experiencia",
-    "scroll": "Desliza"
+    "scroll": "Desliza",
+    "agentStack": {
+      "ariaLabel": "Ejecución de ejemplo de un agente: disparador, modelo, herramientas, salida",
+      "trigger": "DISPARADOR",
+      "model": "MODELO",
+      "tools": "HERRAMIENTAS",
+      "output": "Agent Runtime",
+      "runAgain": "Repetir"
+    }
   },
   "services": {
     "label": "Servicios",
@@ -188,7 +197,7 @@
         "suffix": "+"
       },
       {
-        "value": 3,
+        "value": 2,
         "label": "Productos en producción",
         "suffix": ""
       },
@@ -204,7 +213,7 @@
       }
     ],
     "body": "MS TECH STACK LLC es una empresa tecnológica con sede en los Estados Unidos, especializada en desarrollo SaaS, aplicaciones móviles, agentes impulsados por IA y consultoría tecnológica estratégica. Llevamos ingeniería de nivel Silicon Valley a cada proyecto — desde startups en etapa temprana hasta empresas establecidas.",
-    "highlight": "Un estudio liderado por su fundador — trabajas directamente con un ingeniero senior, no con un equipo de ventas. Cada línea de código la escribe alguien que ha lanzado productos usados por millones.",
+    "highlight": "Un estudio liderado por su fundador: trabajas directamente con un ingeniero senior y arquitecto de sistemas, no con un equipo de ventas ni una capa de agencia subcontratada. Iteración rápida, código de alta calidad y responsabilidad directa.",
     "highlightLabel": "Liderado por el fundador"
   },
   "contact": {

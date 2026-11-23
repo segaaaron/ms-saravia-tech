@@ -1,18 +1,8 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { m, useReducedMotion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import GradientText from '@/components/ui/GradientText'
-import SectionLabel from '@/components/ui/SectionLabel'
 import { fadeInUp, staggerContainer } from '@/lib/motion'
-
-const STEP_COLORS = [
-  { num: 'from-cyan-400 to-blue-500', accent: 'border-cyan-400/30 bg-cyan-400/5', dot: 'bg-cyan-400', glow: 'rgba(0,229,255,0.4)' },
-  { num: 'from-violet-400 to-purple-600', accent: 'border-violet-400/30 bg-violet-400/5', dot: 'bg-violet-400', glow: 'rgba(124,58,237,0.4)' },
-  { num: 'from-fuchsia-400 to-pink-600', accent: 'border-fuchsia-400/30 bg-fuchsia-400/5', dot: 'bg-fuchsia-400', glow: 'rgba(255,43,214,0.4)' },
-  { num: 'from-cyan-400 to-violet-500', accent: 'border-cyan-400/30 bg-cyan-400/5', dot: 'bg-cyan-400', glow: 'rgba(0,229,255,0.35)' },
-  { num: 'from-violet-400 to-fuchsia-500', accent: 'border-violet-400/30 bg-violet-400/5', dot: 'bg-violet-400', glow: 'rgba(124,58,237,0.35)' },
-]
 
 type Step = { num: string; title: string; desc: string }
 
@@ -24,6 +14,27 @@ export default function Process() {
   const sectionRef = useRef<HTMLDivElement>(null)
   const stepsRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const [activeStep, setActiveStep] = useState<number | null>(null)
+
+  // Cada paso que cruza el medio del viewport se enciende en índigo (direccion-visual.md § 8.6),
+  // independiente del pin de GSAP: funciona igual en el stack vertical de móvil y en el pin
+  // horizontal de escritorio, y no pelea con `matchMedia()` de abajo.
+  useEffect(() => {
+    const steps = stepsRef.current?.querySelectorAll<HTMLElement>('[data-step-index]')
+    if (!steps || !steps.length) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveStep(Number((entry.target as HTMLElement).dataset.stepIndex))
+          }
+        })
+      },
+      { threshold: 0, rootMargin: '-45% 0px -45% 0px' }
+    )
+    steps.forEach((s) => io.observe(s))
+    return () => io.disconnect()
+  }, [])
 
   // GSAP se importa DENTRO del efecto, no arriba del archivo. Es la única sección que lo usa y
   // es la novena de la home: importándolo estático, los ~118 kB de gsap + ScrollTrigger viajaban
@@ -114,111 +125,76 @@ export default function Process() {
     <section
       ref={sectionRef}
       id="process"
-      className="relative overflow-hidden md:min-h-[100dvh]"
+      className="relative overflow-hidden md:min-h-[100dvh] border-y"
+      style={{ background: 'var(--color-white)', borderColor: 'var(--color-line)' }}
     >
-      {/* Background */}
-      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(124,58,237,0.06) 0%, transparent 70%)',
-        }}
-      />
-
-      <div className={`relative z-10 flex flex-col py-12 ${reduce ? '' : 'md:h-[100dvh] md:py-16'}`}>
+      <div className={`relative z-10 flex flex-col py-16 lg:py-20 ${reduce ? '' : 'md:h-[100dvh] md:py-16'}`}>
         {/* Header — static */}
         <m.div
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
-          className="flex w-full flex-col items-center text-center mb-12 px-4 space-y-4 shrink-0"
+          className="w-full max-w-3xl mb-12 px-4 sm:px-6 lg:px-8 mx-auto space-y-4 shrink-0"
         >
-          <m.div variants={fadeInUp}>
-            <SectionLabel color="violet">{t('label')}</SectionLabel>
-          </m.div>
-
           <m.h2
             variants={fadeInUp}
-            className="text-4xl sm:text-5xl font-display font-bold tracking-tight"
+            className="font-display font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl"
+            style={{ color: 'var(--color-ink-900)' }}
           >
-            <GradientText gradient="violet">{t('title')}</GradientText>
+            {t('title')}
           </m.h2>
 
-          <m.p variants={fadeInUp} className="text-white/50 text-lg max-w-xl mx-auto">
+          <m.p variants={fadeInUp} className="text-lg" style={{ color: 'var(--color-ink-600)' }}>
             {t('subtitle')}
           </m.p>
         </m.div>
 
-        {/* Scroll hint */}
-        <m.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className={`${reduce ? 'hidden' : 'hidden md:block'} text-center text-white/25 text-xs tracking-widest uppercase mb-8 shrink-0`}
-        >
-          Scroll to explore →
-        </m.p>
-
         {/* Horizontal scroll container */}
         <div ref={containerRef} className={`flex-1 flex items-center ${reduce ? '' : 'md:overflow-hidden'}`}>
-          <div ref={stepsRef} className={`flex flex-col items-stretch gap-6 will-change-transform ${reduce ? '' : 'md:flex-row md:gap-0'}`}>
+          <div ref={stepsRef} className={`flex flex-col items-stretch gap-6 px-4 sm:px-6 lg:px-8 will-change-transform ${reduce ? '' : 'md:flex-row md:gap-0'}`}>
             {/* Left padding */}
             <div className={`${reduce ? 'hidden' : 'hidden md:block'} shrink-0 w-[8vw]`} />
 
             {steps.map((step, i) => {
-              const c = STEP_COLORS[i]
+              const isActive = activeStep === i
               const isLast = i === steps.length - 1
 
               return (
-                <div key={step.num} className={`flex items-center w-full ${reduce ? '' : 'md:w-auto md:shrink-0'}`}>
+                <div
+                  key={step.num}
+                  data-step-index={i}
+                  className={`flex items-center w-full ${reduce ? '' : 'md:w-auto md:shrink-0'}`}
+                >
                   {/* Step card */}
                   <div
-                    className={`w-full ${reduce ? '' : 'md:w-[360px]'} rounded-2xl border ${c.accent} p-8 flex flex-col gap-4 relative
-                      glass transition-all duration-300 hover:scale-[1.02] cursor-default`}
-                    style={{
-                      boxShadow: `0 0 0 1px rgba(255,255,255,0.05), 0 20px 60px rgba(0,0,0,0.4)`,
-                    }}
+                    className={`w-full ${reduce ? '' : 'md:w-[360px]'} rounded-3xl border p-8 flex flex-col gap-4 cursor-default`}
+                    style={{ borderColor: 'var(--color-line)', background: 'var(--color-porcelain)', boxShadow: 'var(--shadow-1, 0 1px 2px rgb(27 25 64 / 0.06))' }}
                   >
-                    {/* Step number */}
-                    <span
-                      className={`font-display font-black text-7xl leading-none bg-gradient-to-br ${c.num} bg-clip-text text-transparent opacity-90 select-none`}
+                    {/* Step number: cambia a índigo cuando el paso cruza el medio del viewport */}
+                    <div
+                      className="w-14 h-14 rounded-2xl border-2 flex items-center justify-center font-display font-extrabold text-lg transition-colors duration-300"
+                      style={{
+                        borderColor: isActive ? 'var(--color-indigo-600)' : 'var(--color-line)',
+                        color: isActive ? 'var(--color-indigo-600)' : 'var(--color-ink-600)',
+                      }}
                     >
                       {step.num}
-                    </span>
+                    </div>
 
-                    {/* Title */}
-                    <h3 className="text-white font-display font-bold text-2xl tracking-tight">
+                    <h3 className="font-display font-bold text-xl tracking-tight" style={{ color: 'var(--color-ink-900)' }}>
                       {step.title}
                     </h3>
 
-                    {/* Description */}
-                    <p className="text-white/50 text-sm leading-relaxed flex-1">
+                    <p className="text-sm leading-relaxed flex-1" style={{ color: 'var(--color-ink-600)' }}>
                       {step.desc}
                     </p>
-
-                    {/* Bottom accent dot */}
-                    <div className={`w-2 h-2 rounded-full ${c.dot} mt-2`} style={{
-                      boxShadow: `0 0 12px ${c.glow}`,
-                    }} />
                   </div>
 
                   {/* Connecting line between steps */}
                   {!isLast && (
                     <div className={`${reduce ? 'hidden' : 'hidden md:flex'} shrink-0 items-center mx-4`}>
-                      <div
-                        className="w-16 h-px"
-                        style={{
-                          background: 'linear-gradient(90deg, rgba(0,229,255,0.4), rgba(124,58,237,0.4))',
-                        }}
-                      />
-                      <div
-                        className="w-2 h-2 rounded-full shrink-0 ml-px"
-                        style={{
-                          background: 'rgba(124,58,237,0.8)',
-                          boxShadow: '0 0 8px rgba(124,58,237,0.6)',
-                        }}
-                      />
+                      <div className="w-16 h-0.5" style={{ background: 'var(--color-line)' }} />
                     </div>
                   )}
                 </div>

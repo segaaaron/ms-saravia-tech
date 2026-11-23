@@ -40,7 +40,7 @@ export default function MagneticButton({ children, href, onClick, variant = 'pri
     // transition-colors, no transition-all: con `all` el CSS interpolaba también el `transform`
     // que framer reescribe cada frame para el efecto magnético, así que el botón perseguía al
     // cursor con 300ms de retraso encima del spring.
-    'relative inline-flex items-center gap-2.5 px-7 py-3.5 rounded-[13px] font-semibold text-[15px] tracking-wide cursor-pointer transition-colors duration-300 overflow-hidden',
+    'relative inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md font-semibold text-[15px] tracking-wide cursor-pointer transition-colors duration-300 overflow-hidden',
     variant === 'primary' && 'text-white hover:-translate-y-0.5',
     variant === 'ghost' && 'text-[#EEF3F8] border bg-white/[0.02] hover:border-[#2FF5E0] hover:bg-[rgba(47,245,224,0.06)]',
     disabled && 'opacity-50 cursor-not-allowed',

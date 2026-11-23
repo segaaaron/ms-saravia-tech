@@ -11,7 +11,22 @@ import { umamiAttrs } from '@/lib/analytics'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import JsonLdScript from '@/components/seo/JsonLdScript'
 import PostBody from '@/components/blog/PostBody'
-import GradientText from '@/components/ui/GradientText'
+
+// Color del clúster (mismo mapeo que BlogCard/Services/Work): banda fina de cabecera, única
+// excepción a "nunca tinte -100 como superficie general" (v3 § 1.3.3): es banda de servicio
+// relacionado, regla explícita (spec § 7 "/blog/[slug]").
+const CLUSTER_COLOR: Record<string, string> = {
+  saas: 'var(--color-sky-400)',
+  'mobile-apps': 'var(--color-coral-500)',
+  'ai-agents': 'var(--color-lime-400)',
+  'tech-consulting': 'var(--color-sun-400)',
+}
+const CLUSTER_TINT: Record<string, string> = {
+  saas: 'var(--color-sky-100)',
+  'mobile-apps': 'var(--color-coral-100)',
+  'ai-agents': 'var(--color-lime-100)',
+  'tech-consulting': 'var(--color-sun-100)',
+}
 
 export async function generateMetadata({
   params,
@@ -82,35 +97,44 @@ export default async function BlogPostPage({
         ]}
       />
 
-      <article className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-24 pt-10">
+      {/* Banda fina de cabecera con el color del clúster — única excepción al tinte -100 como
+          superficie (v3 § 1.3.3), porque es la banda de servicio de este post. */}
+      <div className="h-1.5 w-full" style={{ background: CLUSTER_COLOR[post.cluster] ?? 'var(--color-line)' }} aria-hidden />
+
+      <article className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-24 pt-10" style={{ background: 'var(--color-porcelain)' }}>
         <header className="space-y-5">
-          <div className="flex items-center gap-3 text-[13px] text-white/40">
+          <div className="flex items-center gap-3 text-[13px]" style={{ color: 'var(--color-ink-600)' }}>
             <time dateTime={post.date}>
               {new Date(post.date).toLocaleDateString(loc, { year: 'numeric', month: 'long', day: 'numeric' })}
             </time>
             <span aria-hidden>·</span>
             <span>{readingMinutes(c)} {t('minRead')}</span>
           </div>
-          <h1 className="text-4xl sm:text-[44px] font-display font-bold leading-[1.1] tracking-tight">
-            <GradientText gradient="primary">{c.title}</GradientText>
+          <h1 className="font-display-l text-4xl sm:text-[44px] leading-[1.1]" style={{ color: 'var(--color-ink-900)' }}>
+            {c.title}
           </h1>
-          <p className="text-lg leading-[1.7] text-white/60">{c.excerpt}</p>
+          <p className="text-lg leading-[1.7]" style={{ color: 'var(--color-ink-600)' }}>{c.excerpt}</p>
         </header>
 
-        <PostBody body={c.body} />
+        {/* Columna de lectura 65ch (spec § 7 "/blog/[slug]") */}
+        <div className="max-w-[65ch]">
+          <PostBody body={c.body} />
+        </div>
 
-        {/* CTA hacia el service pillar relacionado (internal linking + funnel) */}
+        {/* CTA hacia el service pillar relacionado (internal linking + funnel). Bloque de
+            servicio relacionado con su color en tinte -100 (banda de cabecera de su servicio). */}
         <section
-          className="mt-16 overflow-hidden rounded-2xl p-8"
-          style={{ border: '1px solid rgba(120,200,255,0.12)', background: 'linear-gradient(120deg, rgba(155,108,255,0.08), rgba(47,245,224,0.05))' }}
+          className="mt-16 overflow-hidden rounded-lg border p-8"
+          style={{ borderColor: 'var(--color-line)', background: service ? CLUSTER_TINT[service.slug] : 'var(--color-white)' }}
         >
-          <h2 className="text-2xl font-display font-bold tracking-tight text-white">{t('ctaTitle')}</h2>
+          <h2 className="font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{t('ctaTitle')}</h2>
           {service && (
-            <p className="mt-2 text-sm text-white/50">
+            <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-600)' }}>
               {t('relatedServiceLabel')}:{' '}
               <Link
                 href={locale === 'es' ? `/es/services/${service.slug}` : `/services/${service.slug}`}
-                className="font-semibold text-white/75 underline decoration-white/20 underline-offset-4 transition-colors hover:text-[#2FF5E0]"
+                className="font-semibold underline underline-offset-4 transition-colors"
+                style={{ color: 'var(--color-indigo-700)' }}
                 {...umamiAttrs('blog-service', { slug, service: service.slug })}
               >
                 {serviceItems[service.itemIndex].title}
@@ -118,10 +142,11 @@ export default async function BlogPostPage({
             </p>
           )}
           {post.spotlight === 'nearshore' && (
-            <p className="mt-2 text-sm text-white/50">
+            <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-600)' }}>
               <Link
                 href={locale === 'es' ? '/es/nearshore' : '/nearshore'}
-                className="inline-flex items-center gap-1 font-semibold text-white/75 underline decoration-white/20 underline-offset-4 transition-colors hover:text-[#2FF5E0]"
+                className="inline-flex items-center gap-1 font-semibold underline underline-offset-4 transition-colors"
+                style={{ color: 'var(--color-indigo-700)' }}
                 {...umamiAttrs('blog-nearshore', { slug })}
               >
                 {t('spotlightNearshore')}
@@ -134,7 +159,7 @@ export default async function BlogPostPage({
           </CtaButton>
         </section>
 
-        <Link href={blogBase} className="mt-10 inline-flex items-center gap-1.5 text-sm text-white/45 transition-colors hover:text-white/70">
+        <Link href={blogBase} className="mt-10 inline-flex items-center gap-1.5 text-sm transition-colors hover:underline" style={{ color: 'var(--color-ink-600)' }}>
           <ArrowLeft size={14} />
           {t('backToBlog')}
         </Link>
@@ -146,7 +171,8 @@ export default async function BlogPostPage({
               <Link
                 key={d}
                 href={`${locale === 'es' ? '/es' : ''}/demos/${d}`}
-                className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-xs text-white/60 transition-colors hover:border-[#2FF5E0]/40 hover:text-[#2FF5E0]"
+                className="group inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 {...umamiAttrs('demo-open', { demo: d, placement: 'blog' })}
               >
                 {d}
