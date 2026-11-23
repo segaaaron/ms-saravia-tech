@@ -84,7 +84,7 @@ export default function AgentRuntimeStack({
             <button
               type="button"
               onClick={replay}
-              className="motion-reduce:hidden text-[11px] font-semibold bg-transparent border-0 p-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded"
+              className="motion-reduce:hidden min-h-6 inline-flex items-center text-[11px] font-semibold bg-transparent border-0 p-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded"
               style={{ color: 'var(--color-indigo-700)' }}
             >
               {runAgainLabel} ↻

@@ -26,7 +26,7 @@ export default function Faq() {
         >
           <m.h2
             variants={fadeInUp}
-            className="font-display font-extrabold tracking-tight text-3xl sm:text-4xl"
+            className="font-display-l text-4xl sm:text-5xl"
             style={{ color: 'var(--color-ink-900)' }}
           >
             {heading}

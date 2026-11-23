@@ -12,14 +12,12 @@ type CompareRow = { label: string; nearshore: string; offshore: string; inhouse:
 type CompareColumns = { model: string; nearshore: string; offshore: string; inhouse: string }
 type FaqEntry = { q: string; a: string }
 
-// Eyebrow de sección: v3 § 3 retira el label mono/mayúsculas. Queda un caption plano + la
-// regla hairline que la separaba del h2, sin cambio de idiom editorial.
+// Auditoría premium 2026-11-23 (D3): h2 de sección unificado a `.font-display-l` (ver la misma
+// nota en work/[slug]/page.tsx). Se retira la raya de 14px. Solo queda en uso donde la sección
+// no tiene un título propio más abajo (ver secciones con Title que reemplazan esto por completo).
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-4">
-      <h2 className="shrink-0 text-sm font-semibold" style={{ color: 'var(--color-ink-600)' }}>{children}</h2>
-      <span aria-hidden className="h-px flex-1" style={{ background: 'var(--color-line)' }} />
-    </div>
+    <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{children}</h2>
   )
 }
 
@@ -108,7 +106,7 @@ export default async function NearshorePage({
             <CtaButton href={estimateHref}>{t('hero.ctaPrimary')}</CtaButton>
             <a
               href={contactHref}
-              className="inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center rounded-[var(--radius-md)] px-7 py-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ border: '2px solid var(--color-indigo-700)', color: 'var(--color-indigo-700)' }}
             >
               {t('hero.ctaSecondary')}
@@ -117,9 +115,8 @@ export default async function NearshorePage({
         </header>
 
         {/* What is nearshore — bloque educativo (keyword MOFU) */}
-        <section className="mt-16">
-          <SectionLabel>{t('whatLabel')}</SectionLabel>
-          <h2 className="mt-6 font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{t('whatTitle')}</h2>
+        <section className="mt-16 lg:mt-28">
+          <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{t('whatTitle')}</h2>
           <div className="mt-5 max-w-3xl space-y-4">
             {whatBody.map((p) => (
               <p key={p} className="text-base leading-[1.75]" style={{ color: 'var(--color-ink-600)' }}>{p}</p>
@@ -131,9 +128,8 @@ export default async function NearshorePage({
             ≥768px: <table> real con nuestra columna marcada por borde índigo en cada celda
             (no solo cabecera). <768px: 7 bloques (uno por criterio), nunca pestañas ni scroll
             lateral que oculte información [spec § 7 /nearshore]. */}
-        <section className="mt-16">
-          <SectionLabel>{t('compareLabel')}</SectionLabel>
-          <h2 className="mt-6 font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{t('compareTitle')}</h2>
+        <section className="mt-16 lg:mt-28">
+          <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{t('compareTitle')}</h2>
           <p className="mt-3 max-w-3xl text-base leading-[1.7]" style={{ color: 'var(--color-ink-600)' }}>{t('compareIntro')}</p>
 
           {/* ≥768px: tabla real */}
@@ -209,9 +205,8 @@ export default async function NearshorePage({
 
         {/* Why US/CA buyers — lista con divisores, no tarjetas ni numeración decorativa
             (v3 § 3.1: "01/02 donde no hay secuencia" se retira — estos son motivos, no pasos). */}
-        <section className="mt-16">
-          <SectionLabel>{t('whyLabel')}</SectionLabel>
-          <h2 className="mt-6 font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{t('whyTitle')}</h2>
+        <section className="mt-16 lg:mt-28">
+          <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{t('whyTitle')}</h2>
           <div
             className="mt-8 grid gap-px overflow-hidden sm:grid-cols-2 lg:grid-cols-3 rounded-lg border"
             style={{ background: 'var(--color-line)', borderColor: 'var(--color-line)' }}
@@ -226,9 +221,8 @@ export default async function NearshorePage({
         </section>
 
         {/* Trust / objeciones — lista con checks */}
-        <section className="mt-16">
-          <SectionLabel>{t('trustLabel')}</SectionLabel>
-          <h2 className="mt-6 font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{t('trustTitle')}</h2>
+        <section className="mt-16 lg:mt-28">
+          <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{t('trustTitle')}</h2>
           <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {trust.map((item) => (
               <li key={item.title} className="flex items-start gap-3">
@@ -245,7 +239,7 @@ export default async function NearshorePage({
         </section>
 
         {/* FAQ — filas hairline, visible y crawlable (respalda el FAQPage JSON-LD) */}
-        <section className="mt-16">
+        <section className="mt-16 lg:mt-28">
           <SectionLabel>{t('faqLabel')}</SectionLabel>
           <div className="mt-6" style={{ borderTop: '1px solid var(--color-line)' }}>
             {faq.map((f) => (
@@ -267,13 +261,13 @@ export default async function NearshorePage({
           className="mt-16 overflow-hidden rounded-lg border p-8 sm:p-10"
           style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
         >
-          <h2 className="font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{t('ctaTitle')}</h2>
+          <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{t('ctaTitle')}</h2>
           <p className="mt-2 max-w-2xl" style={{ color: 'var(--color-ink-600)' }}>{t('ctaSubtitle')}</p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <CtaButton href={estimateHref}>{t('ctaButton')}</CtaButton>
             <a
               href={contactHref}
-              className="inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center rounded-[var(--radius-md)] px-7 py-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ border: '2px solid var(--color-indigo-700)', color: 'var(--color-indigo-700)' }}
             >
               {t('ctaSecondary')}
