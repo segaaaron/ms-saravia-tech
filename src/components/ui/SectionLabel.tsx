@@ -11,7 +11,7 @@ const colors = {
 export default function SectionLabel({ children, className, color = 'cyan' }: Props) {
   return (
     <span className={cn(
-      'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase border',
+      'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest border',
       colors[color],
       className
     )}>

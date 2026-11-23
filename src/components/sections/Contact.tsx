@@ -257,7 +257,7 @@ export default function Contact() {
           >
             <m.h2
               variants={slideInLeft}
-              className="font-display font-extrabold tracking-tight leading-tight text-3xl sm:text-4xl lg:text-5xl"
+              className="font-display-l text-4xl sm:text-5xl"
               style={{ color: 'var(--color-ink-900)' }}
             >
               {t('title')}
@@ -353,7 +353,7 @@ export default function Contact() {
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 {/* Name */}
                 <div className="space-y-1.5">
-                  <label htmlFor="name" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                  <label htmlFor="name" className="block text-xs font-semibold" style={{ color: 'var(--color-ink-900)' }}>
                     {t('name')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                   </label>
                   <StyledInput
@@ -367,7 +367,7 @@ export default function Contact() {
 
                 {/* Email */}
                 <div className="space-y-1.5">
-                  <label htmlFor="email" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                  <label htmlFor="email" className="block text-xs font-semibold" style={{ color: 'var(--color-ink-900)' }}>
                     {t('email')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                   </label>
                   <StyledInput
@@ -382,7 +382,7 @@ export default function Contact() {
 
                 {/* Company */}
                 <div className="space-y-1.5">
-                  <label htmlFor="company" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                  <label htmlFor="company" className="block text-xs font-semibold" style={{ color: 'var(--color-ink-900)' }}>
                     {t('company')}
                   </label>
                   <StyledInput
@@ -396,7 +396,7 @@ export default function Contact() {
                 {/* Budget + Project type — calificación del lead (obligatorios) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label htmlFor="budget" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                    <label htmlFor="budget" className="block text-xs font-semibold" style={{ color: 'var(--color-ink-900)' }}>
                       {t('budget')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                     </label>
                     <StyledSelect
@@ -418,7 +418,7 @@ export default function Contact() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="projectType" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                    <label htmlFor="projectType" className="block text-xs font-semibold" style={{ color: 'var(--color-ink-900)' }}>
                       {t('projectType')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                     </label>
                     <StyledSelect
@@ -442,8 +442,8 @@ export default function Contact() {
 
                 {/* Message */}
                 <div className="space-y-1.5">
-                  <label htmlFor="message" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
-                    Message <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
+                  <label htmlFor="message" className="block text-xs font-semibold" style={{ color: 'var(--color-ink-900)' }}>
+                    {t('message')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                   </label>
                   <StyledTextarea
                     name="message"

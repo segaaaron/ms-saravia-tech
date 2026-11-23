@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { ArrowUpRight, ArrowLeft, Check } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
+import Image from 'next/image'
 import CtaButton from '@/components/ui/CtaButton'
 import { getCaseStudyPage, getProjectForCaseStudy } from '@/content/seo'
 import { buildAlternates, buildOpenGraph, localizedUrl } from '@/lib/seo'
@@ -12,13 +13,14 @@ import JsonLdScript from '@/components/seo/JsonLdScript'
 
 type Project = { title: string; category: string; desc: string; url: string | null; status: string; color: string }
 
-// Eyebrow de sección retirado (v3 § 3): caption plano + hairline.
+// Auditoría premium 2026-11-23 (D3, docs/diseno/auditoria-premium-2026-11-23.md fila "h2 de
+// sección" + § 5.6): el h2 de cada sección interior se quedaba en 14px/semibold con etiqueta +
+// raya mientras Home ya unificó todo a `.font-display-l`. Se retira la raya y el h2 pasa al
+// mismo sistema (`.font-display-l`), un escalón por debajo del h1 de la plantilla (que usa
+// `text-4xl sm:text-5xl`) para no igualar el título de página con el de sección.
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-4">
-      <h2 className="shrink-0 text-sm font-semibold" style={{ color: 'var(--color-ink-600)' }}>{children}</h2>
-      <span aria-hidden className="h-px flex-1" style={{ background: 'var(--color-line)' }} />
-    </div>
+    <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{children}</h2>
   )
 }
 
@@ -91,6 +93,11 @@ export default async function CaseStudyPage({
   }
 
   const workBase = locale === 'es' ? '/es/work' : '/work'
+  const SHOT: Record<string, string> = {
+    'yasmin-medrano': '/showcase/thumbs/yasmin-medrano.webp',
+    'valhalla-resume': '/showcase/thumbs/valhalla-resume.webp',
+  }
+  const shot = SHOT[slug]
 
   return (
     <>
@@ -157,13 +164,22 @@ export default async function CaseStudyPage({
                 <span className="ml-3 truncate rounded-md px-3 py-1 text-[12px]" style={{ background: 'var(--color-porcelain)', color: 'var(--color-ink-600)' }}>
                   {domain}
                 </span>
-                <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold transition-colors" style={{ color: 'var(--color-indigo-700)' }}>
+                <span className="ml-auto text-xs font-semibold transition-colors group-hover:underline" style={{ color: 'var(--color-indigo-700)' }}>
                   {tCase('visitSite')}
-                  <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
               </div>
-              <div className="relative flex h-48 items-center justify-center sm:h-60" style={{ background: accent }}>
-                <span className="font-display-l text-2xl sm:text-3xl" style={{ color: 'var(--color-ink-900)' }}>{project.title}</span>
+              <div className="relative flex h-48 items-center justify-center overflow-hidden sm:h-60" style={{ background: accent }}>
+                {shot ? (
+                  // object-contain, no object-cover: un marco de altura fija (192-240px) cortaba
+                  // el titular de la captura a mitad de palabra con cover+top (revisor-ui D1,
+                  // auditoría premium 2026-11-23). contain + el mismo `accent` de fondo que ya
+                  // tenía el contenedor muestra la captura entera, con barras del color de marca
+                  // a los lados en vez de perder texto — válido para cualquier captura futura,
+                  // no solo esta imagen.
+                  <Image src={shot} alt="" aria-hidden fill sizes="(max-width: 1024px) 100vw, 896px" className="object-contain" />
+                ) : (
+                  <span className="font-display-l text-2xl sm:text-3xl" style={{ color: 'var(--color-ink-900)' }}>{project.title}</span>
+                )}
               </div>
             </a>
           ) : (
@@ -183,7 +199,7 @@ export default async function CaseStudyPage({
 
         {/* Experiencia (highlights, orientado a resultado) */}
         {highlights.length > 0 && (
-          <section className="mt-14">
+          <section className="mt-14 lg:mt-28">
             <SectionLabel>{tCase('highlightsLabel')}</SectionLabel>
             <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {highlights.map((h) => (
@@ -200,7 +216,7 @@ export default async function CaseStudyPage({
 
         {/* Narrativa: reto / solución / resultados, 65ch */}
         {sections.map((s) => (
-          <section key={s.key} className="mt-14">
+          <section key={s.key} className="mt-14 lg:mt-28">
             <SectionLabel>{s.label}</SectionLabel>
             <p className="mt-5 max-w-[65ch] text-[16px] leading-[1.8] whitespace-pre-line" style={{ color: 'var(--color-ink-900)' }}>{s.body}</p>
           </section>
@@ -218,7 +234,7 @@ export default async function CaseStudyPage({
           className="mt-16 overflow-hidden rounded-lg border p-8"
           style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
         >
-          <h2 className="font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{tCase('ctaTitle')}</h2>
+          <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{tCase('ctaTitle')}</h2>
           <CtaButton href={locale === 'es' ? '/es#contact' : '/#contact'} className="mt-5">
             {tCase('ctaButton')}
           </CtaButton>

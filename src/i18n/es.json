@@ -5,7 +5,7 @@
     "nearshore": "Nearshore",
     "blog": "Blog",
     "estimate": "Cotizar",
-    "demos": "Explora el Producto",
+    "demos": "Demos",
     "about": "Nosotros",
     "contact": "Contacto",
     "cta": "Hablemos",
@@ -23,19 +23,19 @@
     "cta": "Ver todos los demos",
     "items": [
       {
-        "name": "VALHALLA RESUME",
+        "name": "Valhalla Resume",
         "tag": "Creador de CV con IA"
       },
       {
-        "name": "PULSE",
+        "name": "Pulse",
         "tag": "SaaS de gimnasio"
       },
       {
-        "name": "VESPER",
+        "name": "Vesper",
         "tag": "E-commerce"
       },
       {
-        "name": "AURA",
+        "name": "Aura",
         "tag": "Clínica de piel"
       }
     ],
@@ -188,8 +188,8 @@
   },
   "about": {
     "label": "Nosotros",
-    "title": "Construidos para el Futuro",
-    "subtitle": "Una LLC con sede en EE.UU. que entrega software élite a startups y empresas en todo el mundo.",
+    "title": "Un fundador. Cuatro disciplinas.",
+    "subtitle": "Una LLC registrada en EE.UU. especializada en SaaS, apps móviles, agentes de IA y consultoría técnica.",
     "stats": [
       {
         "value": 8,
@@ -212,7 +212,7 @@
         "suffix": "h"
       }
     ],
-    "body": "MS TECH STACK LLC es una empresa tecnológica con sede en los Estados Unidos, especializada en desarrollo SaaS, aplicaciones móviles, agentes impulsados por IA y consultoría tecnológica estratégica. Llevamos ingeniería de nivel Silicon Valley a cada proyecto — desde startups en etapa temprana hasta empresas establecidas.",
+    "body": "MS Tech Stack LLC es una empresa tecnológica con sede en Estados Unidos. Cada proyecto lo construye el mismo ingeniero senior de punta a punta — sin gestores de cuenta, sin relevos a juniors, sin capa subcontratada de por medio.",
     "highlight": "Un estudio liderado por su fundador: trabajas directamente con un ingeniero senior y arquitecto de sistemas, no con un equipo de ventas ni una capa de agencia subcontratada. Iteración rápida, código de alta calidad y responsabilidad directa.",
     "highlightLabel": "Liderado por el fundador"
   },
@@ -259,10 +259,10 @@
     "trust_timezone_link": "Ver nuestro modelo nearshore"
   },
   "footer": {
-    "tagline": "Construyendo el futuro, un producto a la vez.",
+    "tagline": "Ingeniería senior, sin intermediarios.",
     "rights": "Todos los derechos reservados.",
-    "company": "MS TECH STACK LLC",
-    "description": "Ingeniería de software de élite para empresas ambiciosas. SaaS, móvil, IA — todo en un solo estudio.",
+    "company": "MS Tech Stack LLC",
+    "description": "SaaS, apps móviles y agentes de IA, construidos y entregados por un solo estudio liderado por un senior.",
     "location": "Estados Unidos",
     "quick_links": "Enlaces rápidos",
     "links": {
@@ -927,19 +927,8 @@
     "subtitle": "Obtén un estimado honesto en USD en segundos — ajustado a tu región. Sin registro, sin compromiso.",
     "button": "Cotizar mi app"
   },
-  "system": {
-    "badge": "Sistema operativo · en vivo",
-    "title": "Tu producto, monitoreado en tiempo real.",
-    "subtitle": "Visibilidad total del stack: rendimiento, despliegues y salud del sistema en un solo panel holográfico.",
-    "metrics": {
-      "uptime": "// Uptime",
-      "latency": "// Latencia API",
-      "deploys": "// Deploys / sem",
-      "coverage": "// Cobertura tests"
-    }
-  },
   "stackMarquee": {
-    "label": "// CONSTRUIDO CON TECNOLOGÍA DE FRONTERA"
+    "label": "Construido con"
   },
   "nearshore": {
     "metaTitle": "Desarrollo de software nearshore para EE. UU. y Canadá | MS Tech Stack",

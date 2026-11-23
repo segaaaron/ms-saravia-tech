@@ -76,6 +76,17 @@ export default function Process() {
         import('gsap/ScrollTrigger'),
       ])
       if (cancelado || !sectionRef.current || !stepsRef.current || !containerRef.current) return
+
+      // Si el salto de scroll (ancla directa como #about, o "atrás" del navegador) ya dejó al
+      // visitante MÁS ABAJO que esta sección antes de que llegáramos a este punto, crear el pin
+      // ahora es la causa real del bug: GSAP inserta un "pin-spacer" que alarga el documento en
+      // el lugar donde vive Process, y esa altura nueva se suma DEBAJO del scroll ya fijado por
+      // el navegador — el resultado es que el scrollY que antes caía en #about ahora cae dentro
+      // del spacer nuevo de Process, y el pin lo atrapa ahí mostrando el último paso. Si la
+      // sección ya quedó completamente arriba del viewport, no hay pin que montar: el visitante
+      // no va a volver a cruzarla.
+      if (sectionRef.current.getBoundingClientRect().bottom <= 0) return
+
       gsap.registerPlugin(ScrollTrigger)
 
       const ctx = gsap.context(() => {
@@ -151,7 +162,7 @@ export default function Process() {
         >
           <m.h2
             variants={fadeInUp}
-            className="font-display font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl"
+            className="font-display-l text-4xl sm:text-5xl"
             style={{ color: 'var(--color-ink-900)' }}
           >
             {t('title')}

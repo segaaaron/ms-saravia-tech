@@ -31,7 +31,7 @@ export default function About() {
           >
             <m.h2
               variants={slideInLeft}
-              className="font-display font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl"
+              className="font-display-l text-4xl sm:text-5xl"
               style={{ color: 'var(--color-ink-900)' }}
             >
               {t('title')}
@@ -43,11 +43,15 @@ export default function About() {
               {t('body')}
             </m.p>
 
+            {/* Auditoría premium 2026-11-23 (P0 § 3): eyebrow mono-en-mayúsculas "TECH STACK"
+                retirado (v3 § 3.1 lo prohíbe igual que en Footer/Contact). Caption plano, peso
+                semibold, sin tracking-widest ni uppercase — mismo tratamiento que el resto de
+                labels de sección del sitio. */}
             <m.div variants={fadeInUp} className="space-y-3 pt-4">
               {/* ink-400 es solo para bordes de control (nunca texto, lección del lote 1):
                   medía 4.11:1, falla AA 4.5:1 a 12px. ink-600 cumple. */}
-              <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--color-ink-600)' }}>
-                Tech Stack
+              <p className="text-xs font-semibold" style={{ color: 'var(--color-ink-600)' }}>
+                Tech stack
               </p>
               <div className="flex flex-wrap gap-2">
                 {TECH_STACK.map((label) => (
@@ -63,6 +67,12 @@ export default function About() {
             </m.div>
           </m.div>
 
+          {/* Auditoría premium 2026-11-23 (P0 § 3 "cifras grandes con etiqueta pequeña", `fd`
+              tell: "a big number with a small label... is the default treatment"): el dígito
+              bajó de font-extrabold 800/text-4xl a font-display-m (600, el mismo peso que el
+              resto del sistema) en text-2xl, y vive EN LÍNEA junto a su etiqueta en vez de
+              apilado arriba — se lee como un dato dicho de corrido ("8+ years of iOS
+              engineering"), no como una estadística de pitch deck inflada. */}
           <m.div
             variants={staggerContainer}
             initial="hidden"
@@ -74,16 +84,16 @@ export default function About() {
               <m.div
                 key={stat.label}
                 variants={slideInRight}
-                className="p-6 rounded-lg border"
+                className="p-6 rounded-lg border flex items-baseline gap-3"
                 style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
               >
                 <div
-                  className="font-display font-extrabold text-3xl sm:text-4xl tabular-nums block mb-1"
+                  className="font-display-m text-2xl tabular-nums shrink-0"
                   style={{ color: STAT_COLOR[i] }}
                 >
                   <AnimatedCounter to={stat.value} suffix={stat.suffix} duration={1600} />
                 </div>
-                <p className="text-xs sm:text-sm font-medium" style={{ color: 'var(--color-ink-600)' }}>
+                <p className="text-sm leading-snug" style={{ color: 'var(--color-ink-600)' }}>
                   {stat.label}
                 </p>
               </m.div>
@@ -103,14 +113,15 @@ export default function About() {
           {/* Blanco sobre coral-500 mide 2.85:1 — combinación prohibida (direccion-visual.md
               § 4.4). ink-900 sobre coral-500 es el texto oscuro que la tabla permite. */}
           <div
-            className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex-shrink-0 flex items-center justify-center font-display font-extrabold text-3xl sm:text-4xl"
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex-shrink-0 flex items-center justify-center font-display-m text-3xl"
             style={{ background: 'var(--color-coral-500)', color: 'var(--color-ink-900)' }}
           >
             MS
           </div>
           <div className="flex-1 text-center md:text-left space-y-2">
+            {/* "FOUNDER-LED" en mayúsculas retirado (v3 § 3.1, mismo defecto que Tech Stack). */}
             <p
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold"
               style={{ background: 'var(--color-white)', color: 'var(--color-ink-600)' }}
             >
               {t('highlightLabel')}

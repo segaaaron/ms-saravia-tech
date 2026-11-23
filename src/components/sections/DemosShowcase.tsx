@@ -28,8 +28,11 @@ type Item = { name: string; tag: string }
 // patrón que ya existe en el repo para un caso real sin screenshot (igual que Work.tsx): campo
 // de color a sangre + nombre, nunca una foto inventada. Enlaza a su caso interno
 // (`/work/valhalla-resume`), no a una ruta `/demos/*` que no existe para un cliente real.
+// Auditoría premium 2026-11-23 (P2 § 10): la tarjeta Valhalla ya no es un campo lima vacío —
+// el dueño autorizó capturar valhallaresume.com (ya público) el mismo día. `thumb` real, mismo
+// patrón que las otras 3 tarjetas (next/image); `field`/`text` se quedan para el tag superpuesto.
 const CARDS = [
-  { kind: 'case', slug: 'valhalla-resume', field: 'var(--color-lime-400)', text: 'var(--color-ink-900)' },
+  { kind: 'case', slug: 'valhalla-resume', field: 'var(--color-lime-400)', text: 'var(--color-ink-900)', thumb: '/showcase/thumbs/valhalla-resume.webp' },
   { kind: 'demo', slug: 'pulse-landing', thumb: '/showcase/thumbs/pulse-landing.webp' },
   { kind: 'demo', slug: 'vesper-store', thumb: '/showcase/thumbs/vesper-store.webp' },
   { kind: 'demo', slug: 'aura', thumb: '/showcase/thumbs/aura.webp' },
@@ -51,7 +54,7 @@ export default function DemosShowcase() {
           viewport={{ once: true, margin: '-100px' }}
           className="max-w-3xl mb-14 space-y-4"
         >
-          <m.h2 variants={fadeInUp} className="font-display font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl" style={{ color: 'var(--color-ink-900)' }}>
+          <m.h2 variants={fadeInUp} className="font-display-l text-4xl sm:text-5xl" style={{ color: 'var(--color-ink-900)' }}>
             {t('title')}
           </m.h2>
           <m.p variants={fadeInUp} className="text-lg" style={{ color: 'var(--color-ink-600)' }}>
@@ -85,19 +88,33 @@ export default function DemosShowcase() {
                   {...umamiAttrs(isCase ? 'work-open' : 'demo-open', isCase ? { project: item.name } : { demo: card.slug, placement: 'showcase' })}
                 >
                   {isCase ? (
-                    /* Caso real sin permiso de captura: campo de color a sangre + nombre, el
-                       mismo patrón que Work.tsx usa para Yasmin Medrano, Valhalla Resume y
-                       NOVA — nunca una foto de stock. */
+                    /* Captura real de valhallaresume.com (permiso del dueño, 2026-11-23) —
+                       mismo tratamiento de imagen que las 3 tarjetas de demo de abajo. */
                     <div
                       className="relative flex items-end p-4"
-                      style={{ height: 150, background: card.field, color: card.text }}
+                      style={{ height: 150 }}
                     >
+                      <Image
+                        src={card.thumb}
+                        alt=""
+                        aria-hidden
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover object-top brightness-110 contrast-[1.05] transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          backgroundImage: `linear-gradient(180deg, rgba(27,25,64,0) 45%, rgba(27,25,64,0.35) 100%)`,
+                        }}
+                      />
                       <span
-                        className="absolute top-4 left-4 font-medium"
+                        className="relative z-[1] font-medium"
                         style={{
                           fontSize: 12,
-                          color: card.text,
-                          background: 'rgba(27,25,64,0.1)',
+                          color: '#FFFFFF',
+                          background: 'rgba(27,25,64,0.65)',
                           borderRadius: 999,
                           padding: '4px 10px',
                         }}

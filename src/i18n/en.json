@@ -5,7 +5,7 @@
     "nearshore": "Nearshore",
     "blog": "Blog",
     "estimate": "Estimate",
-    "demos": "Explore the Product",
+    "demos": "Demos",
     "about": "About",
     "contact": "Contact",
     "cta": "Let's Talk",
@@ -23,19 +23,19 @@
     "cta": "See all demos",
     "items": [
       {
-        "name": "VALHALLA RESUME",
+        "name": "Valhalla Resume",
         "tag": "AI Resume Builder"
       },
       {
-        "name": "PULSE",
+        "name": "Pulse",
         "tag": "Gym SaaS"
       },
       {
-        "name": "VESPER",
+        "name": "Vesper",
         "tag": "E-commerce"
       },
       {
-        "name": "AURA",
+        "name": "Aura",
         "tag": "Skin clinic"
       }
     ],
@@ -188,8 +188,8 @@
   },
   "about": {
     "label": "About",
-    "title": "Built for the Future",
-    "subtitle": "A USA-based LLC delivering elite software to startups and enterprises worldwide.",
+    "title": "One founder. Four disciplines.",
+    "subtitle": "A USA-registered LLC specializing in SaaS, mobile apps, AI agents and technical consulting.",
     "stats": [
       {
         "value": 8,
@@ -212,7 +212,7 @@
         "suffix": "h"
       }
     ],
-    "body": "MS TECH STACK LLC is a technology company based in the United States, specializing in SaaS development, mobile applications, AI-powered agents, and strategic tech consulting. We bring Silicon Valley-level engineering to every project — from early-stage startups to established enterprises.",
+    "body": "MS Tech Stack LLC is a technology company based in the United States. Every project is built by the same senior engineer end to end — no account managers, no junior hand-offs, no outsourced layer in between.",
     "highlight": "A founder-led studio — you work directly with a senior engineer and systems architect, not a sales team or outsourced agency layer. Rapid iteration, high code quality, and direct accountability.",
     "highlightLabel": "Founder-led"
   },
@@ -259,10 +259,10 @@
     "trust_timezone_link": "See our nearshore model"
   },
   "footer": {
-    "tagline": "Building the future, one product at a time.",
+    "tagline": "Senior engineering, no account managers in between.",
     "rights": "All rights reserved.",
-    "company": "MS TECH STACK LLC",
-    "description": "Elite software engineering for ambitious companies. SaaS, mobile, AI — all in one studio.",
+    "company": "MS Tech Stack LLC",
+    "description": "SaaS, mobile apps and AI agents, built and shipped by one senior-led studio.",
     "location": "United States",
     "quick_links": "Quick Links",
     "links": {
@@ -927,19 +927,8 @@
     "subtitle": "Get an honest ballpark in USD in seconds — adjusted to your region. No signup, no strings.",
     "button": "Estimate my app"
   },
-  "system": {
-    "badge": "Operating system · live",
-    "title": "Your product, monitored in real time.",
-    "subtitle": "Full stack visibility: performance, deployments and system health in a single holographic panel.",
-    "metrics": {
-      "uptime": "// Uptime",
-      "latency": "// API latency",
-      "deploys": "// Deploys / wk",
-      "coverage": "// Test coverage"
-    }
-  },
   "stackMarquee": {
-    "label": "// BUILT WITH FRONTIER TECHNOLOGY"
+    "label": "Built with"
   },
   "nearshore": {
     "metaTitle": "Nearshore Software Development for US & Canada | MS Tech Stack",

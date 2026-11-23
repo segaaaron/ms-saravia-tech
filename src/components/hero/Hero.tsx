@@ -13,8 +13,12 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden py-16 sm:py-20 lg:py-28"
-      style={{ background: 'var(--color-porcelain)' }}
+      // Auditoría premium 2026-11-23 (P3 § 11): a 1440×900 el hero medía 611px y la siguiente
+      // sección asomaba en el primer pliegue. `min-height: 100svh` menos los 64px del nav fijo
+      // (`h-16` en Navbar.tsx) + `flex`/`justify-center` para que el contenido se centre dentro
+      // de ese alto en vez de quedar pegado arriba con hueco muerto debajo.
+      className="relative overflow-hidden flex flex-col justify-center py-16 sm:py-20 lg:py-24"
+      style={{ background: 'var(--color-porcelain)', minHeight: 'calc(100svh - 64px)' }}
     >
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">

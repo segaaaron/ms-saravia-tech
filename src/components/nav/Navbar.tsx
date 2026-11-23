@@ -26,12 +26,14 @@ const FOCUSABLE =
 // consideraba oculto SIEMPRE (fuera del ciclo de Tab, y el foco no volvía a él al cerrar).
 const isVisible = (el: HTMLElement) => el.getClientRects().length > 0
 
+// Auditoría premium 2026-11-23 (P4 § 16, docs/diseno/auditoria-premium-2026-11-23.md): 8
+// enlaces + selector de idioma + CTA es casi el doble que las referencias (Stripe 5, Vercel 4).
+// "about" y "contact" salen del nav (quedan alcanzables desde el CTA "Let's Talk", que ya va a
+// #contact, y desde el pie); quedan 6, las de más intención de compra o de contenido propio.
 const NAV_LINKS = [
   { key: 'services', href: '#services' },
   { key: 'work', href: '#work' },
   { key: 'nearshore', href: '/nearshore' },
-  { key: 'about', href: '#about' },
-  { key: 'contact', href: '#contact' },
   { key: 'blog', href: '/blog' },
   { key: 'estimate', href: '/estimate' },
   { key: 'demos', href: '/demos' },
@@ -241,7 +243,7 @@ export default function Navbar() {
                     {t(link.key)}
                   </span>
                   <span
-                    className="absolute -bottom-0.5 left-0 w-0 h-px group-hover:w-full transition-all duration-300"
+                    className="absolute -bottom-0.5 left-0 w-0 h-px group-hover:w-full transition-[width] duration-300"
                     style={{ background: 'var(--color-indigo-700)' }}
                   />
                 </>
@@ -264,7 +266,7 @@ export default function Navbar() {
             <LocaleToggle />
             <Link
               href={ctaHref}
-              className="text-xs font-semibold px-5 py-2.5 rounded-full border-2 transition-colors duration-200 hover:bg-[var(--color-indigo-700)] hover:text-white"
+              className="text-xs font-semibold px-5 py-2.5 rounded-[var(--radius-md)] border-2 transition-colors duration-200 hover:bg-[var(--color-indigo-700)] hover:text-white"
               style={{ borderColor: 'var(--color-indigo-700)', color: 'var(--color-indigo-700)' }}
               {...umamiAttrs('cta-click', { placement: 'nav', target: 'contact' })}
             >

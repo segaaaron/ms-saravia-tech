@@ -40,7 +40,7 @@ export default function Services() {
         >
           <m.h2
             variants={fadeInUp}
-            className="font-display font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl"
+            className="font-display-l text-4xl sm:text-5xl"
             style={{ color: 'var(--color-ink-900)' }}
           >
             {t('title')}
@@ -83,7 +83,7 @@ export default function Services() {
                   {serviceSlugs[i] && (
                     <Link
                       href={`${prefix}/services/${serviceSlugs[i]}`}
-                      className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded"
+                      className="group inline-flex items-center gap-1.5 min-h-6 text-sm font-semibold hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded"
                       style={{ color: 'var(--color-indigo-700)' }}
                       aria-label={`${t('learnMore')}: ${item.title}`}
                       {...umamiAttrs('service-open', { service: serviceSlugs[i] })}

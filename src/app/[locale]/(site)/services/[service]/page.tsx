@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { ArrowUpRight, Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import CtaButton from '@/components/ui/CtaButton'
-import { getServicePage, caseStudyPages, solutionsForService } from '@/content/seo'
+import { getServicePage, caseStudyPages, solutionsForService, getCaseStudyPage } from '@/content/seo'
 import { buildAlternates, buildOpenGraph, localizedUrl, AREA_SERVED } from '@/lib/seo'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import JsonLdScript from '@/components/seo/JsonLdScript'
@@ -24,13 +24,23 @@ const SERVICE_FIELD: Record<string, { field: string; text: string; tint: string 
   'tech-consulting': { field: 'var(--color-sun-400)', text: 'var(--color-ink-900)', tint: 'var(--color-sun-100)' },
 }
 
-// Eyebrow de sección retirado (v3 § 3): caption plano + hairline, sin mono/mayúsculas.
+// Auditoría premium 2026-11-23 (P0 § 2, docs/diseno/auditoria-premium-2026-11-23.md): los
+// slugs crudos ("valhalla-resume ↗") se veían tal cual porque estos enlaces solo tenían el
+// slug a mano, sin título. Demos: título legible derivado del slug (no hay un registro de
+// títulos de demo exportado fuera de app/(demos) para no acoplar esa ruta, que vive aparte).
+// Casos: título REAL del proyecto (tWork.raw('projects')), no derivado.
+function humanizeSlug(slug: string) {
+  return slug
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+}
+
+// Auditoría premium 2026-11-23 (D3): h2 de sección unificado a `.font-display-l` (ver la misma
+// nota en work/[slug]/page.tsx). Se retira la raya de 14px.
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-4">
-      <h2 className="shrink-0 text-sm font-semibold" style={{ color: 'var(--color-ink-600)' }}>{children}</h2>
-      <span aria-hidden className="h-px flex-1" style={{ background: 'var(--color-line)' }} />
-    </div>
+    <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{children}</h2>
   )
 }
 
@@ -139,8 +149,14 @@ export default async function ServicePage({
   const tSvc = await getTranslations({ locale, namespace: 'services' })
   const tPage = await getTranslations({ locale, namespace: 'servicePages' })
   const tSol = await getTranslations({ locale, namespace: 'solutionPages' })
+  const tWork = await getTranslations({ locale, namespace: 'work' })
   const tCrumb = await getTranslations({ locale, namespace: 'breadcrumb' })
   const item = (tSvc.raw('items') as ServiceItem[])[page.itemIndex]
+  const workProjects = tWork.raw('projects') as { title: string }[]
+  const caseTitle = (slug: string) => {
+    const cs = getCaseStudyPage(slug)
+    return cs ? workProjects[cs.projectIndex].title : humanizeSlug(slug)
+  }
   const industries = solutionsForService(service)
   const color = SERVICE_FIELD[service] ?? SERVICE_FIELD.saas
 
@@ -221,7 +237,7 @@ export default async function ServicePage({
         </section>
 
         {/* Process — 4 pasos numerados: secuencia real, la numeración se queda (v3 § 3.1). */}
-        <section className="mt-16">
+        <section className="mt-16 lg:mt-28">
           <SectionLabel>{tPage('processLabel')}</SectionLabel>
           <ol className="relative mt-8 grid gap-8 sm:grid-cols-4 sm:gap-6">
             <span aria-hidden className="absolute left-4 right-4 top-[18px] hidden h-px sm:block" style={{ background: 'var(--color-line)' }} />
@@ -241,7 +257,7 @@ export default async function ServicePage({
         </section>
 
         {/* Tech stack — agrupado en texto, sin logos de terceros (v3 § 3). */}
-        <section className="mt-16">
+        <section className="mt-16 lg:mt-28">
           <SectionLabel>{tPage('stackLabel')}</SectionLabel>
           <dl className="mt-6">
             {page.techStack.map((g, i) => (
@@ -268,7 +284,7 @@ export default async function ServicePage({
         </section>
 
         {/* Deliverables — qué recibes */}
-        <section className="mt-16">
+        <section className="mt-16 lg:mt-28">
           <SectionLabel>{tPage('deliverablesLabel')}</SectionLabel>
           <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {deliverables.map((d) => (
@@ -283,18 +299,17 @@ export default async function ServicePage({
         {/* Related demos (prueba viva). Bloques opcionales: si no hay datos, la sección no
             se renderiza — no deja un hueco (v3 § 4/5 "estados"). */}
         {page.relatedDemos.length > 0 && (
-          <section className="mt-14">
+          <section className="mt-14 lg:mt-28">
             <SectionLabel>{tPage('relatedDemosLabel')}</SectionLabel>
             <div className="mt-4 flex flex-wrap gap-3">
               {page.relatedDemos.map((slug) => (
                 <Link
                   key={slug}
                   href={`${locale === 'es' ? '/es' : ''}/demos/${slug}`}
-                  className="group inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="rounded-full border px-4 py-2 text-sm transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 >
-                  {slug}
-                  <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  {humanizeSlug(slug)}
                 </Link>
               ))}
             </div>
@@ -303,18 +318,17 @@ export default async function ServicePage({
 
         {/* Related work */}
         {relatedCases.length > 0 && (
-          <section className="mt-14">
+          <section className="mt-14 lg:mt-28">
             <SectionLabel>{tPage('relatedWorkLabel')}</SectionLabel>
             <div className="mt-4 flex flex-wrap gap-3">
               {relatedCases.map((c) => (
                 <Link
                   key={c.slug}
                   href={locale === 'es' ? `/es/work/${c.slug}` : `/work/${c.slug}`}
-                  className="group inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="rounded-full border px-4 py-2 text-sm transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 >
-                  {c.slug}
-                  <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  {caseTitle(c.slug)}
                 </Link>
               ))}
             </div>
@@ -323,18 +337,17 @@ export default async function ServicePage({
 
         {/* Industries (solutions) */}
         {industries.length > 0 && (
-          <section className="mt-14">
+          <section className="mt-14 lg:mt-28">
             <SectionLabel>{tPage('industriesLabel')}</SectionLabel>
             <div className="mt-4 flex flex-wrap gap-3">
               {industries.map((sol) => (
                 <Link
                   key={sol.slug}
                   href={`${locale === 'es' ? '/es' : ''}/solutions/${sol.slug}`}
-                  className="group inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="rounded-full border px-4 py-2 text-sm transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 >
                   {tSol(`items.${sol.slug}.h1`)}
-                  <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </Link>
               ))}
             </div>
@@ -342,7 +355,7 @@ export default async function ServicePage({
         )}
 
         {/* FAQ — 4 visibles (R7), crawlable (respalda el FAQPage JSON-LD) */}
-        <section className="mt-16">
+        <section className="mt-16 lg:mt-28">
           <SectionLabel>{tPage('faqLabel')}</SectionLabel>
           <div className="mt-6" style={{ borderTop: '1px solid var(--color-line)' }}>
             {faq.map((f) => (
@@ -369,7 +382,7 @@ export default async function ServicePage({
           className="mt-16 overflow-hidden rounded-lg border p-8 sm:p-10"
           style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
         >
-          <h2 className="font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{tPage('ctaTitle')}</h2>
+          <h2 className="font-display-l text-3xl sm:text-4xl" style={{ color: 'var(--color-ink-900)' }}>{tPage('ctaTitle')}</h2>
           <p className="mt-2" style={{ color: 'var(--color-ink-600)' }}>{tPage('ctaSubtitle')}</p>
           <CtaButton href={locale === 'es' ? '/es#contact' : '/#contact'} className="mt-6">
             {tPage('ctaButton')}
