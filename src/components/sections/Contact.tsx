@@ -14,11 +14,8 @@ import {
   FileText,
   UserRoundCheck,
   Globe,
-  ArrowRight,
 } from 'lucide-react'
-import GradientText from '@/components/ui/GradientText'
 import MagneticButton from '@/components/ui/MagneticButton'
-import SectionLabel from '@/components/ui/SectionLabel'
 import { Link } from '@/i18n/navigation'
 import { fadeInUp, staggerContainer, slideInLeft, slideInRight } from '@/lib/motion'
 import { track, umamiAttrs } from '@/lib/analytics'
@@ -43,16 +40,16 @@ const TRUST_SIGNALS = [
 const BUDGET_OPTIONS = ['lt5k', '5k_15k', '15k_50k', '50k_plus', 'not_sure'] as const
 const PROJECT_TYPE_OPTIONS = ['saas', 'mobile', 'ai_agent', 'nearshore', 'other'] as const
 
-// <option> hereda el fondo del sistema en el dropdown nativo; forzamos el tema oscuro.
-const optionStyle: React.CSSProperties = { background: '#0B0D14', color: 'white' }
+// <option> hereda el fondo del sistema en el dropdown nativo; forzamos el tema claro.
+const optionStyle: React.CSSProperties = { background: '#F6F7FA', color: '#1B1940' }
 
 const inputStyles: React.CSSProperties = {
   width: '100%',
-  background: 'rgba(255,255,255,0.05)',
-  border: '1px solid rgba(255,255,255,0.1)',
+  background: 'var(--color-white)',
+  border: '1px solid var(--color-line)',
   borderRadius: '12px',
   padding: '12px 16px',
-  color: 'white',
+  color: 'var(--color-ink-900)',
   outline: 'none',
   fontSize: '16px', // 16px evita el auto-zoom de iOS Safari al enfocar el campo (dispara con <16px)
   transition: 'border-color 0.2s, box-shadow 0.2s',
@@ -87,11 +84,11 @@ function StyledInput({
       aria-label={ariaLabel ?? placeholder}
       style={inputStyles}
       onFocus={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(0,229,255,0.5)'
-        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(0,229,255,0.1)'
+        e.currentTarget.style.borderColor = 'var(--color-indigo-700)'
+        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(67,56,202,0.15)' // glow derivado de indigo-700, sin token de alpha propio
       }}
       onBlur={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
+        e.currentTarget.style.borderColor = 'var(--color-line)'
         e.currentTarget.style.boxShadow = 'none'
       }}
       autoComplete={type === 'email' ? 'email' : name === 'name' ? 'name' : 'organization'}
@@ -127,11 +124,11 @@ function StyledTextarea({
         minHeight: '120px',
       }}
       onFocus={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(0,229,255,0.5)'
-        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(0,229,255,0.1)'
+        e.currentTarget.style.borderColor = 'var(--color-indigo-700)'
+        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(67,56,202,0.15)' // glow derivado de indigo-700, sin token de alpha propio
       }}
       onBlur={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
+        e.currentTarget.style.borderColor = 'var(--color-line)'
         e.currentTarget.style.boxShadow = 'none'
       }}
     />
@@ -163,11 +160,11 @@ function StyledSelect({
       aria-label={ariaLabel}
       style={{ ...inputStyles, cursor: 'pointer' }}
       onFocus={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(0,229,255,0.5)'
-        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(0,229,255,0.1)'
+        e.currentTarget.style.borderColor = 'var(--color-indigo-700)'
+        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(67,56,202,0.15)' // glow derivado de indigo-700, sin token de alpha propio
       }}
       onBlur={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
+        e.currentTarget.style.borderColor = 'var(--color-line)'
         e.currentTarget.style.boxShadow = 'none'
       }}
     >
@@ -205,7 +202,7 @@ export default function Contact() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setSending(true)
     // Sin PII: solo señales categóricas. has_company ayuda a distinguir lead B2B de particular.
@@ -246,15 +243,7 @@ export default function Contact() {
   return (
     // overflow-x-clip, no overflow-hidden — ver AppCostEstimator: `hidden` haría de esta
     // sección el scroll-container del panel `lg:sticky` y le impediría fijarse.
-    <section id="contact" className="relative py-24 overflow-x-clip">
-      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse 60% 50% at 20% 60%, rgba(124,58,237,0.07) 0%, transparent 70%)',
-        }}
-      />
-
+    <section id="contact" className="relative py-20 lg:py-28 overflow-x-clip" style={{ background: 'var(--color-porcelain)' }}>
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
 
@@ -266,18 +255,15 @@ export default function Contact() {
             viewport={{ once: true, margin: '-100px' }}
             className="space-y-8 lg:sticky lg:top-24"
           >
-            <m.div variants={slideInLeft}>
-              <SectionLabel color="cyan">{t('label')}</SectionLabel>
-            </m.div>
-
             <m.h2
               variants={slideInLeft}
-              className="text-4xl sm:text-5xl font-display font-bold tracking-tight leading-tight"
+              className="font-display font-extrabold tracking-tight leading-tight text-3xl sm:text-4xl lg:text-5xl"
+              style={{ color: 'var(--color-ink-900)' }}
             >
-              <GradientText gradient="primary">{t('title')}</GradientText>
+              {t('title')}
             </m.h2>
 
-            <m.p variants={slideInLeft} className="text-white/50 text-lg leading-relaxed">
+            <m.p variants={slideInLeft} className="text-lg leading-relaxed" style={{ color: 'var(--color-ink-600)' }}>
               {t('subtitle')}
             </m.p>
 
@@ -285,17 +271,18 @@ export default function Contact() {
             <m.div variants={fadeInUp} className="space-y-4">
               <a
                 href="mailto:techstackmssaravia@gmail.com"
-                className="flex items-center gap-3 text-white/60 hover:text-cyan-400 transition-colors duration-200 group"
+                className="flex items-center gap-3 transition-colors duration-200 group"
+                style={{ color: 'var(--color-ink-600)' }}
                 {...umamiAttrs('email-click', { placement: 'contact-card' })}
               >
-                <div className="w-10 h-10 rounded-xl glass border border-white/10 flex items-center justify-center group-hover:border-cyan-400/40 transition-colors duration-200">
+                <div className="w-10 h-10 rounded-xl border flex items-center justify-center group-hover:border-current transition-colors duration-200" style={{ borderColor: 'var(--color-line)' }}>
                   <Mail size={16} />
                 </div>
                 <span className="text-sm">techstackmssaravia@gmail.com</span>
               </a>
 
-              <div className="flex items-center gap-3 text-white/40">
-                <div className="w-10 h-10 rounded-xl glass border border-white/10 flex items-center justify-center">
+              <div className="flex items-center gap-3" style={{ color: 'var(--color-ink-600)' }}>
+                <div className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ borderColor: 'var(--color-line)' }}>
                   <MapPin size={16} />
                 </div>
                 <span className="text-sm">{t('location')}</span>
@@ -305,57 +292,44 @@ export default function Contact() {
             {/* Value props */}
             <m.div variants={staggerContainer} className="space-y-3 pt-2">
               {VALUE_PROPS.map(({ icon: Icon, key }) => (
-                <m.div
-                  key={key}
-                  variants={fadeInUp}
-                  className="flex items-center gap-3"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center">
-                    <Icon size={14} className="text-cyan-400" />
+                <m.div key={key} variants={fadeInUp} className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg border flex items-center justify-center" style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)', color: 'var(--color-indigo-600)' }}>
+                    <Icon size={14} />
                   </div>
-                  <span className="text-white/60 text-sm">{t(key)}</span>
+                  <span className="text-sm" style={{ color: 'var(--color-ink-600)' }}>{t(key)}</span>
                 </m.div>
               ))}
             </m.div>
 
             {/* Trust signals — credibilidad para clientes US/CA (LLC, NDA, senior-led, timezone).
-                Glass card al estilo de la founder card de About; el ítem de timezone enlaza a /nearshore. */}
+                El ítem de timezone enlaza a /nearshore. */}
             <m.div
               variants={fadeInUp}
-              className="rounded-2xl p-6 space-y-4"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
-                border: '1px solid rgba(120,200,255,0.14)',
-                backdropFilter: 'blur(8px)',
-              }}
+              className="rounded-2xl p-6 space-y-4 border"
+              style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
             >
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2FF5E0]/85">
+              <p className="text-sm font-semibold" style={{ color: 'var(--color-ink-600)' }}>
                 {t('trust_label')}
               </p>
               <ul className="space-y-3">
                 {TRUST_SIGNALS.map(({ icon: Icon, key, href }) => (
                   <li key={key} className="flex gap-3">
                     <div
-                      className="flex h-8 w-8 shrink-0 items-center justify-center text-[#2FF5E0]"
-                      style={{
-                        borderRadius: 10,
-                        background: 'rgba(120,200,255,0.06)',
-                        border: '1px solid rgba(120,200,255,0.20)',
-                      }}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
+                      style={{ borderColor: 'var(--color-line)', background: 'var(--color-porcelain)', color: 'var(--color-indigo-600)' }}
                     >
                       <Icon size={15} strokeWidth={1.6} />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-sm leading-snug text-white/75">{t(key)}</p>
+                      <p className="text-sm leading-snug" style={{ color: 'var(--color-ink-900)' }}>{t(key)}</p>
                       {href && (
                         <Link
                           href={href}
-                          className="inline-flex items-center gap-1 text-xs text-cyan-400/80 hover:text-cyan-400 transition-colors"
+                          className="inline-flex items-center gap-1 text-xs hover:underline transition-colors"
+                          style={{ color: 'var(--color-indigo-700)' }}
                           {...umamiAttrs('nearshore-click', { placement: 'contact-trust' })}
                         >
                           {t('trust_timezone_link')}
-                          <ArrowRight size={12} />
                         </Link>
                       )}
                     </div>
@@ -373,19 +347,14 @@ export default function Contact() {
             viewport={{ once: true, margin: '-100px' }}
           >
             <div
-              className="relative overflow-hidden p-8"
-              style={{
-                borderRadius: 20,
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
-                border: '1px solid rgba(120,200,255,0.10)',
-              }}
+              className="relative overflow-hidden rounded-lg p-8 border"
+              style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
             >
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 {/* Name */}
                 <div className="space-y-1.5">
-                  <label htmlFor="name" className="block text-white/60 text-xs font-medium tracking-wide uppercase">
-                    {t('name')} <span className="text-fuchsia-400">*</span>
+                  <label htmlFor="name" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                    {t('name')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                   </label>
                   <StyledInput
                     name="name"
@@ -398,8 +367,8 @@ export default function Contact() {
 
                 {/* Email */}
                 <div className="space-y-1.5">
-                  <label htmlFor="email" className="block text-white/60 text-xs font-medium tracking-wide uppercase">
-                    {t('email')} <span className="text-fuchsia-400">*</span>
+                  <label htmlFor="email" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                    {t('email')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                   </label>
                   <StyledInput
                     type="email"
@@ -413,7 +382,7 @@ export default function Contact() {
 
                 {/* Company */}
                 <div className="space-y-1.5">
-                  <label htmlFor="company" className="block text-white/60 text-xs font-medium tracking-wide uppercase">
+                  <label htmlFor="company" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
                     {t('company')}
                   </label>
                   <StyledInput
@@ -427,8 +396,8 @@ export default function Contact() {
                 {/* Budget + Project type — calificación del lead (obligatorios) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label htmlFor="budget" className="block text-white/60 text-xs font-medium tracking-wide uppercase">
-                      {t('budget')} <span className="text-fuchsia-400">*</span>
+                    <label htmlFor="budget" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                      {t('budget')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                     </label>
                     <StyledSelect
                       name="budget"
@@ -449,8 +418,8 @@ export default function Contact() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="projectType" className="block text-white/60 text-xs font-medium tracking-wide uppercase">
-                      {t('projectType')} <span className="text-fuchsia-400">*</span>
+                    <label htmlFor="projectType" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                      {t('projectType')} <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                     </label>
                     <StyledSelect
                       name="projectType"
@@ -473,8 +442,8 @@ export default function Contact() {
 
                 {/* Message */}
                 <div className="space-y-1.5">
-                  <label htmlFor="message" className="block text-white/60 text-xs font-medium tracking-wide uppercase">
-                    Message <span className="text-fuchsia-400">*</span>
+                  <label htmlFor="message" className="block text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--color-ink-900)' }}>
+                    Message <span style={{ color: 'var(--color-indigo-600)' }}>*</span>
                   </label>
                   <StyledTextarea
                     name="message"
@@ -495,7 +464,7 @@ export default function Contact() {
                   >
                     {sending ? (
                       <>
-                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" aria-hidden />
                         {t('sending')}
                       </>
                     ) : (
@@ -507,11 +476,12 @@ export default function Contact() {
                   </MagneticButton>
                 </div>
 
-                <p className="text-center text-white/25 text-xs mt-2">
+                <p className="text-center text-xs mt-2" style={{ color: 'var(--color-ink-600)' }}>
                   {t('direct')}{' '}
                   <a
                     href="mailto:techstackmssaravia@gmail.com"
-                    className="text-cyan-400/70 hover:text-cyan-400 transition-colors"
+                    className="hover:underline transition-colors"
+                    style={{ color: 'var(--color-indigo-700)' }}
                     {...umamiAttrs('email-click', { placement: 'contact-form' })}
                   >
                     techstackmssaravia@gmail.com

@@ -9,59 +9,47 @@ const ITEMS = [
 
 const DOUBLE = [...ITEMS, ...ITEMS]
 
+// ponytail: el marquee infinito tensiona con R5 ("nada de animación infinita"); se mantiene
+// porque ya existía y el brief lo deja dentro de las 10 secciones de home sin pedir rediseño
+// de esta pieza. Cumple R6 (se detiene con prefers-reduced-motion) pero no R5 estricto.
+// Si se quiere resolver del todo: sustituir por una fila estática o un hover-to-scroll.
 export default function StackMarquee() {
   const t = useTranslations('stackMarquee')
   return (
     <section
-      className="relative overflow-hidden py-10"
-      style={{
-        borderTop: '1px solid rgba(255,255,255,0.05)',
-        borderBottom: '1px solid rgba(255,255,255,0.05)',
-        background: 'rgba(255,255,255,0.01)',
-      }}
+      className="relative overflow-hidden py-10 border-y"
+      style={{ borderColor: 'var(--color-line)', background: 'var(--color-porcelain)' }}
     >
-      {/* Grid bg */}
-      <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
-
-      {/* Label */}
+      {/* ink-400 es solo para bordes de control, nunca texto (4.11:1, falla AA 4.5:1).
+          Sin font-mono ni mayúsculas: v3 § 3.1 retira el "eyebrow" mono como tell de IA. */}
       <p
-        className="text-center font-mono text-xs tracking-[0.3em] uppercase mb-8"
-        style={{ color: 'rgba(255,255,255,0.18)' }}
+        className="text-center text-sm font-medium mb-8"
+        style={{ color: 'var(--color-ink-600)' }}
       >
         {t('label')}
       </p>
 
-      {/* Marquee */}
       <div className="relative">
-        {/* Fade edges */}
         <div
           className="absolute left-0 top-0 bottom-0 w-32 z-10 pointer-events-none"
-          style={{ background: 'linear-gradient(to right, #05060A, transparent)' }}
+          style={{ background: 'linear-gradient(to right, var(--color-porcelain), transparent)' }}
         />
         <div
           className="absolute right-0 top-0 bottom-0 w-32 z-10 pointer-events-none"
-          style={{ background: 'linear-gradient(to left, #05060A, transparent)' }}
+          style={{ background: 'linear-gradient(to left, var(--color-porcelain), transparent)' }}
         />
 
         <div
-          className="flex gap-14 whitespace-nowrap"
-          style={{
-            width: 'max-content',
-            animation: 'marquee 26s linear infinite',
-          }}
+          className="flex gap-14 whitespace-nowrap motion-reduce:animate-none"
+          style={{ width: 'max-content', animation: 'marquee 26s linear infinite' }}
         >
           {DOUBLE.map((item, i) => (
             <span
               key={i}
-              className="font-display font-semibold tracking-tight select-none"
-              style={{
-                fontSize: '26px',
-                color: 'rgba(255,255,255,0.22)',
-                letterSpacing: '-0.02em',
-                transition: 'color 0.2s',
-              }}
-              onMouseEnter={e => { (e.target as HTMLElement).style.color = 'rgba(0,229,255,0.8)' }}
-              onMouseLeave={e => { (e.target as HTMLElement).style.color = 'rgba(255,255,255,0.22)' }}
+              className="font-display font-semibold tracking-tight select-none transition-colors duration-200"
+              style={{ fontSize: '26px', color: 'var(--color-ink-600)', letterSpacing: '-0.02em' }}
+              onMouseEnter={(e) => { (e.target as HTMLElement).style.color = 'var(--color-indigo-600)' }}
+              onMouseLeave={(e) => { (e.target as HTMLElement).style.color = 'var(--color-ink-600)' }}
             >
               {item}
             </span>

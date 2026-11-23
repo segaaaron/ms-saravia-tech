@@ -1,9 +1,8 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 
-// CTA primario del sitio marketing. Color ENTERO de marca (cyan #2FF5E0) + texto oscuro
-// sólido → legible siempre (sin el problema de contraste del gradiente cyan→violet) +
-// glow elegante. Consistente en TODAS las páginas del SaaS (no aplica a los demos).
+// CTA primario del sitio marketing: índigo sólido (#4F46E5, R2) + texto blanco (6.29:1 sobre
+// blanco). Consistente en TODAS las páginas del sitio (no aplica a los demos).
 export default function CtaButton({
   href,
   children,

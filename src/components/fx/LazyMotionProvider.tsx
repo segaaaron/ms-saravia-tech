@@ -1,6 +1,6 @@
 'use client'
 
-import { LazyMotion, domAnimation } from 'framer-motion'
+import { LazyMotion, domAnimation, MotionConfig } from 'framer-motion'
 
 // Provider único de framer-motion para TODO el árbol client (site + demos).
 // En vez de `motion.*` (que empaqueta el kit completo: drag + layout projection,
@@ -22,8 +22,14 @@ export default function LazyMotionProvider({
   children: React.ReactNode
 }) {
   return (
-    <LazyMotion features={domAnimation} strict>
-      {children}
-    </LazyMotion>
+    // reducedMotion="user": todo `m.*` del árbol respeta prefers-reduced-motion sin tener
+    // que comprobarlo a mano en cada componente (direccion-visual.md § 8, R6). Antes solo lo
+    // cubría el CSS global (animation-duration: 0.01ms) y las animaciones CSS puras; las
+    // whileInView/animate de framer no lo respetaban.
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation} strict>
+        {children}
+      </LazyMotion>
+    </MotionConfig>
   )
 }

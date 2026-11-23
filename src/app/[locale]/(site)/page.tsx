@@ -8,8 +8,11 @@ import FaqJsonLd from '@/components/seo/FaqJsonLd'
 // renderizando en el servidor (indexable, SEO intacto) — solo se separa su chunk JS del
 // bundle inicial de la ruta, que baja el First Load. Hero/Services/StackMarquee quedan en
 // carga normal (above-the-fold; no diferir el LCP). No hay cambio visual: mismo SSR.
-const AIShowcase = dynamic(() => import('@/components/sections/AIShowcase'))
-const HoloDashboard = dynamic(() => import('@/components/sections/HoloDashboard'))
+//
+// AIShowcase y HoloDashboard SALEN de la home (decisión de producto, docs/diseno/
+// brief-rediseno-2026-11-20.md § 4.5): AIShowcase se funde en la fila de Services (ya tiene
+// su propia página /services/ai-agents) y HoloDashboard mostraba 4 métricas inventadas que
+// ninguna fuente respalda (R9: ninguna cifra sin fuente). La home pasa de 12 a 10 secciones.
 const Work = dynamic(() => import('@/components/sections/Work'))
 const DemosShowcase = dynamic(() => import('@/components/sections/DemosShowcase'))
 const EstimateCta = dynamic(() => import('@/components/sections/EstimateCta'))
@@ -30,8 +33,6 @@ export default async function HomePage({
       <Hero />
       <Services />
       <StackMarquee />
-      <AIShowcase />
-      <HoloDashboard />
       <Work />
       <DemosShowcase />
       <EstimateCta />

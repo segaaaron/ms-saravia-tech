@@ -1,16 +1,16 @@
-'use client'
 import Link from 'next/link'
-import Image from 'next/image'
-import { ArrowUpRight, Cloud, Smartphone, Sparkles, Lightbulb } from 'lucide-react'
-import TiltCard from '@/components/ui/TiltCard'
+import { ArrowUpRight } from 'lucide-react'
 import { umamiAttrs } from '@/lib/analytics'
 
-// Cover por post: foto real (public/blog/<slug>.webp) + tinte de marca por cluster + icono.
-const CLUSTER: Record<string, { grad: string; accent: string; Icon: typeof Cloud }> = {
-  saas: { grad: 'linear-gradient(135deg, #2FF5E0 0%, #4D7CFF 100%)', accent: '#2FF5E0', Icon: Cloud },
-  'mobile-apps': { grad: 'linear-gradient(135deg, #9B6CFF 0%, #FF2BD6 100%)', accent: '#9B6CFF', Icon: Smartphone },
-  'ai-agents': { grad: 'linear-gradient(135deg, #FF2BD6 0%, #7C3AED 100%)', accent: '#FF2BD6', Icon: Sparkles },
-  'tech-consulting': { grad: 'linear-gradient(135deg, #2FF5E0 0%, #9B6CFF 100%)', accent: '#2FF5E0', Icon: Lightbulb },
+// Índice tipográfico, sin portada (v3 § 4 "/blog": 5 posts no tienen foto, así ninguno queda
+// "vacío" frente a los que sí). Barra de 6px del color del clúster (mapeo por servicio, igual
+// que Services.tsx/Work.tsx: saas → sky, mobile-apps → coral, ai-agents → lime,
+// tech-consulting → sun), título + 1 línea + fecha.
+const CLUSTER_COLOR: Record<string, string> = {
+  saas: 'var(--color-sky-400)',
+  'mobile-apps': 'var(--color-coral-500)',
+  'ai-agents': 'var(--color-lime-400)',
+  'tech-consulting': 'var(--color-sun-400)',
 }
 
 export default function BlogCard({
@@ -25,60 +25,31 @@ export default function BlogCard({
   excerpt: string
   readMore: string
 }) {
-  const meta = CLUSTER[cluster] ?? CLUSTER.saas
-  const Icon = meta.Icon
+  const barColor = CLUSTER_COLOR[cluster] ?? 'var(--color-ink-400)'
 
   return (
-    <TiltCard
-      max={9}
-      className="group relative h-full overflow-hidden"
-      style={{
-        borderRadius: 20,
-        border: '1px solid rgba(120,200,255,0.10)',
-        background: 'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
-      }}
+    <Link
+      href={href}
+      className="group flex gap-4 py-5 pl-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      style={{ borderLeft: `6px solid ${barColor}` }}
+      {...umamiAttrs('blog-open', { slug, placement: 'blog-hub' })}
     >
-      <Link href={href} className="flex h-full flex-col" style={{ transform: 'translateZ(28px)' }} {...umamiAttrs('blog-open', { slug, placement: 'blog-hub' })}>
-        {/* Cover: foto real + tinte de marca + icono */}
-        <div className="relative h-44 overflow-hidden" style={{ background: '#0a1018' }}>
-          <Image
-            src={`/blog/${slug}.webp`}
-            alt=""
-            aria-hidden
-            fill
-            sizes="(max-width: 640px) 100vw, 50vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          {/* Tinte de marca (deja ver la foto) */}
-          <div className="absolute inset-0 mix-blend-multiply" style={{ background: meta.grad, opacity: 0.55 }} />
-          {/* Legibilidad */}
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(6,8,16,0.1) 0%, rgba(6,8,16,0.55) 100%)' }} />
-          <Icon
-            aria-hidden
-            size={30}
-            strokeWidth={1.6}
-            className="absolute left-5 top-5 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
-          />
+      <div className="flex-1">
+        <div className="flex items-center gap-2.5 text-[12px]" style={{ color: 'var(--color-ink-600)' }}>
+          <span>{dateLabel}</span>
+          <span aria-hidden>·</span>
+          <span>{readingLabel}</span>
         </div>
-
-        {/* Body */}
-        <div className="flex flex-1 flex-col p-6">
-          <div className="flex items-center gap-2.5 text-[12px] text-white/45">
-            <span>{dateLabel}</span>
-            <span aria-hidden>·</span>
-            <span>{readingLabel}</span>
-          </div>
-          <h2 className="mt-3 text-[20px] font-bold leading-snug tracking-tight text-white">{title}</h2>
-          <p className="mt-2 flex-1 text-[14px] leading-[1.6] text-white/55">{excerpt}</p>
-          <span
-            className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors group-hover:text-[#2FF5E0]"
-            style={{ color: meta.accent }}
-          >
-            {readMore}
-            <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </span>
-        </div>
-      </Link>
-    </TiltCard>
+        <h3 className="mt-1.5 font-display-m text-lg" style={{ color: 'var(--color-ink-900)' }}>{title}</h3>
+        <p className="mt-1.5 text-sm leading-[1.6]" style={{ color: 'var(--color-ink-600)' }}>{excerpt}</p>
+        <span
+          className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+          style={{ color: 'var(--color-indigo-700)' }}
+        >
+          {readMore}
+          <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </span>
+      </div>
+    </Link>
   )
 }

@@ -9,16 +9,15 @@ import { getCaseStudyPage, getProjectForCaseStudy } from '@/content/seo'
 import { buildAlternates, buildOpenGraph, localizedUrl } from '@/lib/seo'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import JsonLdScript from '@/components/seo/JsonLdScript'
-import GradientText from '@/components/ui/GradientText'
 
 type Project = { title: string; category: string; desc: string; url: string | null; status: string; color: string }
 
-// Eyebrow de sección: label mono + hairline que se desvanece.
+// Eyebrow de sección retirado (v3 § 3): caption plano + hairline.
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center gap-4">
-      <h2 className="shrink-0 font-mono text-xs uppercase tracking-[0.22em] text-white/40">{children}</h2>
-      <span aria-hidden className="h-px flex-1" style={{ background: 'linear-gradient(90deg, rgba(120,200,255,0.20), transparent)' }} />
+      <h2 className="shrink-0 text-sm font-semibold" style={{ color: 'var(--color-ink-600)' }}>{children}</h2>
+      <span aria-hidden className="h-px flex-1" style={{ background: 'var(--color-line)' }} />
     </div>
   )
 }
@@ -64,6 +63,8 @@ export default async function CaseStudyPage({
     .map((key) => ({ key, label: tCase(`${key}Label`), body: item(key) }))
     .filter((s) => s.body.trim().length > 0)
   const highlights = (tCase.raw(`items.${slug}.highlights`) as string[]) ?? []
+  // R9: solo se muestra testimonio si existe de verdad; sin testimonio la sección no se
+  // renderiza (no deja un hueco con comillas vacías, spec § 4/7 estados).
   const testimonial = item('testimonial').trim()
   const testimonialAuthor = item('testimonialAuthor').trim()
 
@@ -104,82 +105,75 @@ export default async function CaseStudyPage({
         ]}
       />
 
-      <article className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pb-24 pt-10">
-        {/* ---------------- HERO ---------------- */}
-        <header className="space-y-5">
-          <span className="font-mono text-[12px] text-[#2FF5E0]" style={{ letterSpacing: '0.04em' }}>
-            {project.category}
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-display font-bold tracking-tight">
-            <GradientText gradient="magenta">{project.title}</GradientText>
-          </h1>
-          <p className="max-w-2xl text-lg leading-[1.7] text-white/60">{project.desc}</p>
+      {/* Banda de cabecera: altura fija 40vh (no a sangre toda la pantalla, para que
+          reto/solución/resultados no queden bajo el pliegue — spec § 7 "/work/[slug]"). */}
+      <header className="flex flex-col items-start justify-center px-4 sm:px-6 lg:px-8 h-[40vh] min-h-[280px]" style={{ background: accent }}>
+        <div className="mx-auto w-full max-w-4xl space-y-4">
+          <span className="text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>{project.category}</span>
+          <h1 className="font-display-l text-4xl sm:text-5xl" style={{ color: 'var(--color-ink-900)' }}>{project.title}</h1>
+          <p className="max-w-2xl text-lg leading-[1.6]" style={{ color: 'var(--color-ink-900)' }}>{project.desc}</p>
+        </div>
+      </header>
 
-          {/* Meta strip: alcance · año · estado */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-1 font-mono text-xs text-white/45">
-            <span className="uppercase tracking-[0.12em] text-white/35">{tCase('scopeLabel')}</span>
-            <span className="text-white/70">{locale === 'es' ? page.scope.es : page.scope.en}</span>
-            <span aria-hidden className="text-white/20">/</span>
-            <span className="uppercase tracking-[0.12em] text-white/35">{tCase('yearLabel')}</span>
-            <span className="text-white/70">{page.year}</span>
-            <span aria-hidden className="text-white/20">/</span>
+      <article className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pb-24 pt-10" style={{ background: 'var(--color-porcelain)' }}>
+        {/* Hechos como <dl> semántico (spec § 7: alcance, año, estado) */}
+        <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <div className="flex items-baseline gap-2">
+            <dt className="font-semibold" style={{ color: 'var(--color-ink-600)' }}>{tCase('scopeLabel')}</dt>
+            <dd style={{ color: 'var(--color-ink-900)' }}>{locale === 'es' ? page.scope.es : page.scope.en}</dd>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <dt className="font-semibold" style={{ color: 'var(--color-ink-600)' }}>{tCase('yearLabel')}</dt>
+            <dd style={{ color: 'var(--color-ink-900)' }}>{page.year}</dd>
+          </div>
+          <div>
             <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1"
-              style={{ background: `${accent}1a`, border: `1px solid ${accent}55`, color: '#EAF0F7' }}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+              style={{ background: isLive ? 'var(--color-success-100)' : 'var(--color-sun-100)', color: isLive ? 'var(--color-success-800)' : 'var(--color-sun-800)' }}
             >
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent, boxShadow: isLive ? `0 0 8px ${accent}` : 'none' }} />
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: isLive ? 'var(--color-success-800)' : 'var(--color-sun-800)' }} />
               {statusLabel}
             </span>
           </div>
-        </header>
+        </dl>
 
-        {/* ---------------- SITE PREVIEW (visitar sitio, elegante) ---------------- */}
-        <div className="mt-10">
+        {/* Visitar sitio — marco de navegador, sombra en vez de glow (v3 § 3 regla 5) */}
+        <div className="mt-8">
           {meta.url ? (
             <a
               href={meta.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group block overflow-hidden rounded-2xl transition-transform duration-300 hover:-translate-y-1"
-              style={{ border: `1px solid ${accent}33`, boxShadow: `0 30px 80px -50px ${accent}` }}
+              className="group block overflow-hidden rounded-lg border transition-transform duration-300 hover:-translate-y-1"
+              style={{ borderColor: 'var(--color-line)', boxShadow: '0 20px 40px -16px rgb(27 25 64 / 0.18)' }}
               aria-label={`${tCase('visitSite')} — ${domain}`}
             >
-              {/* barra de navegador */}
-              <div className="flex items-center gap-2 px-4 py-3" style={{ background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+              <div className="flex items-center gap-2 px-4 py-3 border-b" style={{ background: 'var(--color-white)', borderColor: 'var(--color-line)' }}>
                 <span className="flex gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#ff5f57' }} />
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#febc2e' }} />
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#28c840' }} />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--color-coral-500)' }} />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--color-sun-400)' }} />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--color-lime-400)' }} />
                 </span>
-                <span className="ml-3 truncate rounded-md px-3 py-1 font-mono text-[12px] text-white/55" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                <span className="ml-3 truncate rounded-md px-3 py-1 text-[12px]" style={{ background: 'var(--color-porcelain)', color: 'var(--color-ink-600)' }}>
                   {domain}
                 </span>
-                <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-white/60 transition-colors group-hover:text-white">
+                <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold transition-colors" style={{ color: 'var(--color-indigo-700)' }}>
                   {tCase('visitSite')}
                   <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
               </div>
-              {/* lienzo con el color de marca del proyecto */}
-              <div
-                className="relative flex h-48 items-center justify-center sm:h-60"
-                style={{ background: `radial-gradient(120% 130% at 28% 0%, ${accent}33, transparent 58%), linear-gradient(160deg, #0b1220, #070b12)` }}
-              >
-                <span className="font-display text-2xl font-bold tracking-tight text-white/90 sm:text-3xl">{project.title}</span>
-                <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(120% 120% at 50% 120%, rgba(0,0,0,0.35), transparent 60%)' }} />
+              <div className="relative flex h-48 items-center justify-center sm:h-60" style={{ background: accent }}>
+                <span className="font-display-l text-2xl sm:text-3xl" style={{ color: 'var(--color-ink-900)' }}>{project.title}</span>
               </div>
             </a>
           ) : (
-            <div className="overflow-hidden rounded-2xl" style={{ border: `1px solid ${accent}33` }}>
-              <div
-                className="relative flex h-48 flex-col items-center justify-center gap-3 sm:h-60"
-                style={{ background: `radial-gradient(120% 130% at 28% 0%, ${accent}33, transparent 58%), linear-gradient(160deg, #0b1220, #070b12)` }}
-              >
-                <span className="font-display text-2xl font-bold tracking-tight text-white/90 sm:text-3xl">{project.title}</span>
+            <div className="overflow-hidden rounded-lg border" style={{ borderColor: 'var(--color-line)' }}>
+              <div className="relative flex h-48 flex-col items-center justify-center gap-3 sm:h-60" style={{ background: accent }}>
+                <span className="font-display-l text-2xl sm:text-3xl" style={{ color: 'var(--color-ink-900)' }}>{project.title}</span>
                 <span
-                  className="inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-xs"
-                  style={{ background: `${accent}1a`, border: `1px solid ${accent}55`, color: '#EAF0F7' }}
+                  className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+                  style={{ background: 'var(--color-white)', color: 'var(--color-ink-900)' }}
                 >
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
                   {statusLabel}
                 </span>
               </div>
@@ -187,50 +181,50 @@ export default async function CaseStudyPage({
           )}
         </div>
 
-        {/* ---------------- EXPERIENCIA (highlights, orientado a resultado, sin exponer el cómo) ---------------- */}
+        {/* Experiencia (highlights, orientado a resultado) */}
         {highlights.length > 0 && (
           <section className="mt-14">
             <SectionLabel>{tCase('highlightsLabel')}</SectionLabel>
             <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {highlights.map((h) => (
                 <li key={h} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: `${accent}1f`, border: `1px solid ${accent}66` }}>
-                    <Check size={12} style={{ color: accent }} aria-hidden="true" />
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(79,70,229,0.1)', border: '1px solid var(--color-indigo-600)' }}>
+                    <Check size={12} style={{ color: 'var(--color-indigo-600)' }} aria-hidden="true" />
                   </span>
-                  <span className="text-[15px] leading-[1.6] text-white/75">{h}</span>
+                  <span className="text-[15px] leading-[1.6]" style={{ color: 'var(--color-ink-900)' }}>{h}</span>
                 </li>
               ))}
             </ul>
           </section>
         )}
 
-        {/* ---------------- NARRATIVA (reto / solución / resultado) ---------------- */}
+        {/* Narrativa: reto / solución / resultados, 65ch */}
         {sections.map((s) => (
           <section key={s.key} className="mt-14">
             <SectionLabel>{s.label}</SectionLabel>
-            <p className="mt-5 max-w-3xl text-[16px] leading-[1.8] text-white/70 whitespace-pre-line">{s.body}</p>
+            <p className="mt-5 max-w-[65ch] text-[16px] leading-[1.8] whitespace-pre-line" style={{ color: 'var(--color-ink-900)' }}>{s.body}</p>
           </section>
         ))}
 
         {testimonial && (
-          <figure className="mt-14 rounded-2xl p-7" style={{ border: `1px solid ${accent}33`, background: `${accent}0d` }}>
-            <blockquote className="text-[17px] leading-[1.7] text-white/85">“{testimonial}”</blockquote>
-            {testimonialAuthor && <figcaption className="mt-3 text-sm text-white/45">— {testimonialAuthor}</figcaption>}
+          <figure className="mt-14 rounded-lg border p-7" style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}>
+            <blockquote className="text-[17px] leading-[1.7]" style={{ color: 'var(--color-ink-900)' }}>&ldquo;{testimonial}&rdquo;</blockquote>
+            {testimonialAuthor && <figcaption className="mt-3 text-sm" style={{ color: 'var(--color-ink-600)' }}>— {testimonialAuthor}</figcaption>}
           </figure>
         )}
 
-        {/* ---------------- CTA + back ---------------- */}
+        {/* CTA + back */}
         <section
-          className="mt-16 overflow-hidden rounded-2xl p-8"
-          style={{ border: '1px solid rgba(120,200,255,0.12)', background: 'linear-gradient(120deg, rgba(155,108,255,0.08), rgba(47,245,224,0.05))' }}
+          className="mt-16 overflow-hidden rounded-lg border p-8"
+          style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
         >
-          <h2 className="text-2xl font-display font-bold tracking-tight text-white">{tCase('ctaTitle')}</h2>
+          <h2 className="font-display-m text-2xl" style={{ color: 'var(--color-ink-900)' }}>{tCase('ctaTitle')}</h2>
           <CtaButton href={locale === 'es' ? '/es#contact' : '/#contact'} className="mt-5">
             {tCase('ctaButton')}
           </CtaButton>
         </section>
 
-        <Link href={workBase} className="mt-10 inline-flex items-center gap-1.5 text-sm text-white/45 transition-colors hover:text-white/70">
+        <Link href={workBase} className="mt-10 inline-flex items-center gap-1.5 text-sm transition-colors hover:underline" style={{ color: 'var(--color-ink-600)' }}>
           <ArrowLeft size={14} />
           {tCase('backToWork')}
         </Link>

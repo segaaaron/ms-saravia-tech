@@ -7,8 +7,6 @@ import {
   Lock, CreditCard, MessageSquare, Map as MapIcon, Bell, Server, Sparkles, WifiOff,
   UsersRound, Image as ImageIcon, BarChart3, Watch,
 } from 'lucide-react'
-import GradientText from '@/components/ui/GradientText'
-import SectionLabel from '@/components/ui/SectionLabel'
 import CtaButton from '@/components/ui/CtaButton'
 import { fadeInUp } from '@/lib/motion'
 import { track, umamiAttrs } from '@/lib/analytics'
@@ -31,12 +29,12 @@ function SegBtn({ active, onClick, children }: { active: boolean; onClick: () =>
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className="min-h-[44px] rounded-xl px-2 sm:px-3 py-2.5 text-xs sm:text-sm font-medium leading-tight transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2FF5E0]"
+      className="min-h-[44px] rounded-md px-2 sm:px-3 py-2.5 text-xs sm:text-sm font-medium leading-tight transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       style={{
-        border: active ? '1px solid rgba(47,245,224,0.5)' : '1px solid rgba(120,200,255,0.12)',
-        background: active ? 'rgba(47,245,224,0.09)' : 'rgba(255,255,255,0.02)',
-        color: active ? '#EAF0F7' : 'rgba(255,255,255,0.6)',
-        boxShadow: active ? '0 0 0 3px rgba(47,245,224,0.06)' : 'none',
+        border: active ? '1px solid var(--color-indigo-600)' : '1px solid var(--color-line)',
+        background: active ? 'rgba(79,70,229,0.08)' : 'var(--color-white)',
+        color: active ? 'var(--color-indigo-700)' : 'var(--color-ink-600)',
+        outlineColor: 'var(--color-indigo-600)',
       }}
     >
       {children}
@@ -48,8 +46,8 @@ function SegBtn({ active, onClick, children }: { active: boolean; onClick: () =>
 function GroupHead({ icon: Icon, children }: { icon: typeof Lock; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <Icon size={15} className="text-[#2FF5E0]" />
-      <h3 className="text-sm font-semibold text-white/80">{children}</h3>
+      <Icon size={15} style={{ color: 'var(--color-indigo-600)' }} />
+      <h3 className="text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>{children}</h3>
     </div>
   )
 }
@@ -119,26 +117,21 @@ export default function AppCostEstimator({
     // scroll-container del panel `lg:sticky` de abajo, y un contenedor que no scrollea nunca
     // deja que el sticky se fije — el panel de resultados scrolleaba 1:1 en vez de acompañar.
     // `clip` recorta igual los glows decorativos sin crear scroll-container.
-    <section id="estimate" className="relative pt-6 pb-24 overflow-x-clip">
-      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse 60% 50% at 75% 40%, rgba(47,245,224,0.05) 0%, transparent 70%)' }}
-      />
-
+    <section id="estimate" className="relative pt-6 pb-24 overflow-x-clip" style={{ background: 'var(--color-porcelain)' }}>
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header. Entrada por CSS (.hero-rise), no por framer: esto es el encabezado de la
             página, siempre above-the-fold, y con `initial="hidden"` el h1 salía en opacity:0
             dentro del HTML servido. El LCP quedaba a la espera de que hidratara el JS —
-            3072 ms en móvil throttled, contra ~700 ms del resto de la página. */}
+            3072 ms en móvil throttled, contra ~700 ms del resto de la página.
+            Sin eyebrow (v3 § 3): el label ya no existe como pastilla mono/mayúscula. */}
         <div className="text-center mb-14 space-y-4">
-          <div className="hero-rise hero-rise-1">
-            <SectionLabel color="cyan">{t('label')}</SectionLabel>
-          </div>
-          <h1 className="hero-rise hero-rise-2 text-4xl sm:text-5xl font-display font-bold tracking-tight">
-            <GradientText gradient="primary">{t('title')}</GradientText>
+          <h1
+            className="hero-rise hero-rise-1 font-display-l text-4xl sm:text-5xl"
+            style={{ color: 'var(--color-ink-900)' }}
+          >
+            {t('title')}
           </h1>
-          <p className="hero-rise hero-rise-3 text-white/60 text-lg max-w-2xl mx-auto">
+          <p className="hero-rise hero-rise-2 text-lg max-w-2xl mx-auto" style={{ color: 'var(--color-ink-600)' }}>
             {t('subtitle')}
           </p>
         </div>
@@ -152,23 +145,20 @@ export default function AppCostEstimator({
         >
           {/* ── Controls ── */}
           <div
-            className="rounded-2xl p-6 sm:p-8 space-y-7"
-            style={{
-              border: '1px solid rgba(120,200,255,0.10)',
-              background: 'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
-            }}
+            className="rounded-lg p-6 sm:p-8 space-y-7 border"
+            style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)' }}
           >
             {/* Region — FIJA por geolocalización (server), no editable */}
             <div className="space-y-2">
               <GroupHead icon={MapPin}>{t('regionLabel')}</GroupHead>
               <div
-                className="flex items-center gap-2 rounded-xl px-4 py-3"
-                style={{ border: '1px solid rgba(120,200,255,0.14)', background: 'rgba(120,200,255,0.04)' }}
+                className="flex items-center gap-2 rounded-md px-4 py-3 border"
+                style={{ borderColor: 'var(--color-line)', background: 'var(--color-porcelain)' }}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2FF5E0]" />
-                <span className="text-sm font-medium text-white/85">{countryLabel || t(`region.${region}`)}</span>
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--color-indigo-600)' }} />
+                <span className="text-sm font-medium" style={{ color: 'var(--color-ink-900)' }}>{countryLabel || t(`region.${region}`)}</span>
               </div>
-              <p className="text-xs text-white/35">{t('regionAuto')}</p>
+              <p className="text-xs" style={{ color: 'var(--color-ink-600)' }}>{t('regionAuto')}</p>
             </div>
 
             {/* Category */}
@@ -179,7 +169,7 @@ export default function AppCostEstimator({
                   <SegBtn key={c.key} active={category === c.key} onClick={() => { setCategory(c.key); change('category', c.key) }}>{t(`category.${c.key}`)}</SegBtn>
                 ))}
               </div>
-              <p className="text-xs text-white/40 leading-relaxed">{t('categoryHint')}</p>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--color-ink-600)' }}>{t('categoryHint')}</p>
             </div>
 
             {/* Platform */}
@@ -190,7 +180,7 @@ export default function AppCostEstimator({
                   <SegBtn key={p.key} active={platform === p.key} onClick={() => { setPlatform(p.key); change('platform', p.key) }}>{t(`platform.${p.key}`)}</SegBtn>
                 ))}
               </div>
-              <p className="text-xs text-white/40 leading-relaxed">{t(`platformHint.${platform}`)}</p>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--color-ink-600)' }}>{t(`platformHint.${platform}`)}</p>
             </div>
 
             {/* Scope */}
@@ -201,7 +191,7 @@ export default function AppCostEstimator({
                   <SegBtn key={tr.key} active={tier === tr.key} onClick={() => { setTier(tr.key); change('tier', tr.key) }}>{t(`tier.${tr.key}`)}</SegBtn>
                 ))}
               </div>
-              <p className="text-xs text-white/40 leading-relaxed">{t(`tierHint.${tier}`)}</p>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--color-ink-600)' }}>{t(`tierHint.${tier}`)}</p>
             </div>
 
             {/* Design */}
@@ -212,7 +202,7 @@ export default function AppCostEstimator({
                   <SegBtn key={d.key} active={design === d.key} onClick={() => { setDesign(d.key); change('design', d.key) }}>{t(`design.${d.key}`)}</SegBtn>
                 ))}
               </div>
-              <p className="text-xs text-white/40 leading-relaxed">{t(`designHint.${design}`)}</p>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--color-ink-600)' }}>{t(`designHint.${design}`)}</p>
             </div>
 
             {/* Security & compliance */}
@@ -223,7 +213,7 @@ export default function AppCostEstimator({
                   <SegBtn key={c.key} active={compliance === c.key} onClick={() => { setCompliance(c.key); change('compliance', c.key) }}>{t(`compliance.${c.key}`)}</SegBtn>
                 ))}
               </div>
-              <p className="text-xs text-white/40 leading-relaxed">{t(`complianceHint.${compliance}`)}</p>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--color-ink-600)' }}>{t(`complianceHint.${compliance}`)}</p>
             </div>
 
             {/* Features */}
@@ -243,14 +233,15 @@ export default function AppCostEstimator({
                         toggleFeature(f.key)
                         track('estimate-feature', { feature: f.key, on: !on })
                       }}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2FF5E0]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xs px-3.5 py-1.5 text-[13px] transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                       style={{
-                        border: on ? '1px solid rgba(47,245,224,0.5)' : '1px solid rgba(120,200,255,0.12)',
-                        background: on ? 'rgba(47,245,224,0.09)' : 'rgba(255,255,255,0.02)',
-                        color: on ? '#EAF0F7' : 'rgba(255,255,255,0.55)',
+                        border: on ? '1px solid var(--color-indigo-600)' : '1px solid var(--color-line)',
+                        background: on ? 'rgba(79,70,229,0.08)' : 'var(--color-white)',
+                        color: on ? 'var(--color-indigo-700)' : 'var(--color-ink-600)',
+                        outlineColor: 'var(--color-indigo-600)',
                       }}
                     >
-                      <Icon size={13} className={on ? 'text-[#2FF5E0]' : 'text-white/40'} />
+                      <Icon size={13} style={{ color: on ? 'var(--color-indigo-600)' : 'var(--color-ink-400)' }} />
                       {t(`features.${f.key}`)}
                     </button>
                   )
@@ -259,28 +250,21 @@ export default function AppCostEstimator({
             </div>
           </div>
 
-          {/* ── Result ── */}
-          <div className="lg:sticky lg:top-24 lg:self-start">
+          {/* ── Result ── Momento de firma (spec § 4.7/§ 7): tarjeta blanca sobre el campo sun
+              a sangre, sombra en vez de degradado/cristal (v3 § 3 regla 5). */}
+          <div className="lg:sticky lg:top-24 lg:self-start rounded-xl p-3" style={{ background: 'var(--color-sun-400)' }}>
             <div
-              className="relative overflow-hidden rounded-2xl p-7"
-              style={{
-                border: '1px solid rgba(120,200,255,0.14)',
-                background: 'linear-gradient(160deg, rgba(155,108,255,0.10), rgba(47,245,224,0.05))',
-                backdropFilter: 'blur(8px)',
-              }}
+              className="relative overflow-hidden rounded-lg p-7 border"
+              style={{ borderColor: 'var(--color-line)', background: 'var(--color-white)', boxShadow: '0 20px 40px -16px rgb(27 25 64 / 0.18)' }}
             >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full"
-                style={{ background: 'radial-gradient(circle, rgba(47,245,224,0.14), transparent 70%)' }}
-              />
               <div className="relative">
-                <p className="text-xs font-mono uppercase tracking-[0.16em] text-white/45">{t('resultLabel')}</p>
+                <p className="text-xs font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('resultLabel')}</p>
                 <div
                   aria-live="polite"
                   aria-atomic="true"
                   aria-label={`${t('resultLabel')}: ${range} ${t('resultRange')}`}
-                  className="mt-2 font-display text-[32px] sm:text-[38px] font-black leading-[1.05] tabular-nums"
+                  className="mt-2 font-display-m text-[32px] sm:text-[38px] tabular-nums"
+                  style={{ color: 'var(--color-ink-900)' }}
                 >
                   {/* popLayout, no mode="wait": con "wait" la salida (0.2s) y la entrada (0.2s)
                       son secuenciales, así que cada vez que movías un slider el precio nuevo
@@ -295,36 +279,36 @@ export default function AppCostEstimator({
                       transition={{ duration: 0.14, ease: 'easeOut' }}
                       className="inline-block"
                     >
-                      <GradientText gradient="primary">{range}</GradientText>
+                      {range}
                     </m.span>
                   </AnimatePresence>
                 </div>
-                <p className="mt-1 text-xs text-white/40">{t('resultRange')}</p>
+                <p className="mt-1 text-xs" style={{ color: 'var(--color-ink-600)' }}>{t('resultRange')}</p>
 
                 <div className="mt-6 grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-white/40">{t('timelineLabel')}</p>
-                    <p className="mt-1 text-lg font-semibold text-white/85 tabular-nums">~{result.weeks} {t('weeks')}</p>
+                    <p className="text-[11px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('timelineLabel')}</p>
+                    <p className="mt-1 text-lg font-semibold tabular-nums" style={{ color: 'var(--color-ink-900)' }}>~{result.weeks} {t('weeks')}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-white/40">{t('effortLabel')}</p>
-                    <p className="mt-1 text-lg font-semibold text-white/85 tabular-nums">~{result.hours.toLocaleString('en-US')} {t('hours')}</p>
+                    <p className="text-[11px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('effortLabel')}</p>
+                    <p className="mt-1 text-lg font-semibold tabular-nums" style={{ color: 'var(--color-ink-900)' }}>~{result.hours.toLocaleString('en-US')} {t('hours')}</p>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-baseline justify-between rounded-xl px-4 py-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(120,200,255,0.08)' }}>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-white/40">{t('maintenanceLabel')}</span>
-                  <span className="text-sm font-semibold text-white/75 tabular-nums">{formatUsd(result.maintenance)} <span className="text-white/40 font-normal">{t('perYear')}</span></span>
+                <div className="mt-4 flex items-baseline justify-between rounded-md px-4 py-3 border" style={{ background: 'var(--color-porcelain)', borderColor: 'var(--color-line)' }}>
+                  <span className="text-[11px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('maintenanceLabel')}</span>
+                  <span className="text-sm font-semibold tabular-nums" style={{ color: 'var(--color-ink-900)' }}>{formatUsd(result.maintenance)} <span className="font-normal" style={{ color: 'var(--color-ink-600)' }}>{t('perYear')}</span></span>
                 </div>
 
-                <p className="mt-5 flex items-start gap-2 text-[12px] leading-[1.6] text-white/50">
-                  <Check size={13} className="mt-0.5 shrink-0 text-[#2FF5E0]" />
+                <p className="mt-5 flex items-start gap-2 text-[12px] leading-[1.6]" style={{ color: 'var(--color-ink-600)' }}>
+                  <Check size={13} className="mt-0.5 shrink-0" style={{ color: 'var(--color-indigo-600)' }} />
                   {t('includedNote')}
                 </p>
-                <p className="mt-2 text-[12px] leading-[1.6] text-white/40">{t('disclaimer')}</p>
+                <p className="mt-2 text-[12px] leading-[1.6]" style={{ color: 'var(--color-ink-600)' }}>{t('disclaimer')}</p>
 
-                <div className="mt-6 border-t border-white/[0.08] pt-6">
-                  <p className="text-sm font-semibold text-white/85">{t('ctaTitle')}</p>
+                <div className="mt-6 border-t pt-6" style={{ borderColor: 'var(--color-line)' }}>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>{t('ctaTitle')}</p>
                   <CtaButton
                     href={contactHref}
                     className="mt-4 w-full"

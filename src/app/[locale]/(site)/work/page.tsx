@@ -1,14 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Hourglass } from 'lucide-react'
 import { caseStudyPages } from '@/content/seo'
 import { buildAlternates, buildOpenGraph, localizedUrl } from '@/lib/seo'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import JsonLdScript from '@/components/seo/JsonLdScript'
-import GradientText from '@/components/ui/GradientText'
 
-type Project = { title: string; category: string; desc: string; status: string }
+type Project = { title: string; category: string; desc: string; status: string; color: string }
 
 export async function generateMetadata({
   params,
@@ -62,37 +61,44 @@ export default async function WorkHubPage({
         items={[{ name: tCrumb('home'), path: '' }, { name: tCrumb('work') }]}
       />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-24 pt-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-24 pt-10" style={{ background: 'var(--color-porcelain)' }}>
         <header className="max-w-2xl space-y-4">
-          <h1 className="text-4xl sm:text-5xl font-display font-bold tracking-tight">
-            <GradientText gradient="magenta">{tWork('title')}</GradientText>
+          <h1 className="font-display-l text-4xl sm:text-5xl" style={{ color: 'var(--color-ink-900)' }}>
+            {tWork('title')}
           </h1>
-          <p className="text-lg text-white/55">{tPage('intro')}</p>
+          <p className="text-lg" style={{ color: 'var(--color-ink-600)' }}>{tPage('intro')}</p>
         </header>
 
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {/* 3 bandas a sangre, color del caso (v3 § 4 "/work"): min-height 60vh en escritorio
+            apiladas verticales, auto en móvil. ink-900 sobre los 3 colores de caso: todos
+            ≥5.86:1 (sky 8.28, lime 12.81, coral 5.86 — v2 § 4.4; nunca texto blanco sobre
+            coral, mide 2.85:1). */}
+        <div className="mt-14 flex flex-col">
           {caseStudyPages.map((c) => {
             const p = projects[c.projectIndex]
             return (
               <Link
                 key={c.slug}
                 href={`${workBase}/${c.slug}`}
-                className="group relative flex h-full flex-col overflow-hidden p-7 transition-colors"
-                style={{
-                  borderRadius: 20,
-                  border: '1px solid rgba(120,200,255,0.10)',
-                  background: 'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))',
-                }}
+                className="group relative flex flex-col justify-center gap-3 px-4 sm:px-6 lg:px-8 py-16 min-h-[auto] lg:min-h-[60vh] transition-[filter] hover:brightness-[0.97]"
+                style={{ background: p.color, padding: 'clamp(48px, 10vw, 96px)' }}
               >
-                <span className="self-start font-mono text-[11px] text-[#2FF5E0]" style={{ letterSpacing: '0.04em' }}>
+                <span className="text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>
                   {p.category}
                 </span>
-                <h2 className="mt-4 text-[22px] font-bold tracking-tight text-white">{p.title}</h2>
-                <p className="mt-3 flex-1 text-[15px] leading-[1.6] text-white/55">{p.desc}</p>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-white/60 transition-colors group-hover:text-[#2FF5E0]">
-                  {tWork('view')}
-                  <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
+                <h2 className="font-display-xl text-4xl sm:text-5xl" style={{ color: 'var(--color-ink-900)' }}>{p.title}</h2>
+                <p className="max-w-xl text-base leading-[1.6]" style={{ color: 'var(--color-ink-900)' }}>{p.desc}</p>
+                {p.status === 'live' ? (
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>
+                    {tWork('view')}
+                    <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
+                ) : (
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>
+                    {tWork('soon')}
+                    <Hourglass size={14} />
+                  </span>
+                )}
               </Link>
             )
           })}

@@ -1,122 +1,74 @@
 'use client'
-import { m } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import MagneticButton from '@/components/ui/MagneticButton'
+import CtaButton from '@/components/ui/CtaButton'
 import { umamiAttrs } from '@/lib/analytics'
-import GradientText from '@/components/ui/GradientText'
-import AuroraBackground from '@/components/fx/AuroraBackground'
-import Spotlight from './Spotlight'
-import ReactorVisual from './ReactorVisual'
+import AgentRuntimeStack from './AgentRuntimeStack'
 
+// Dirección v3 "Plano vivo": fondo porcelain, texto ink-900 (nunca negro), un solo CTA
+// índigo relleno, sin tira de cifras (el dato verificable va dentro del lead). El h1 es el
+// LCP (R4): no se anima su opacidad, solo un `translateY` por CSS que arranca al parsear.
 export default function Hero() {
   const t = useTranslations('hero')
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center overflow-hidden"
+      className="relative overflow-hidden py-16 sm:py-20 lg:py-28"
+      style={{ background: 'var(--color-porcelain)' }}
     >
-      <AuroraBackground />
-      <Spotlight />
-
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-12 lg:gap-8 items-center">
-
-          {/* LEFT: Copy. La entrada va por CSS (.hero-rise), no por framer: es contenido
-              above-the-fold y con `initial="hidden"` se quedaba invisible hasta hidratar. */}
-          <div className="space-y-8 lg:pr-4">
-            {/* Headline */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* LEFT: Copy */}
+          <div className="lg:col-span-7 flex flex-col items-start">
             <h1
-              className="hero-rise hero-rise-1 font-display font-bold leading-[1.05] tracking-tight text-white"
-              style={{ fontSize: 'clamp(2.4rem, 4.4vw, 4.6rem)' }}
+              className="hero-rise hero-rise-1 font-display-xl mb-6 max-w-xl"
+              style={{ fontSize: 'clamp(2.5rem, 4.6vw, 4rem)', color: 'var(--color-ink-900)' }}
             >
-              <span className="block">{t('headline_1')}</span>
-              <span className="block lg:whitespace-nowrap">
-                <GradientText gradient="primary" animate>
-                  {t('headline_highlight')}
-                </GradientText>
-              </span>
-              <span className="block lg:whitespace-nowrap">{t('headline_2')}</span>
+              {t('headline_1')} {t('headline_highlight')}
             </h1>
 
-            {/* Lead */}
             <p
-              className="hero-rise hero-rise-2 text-white/55 leading-relaxed max-w-xl"
-              style={{ fontSize: 'clamp(1rem, 1.3vw, 1.1rem)' }}
+              className="hero-rise hero-rise-2 leading-relaxed max-w-2xl mb-8"
+              style={{ fontSize: 'clamp(1.0625rem, 1.3vw, 1.25rem)', color: 'var(--color-ink-600)' }}
             >
               {t('lead')}
             </p>
 
-            {/* CTAs */}
-            <div className="hero-rise hero-rise-3 flex flex-wrap gap-4">
-              <MagneticButton
-                variant="primary"
+            <div className="hero-rise hero-rise-3 flex flex-wrap items-center gap-6">
+              <CtaButton
                 href="#contact"
                 dataUmami={umamiAttrs('cta-click', { placement: 'hero', target: 'contact' })}
               >
                 {t('cta_primary')}
-              </MagneticButton>
-              <MagneticButton
-                variant="ghost"
+              </CtaButton>
+              <a
                 href="#services"
-                dataUmami={umamiAttrs('cta-click', { placement: 'hero', target: 'services' })}
+                className="inline-flex items-center text-base font-semibold hover:underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded"
+                style={{ color: 'var(--color-ink-900)' }}
+                {...umamiAttrs('cta-click', { placement: 'hero', target: 'services' })}
               >
-                {t('cta_secondary')} <span style={{ color: '#2FF5E0', fontFamily: 'monospace' }}>→</span>
-              </MagneticButton>
-            </div>
-
-            {/* Stats */}
-            <div
-              className="hero-rise hero-rise-4 flex flex-wrap gap-10 pt-6"
-              style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
-            >
-              {([
-                { value: '99.9%', key: 'stat2' },
-                { value: '8+',   key: 'stat3' },
-              ] as const).map((s) => (
-                <div key={s.key}>
-                  <div
-                    className="font-display font-bold gradient-text"
-                    style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.2rem)', letterSpacing: '-0.03em' }}
-                  >
-                    {s.value}
-                  </div>
-                  <div className="text-white/40 text-sm mt-0.5 font-medium">
-                    {t(s.key as Parameters<typeof t>[0])}
-                  </div>
-                </div>
-              ))}
+                {t('cta_secondary')}
+              </a>
             </div>
           </div>
 
-          {/* RIGHT: Reactor visual */}
-          <m.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
-            className="relative flex items-center justify-center h-[360px] sm:h-[480px] scale-[0.8] sm:scale-100"
-          >
-            <ReactorVisual />
-          </m.div>
-
+          {/* RIGHT: Agent Runtime — único elemento 3D del sitio. Campo lima a sangre (v3 § 4.2). */}
+          <div className="lg:col-span-5 relative w-full flex items-center justify-center pt-4 pb-4 lg:py-0">
+            <div className="w-full max-w-[380px] rounded-xl p-6" style={{ background: 'var(--color-lime-400)' }}>
+              <AgentRuntimeStack
+                label={{
+                  trigger: t('agentStack.trigger'),
+                  model: t('agentStack.model'),
+                  tools: t('agentStack.tools'),
+                  output: t('agentStack.output'),
+                }}
+                runAgainLabel={t('agentStack.runAgain')}
+                ariaLabel={t('agentStack.ariaLabel')}
+              />
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Scroll indicator */}
-      <m.div
-        className="hidden sm:flex absolute bottom-8 left-8 flex-col items-center gap-2"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 0.8 }}
-      >
-        <m.div
-          className="w-px h-12 origin-top"
-          style={{ background: 'linear-gradient(to bottom, rgba(0,229,255,0.5), transparent)' }}
-          animate={{ scaleY: [0, 1, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <span className="text-white/20 text-xs font-mono tracking-widest uppercase" style={{ writingMode: 'vertical-rl' }}>{t('scroll')}</span>
-      </m.div>
     </section>
   )
 }

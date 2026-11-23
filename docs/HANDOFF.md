@@ -2,40 +2,108 @@
 
 Repo: `/Users/miguelangelsaraviabelmonte/dev-web/ms-tech-stack-llc-web` · branch `master`
 Prod: `https://www.ms-tech-stack.cloud` (www es el canónico)
-Último commit: `f3d81bd` · **todo pusheado a `origin/master`.** Working tree limpio.
+Último commit: `7c750de` · 🔴 **WORKING TREE SUCIO, NADA COMMITEADO** — el rediseño completo del
+Home (sesión 2026-11-20, ver abajo) está solo en disco. `git status --short` lista 20 archivos
+modificados + 3 nuevos (`docs/diseno/`, `docs/registro-de-aprendizaje.md`,
+`src/components/hero/AgentRuntimeStack.tsx`). **No commitear sin que el dueño lo pida** (regla
+de siempre) — pero avisale explícitamente que hay un lote grande sin commitear antes de que
+cierre la sesión o toque git.
 ⚠️ Pusheado ≠ desplegado: prod es un VPS con deploy MANUAL. Ver "Deploy" en `CONTEXT.md`.
-🔴 **DEPLOY PENDIENTE**: los 9 commits de la sesión 2026-08-01 están en GitHub pero NO en el VPS.
-   Prod sigue con el build viejo (aún muestra "ReadyCV" y "MS Saravia"). Ver sesión abajo.
+🔴 **DEPLOY PENDIENTE (viejo, de la sesión 2026-08-01)**: esos 9 commits siguen en GitHub pero
+   no en el VPS — esto es anterior e independiente del rediseño de esta sesión.
 
 ## Fuente de verdad
 - `docs/CONTEXT.md` — stack, límites, convenciones. **LEER PRIMERO.** Sincronizado y sin drift.
 - Roadmap del programa de demos (Artifact):
   https://claude.ai/code/artifact/044e267e-ef64-47a9-af6f-235a57cb9938
 
-## Equipo — ahora son SUBAGENTES, no skills
-Viven en **`.claude/agents/*.md`**. Se invocan con la herramienta Agent.
-⚠️ **NO se versionan**: `.claude/` está en `.gitignore` (línea 69), así que no viajan si clonás
-en otra máquina. Para versionarlos haría falta una excepción: `!.claude/agents/`.
+## Equipo — OBSOLETO desde 2026-11-20, ver abajo
+~~Viven en `.claude/agents/*.md`, agentes `mss-*`~~ — **reemplazados** por el plugin global
+`equipo` (ver sesión 2026-11-20). Los `mss-*` se borraron del repo. Esta tabla queda solo como
+registro histórico de cómo era antes:
 
-| Agente | Rol | `model` | `tools` |
-|---|---|---|---|
-| `mss-qa-elite` | Auditar y verificar de verdad | `opus` | Bash, Read, Grep, Glob, WebFetch |
-| `mss-nextjs-senior` | Implementar / optimizar | `opus` | + Write, Edit |
-| `mss-product-owner` | PRDs, roadmap, priorización | `sonnet` | Read, Grep, Glob, WebFetch (solo lectura) |
+| Agente viejo (borrado) | Reemplazo actual |
+|---|---|
+| `mss-qa-elite` | `equipo:qa` |
+| `mss-nextjs-senior` | `equipo:ing-web` |
+| `mss-product-owner` | `equipo:producto` |
 
-Las 3 skills `~/.claude/skills/mss-*` **se borraron** al migrar (una skill no puede declarar
-`model:`; un agente sí). Backup en `~/.claude/skills-backup-mss-20260725/`.
-
-- QA sin `Edit`/`Write` a propósito: un auditor que puede arreglar deja de auditar.
-- PO solo lectura: define el qué/porqué, no toca código.
-- **El effort NO se puede fijar por agente** — solo existe a nivel sesión (`effortLevel` en
-  `settings.json`, hoy `medium`). Para auditorías críticas, subilo a `high` antes de invocar QA.
-- Comparten `docs/CONTEXT.md` como fuente de verdad.
+El perfil real y actualizado del equipo está en **`.claude/perfil-equipo.md`** (no se duplica
+acá — leer ese archivo, tiene el pipeline de diseño completo dado por el dueño).
 
 **NO usar** `nextjs-prisma-elite` / `nextjs-qa-elite` (skills globales): apuntan a un stack con
 Prisma que este repo no tiene.
 
 Caveman mode activo (respuestas terse). Copy de demos en **español**.
+
+---
+
+## Sesión 2026-11-20 (rediseño Home — "Taller de color", pivote de diseño completo)
+
+**Contexto:** el dueño rechazó con furia el rediseño original ("Ink & Signal", fondo casi negro)
+y pasó por varias iteraciones fallidas (Stitch genérico, 3D mal aplicado) antes de dar él mismo
+un pipeline exacto de skills/agentes a usar. Todo el detalle crudo (qué se probó, qué falló, por
+qué) está en `docs/registro-de-aprendizaje.md` (lotes 1-4) — **no se duplica acá, leer ese
+archivo**. Este handoff es solo el estado y lo accionable.
+
+### Dónde quedó la verdad de cada cosa
+- **Dirección visual (paleta, tipografía, espaciado, reglas de uso, el único elemento 3D
+  permitido):** `.claude/diseno/direccion-visual.md` v2 "Taller de color".
+- **Brief de contenido (11 plantillas, límites, R1-R12):** `docs/diseno/brief-rediseno-2026-11-20.md`.
+- **Pipeline de diseño exacto del dueño** (brief-diseno → frontend-design+taste-skill →
+  disenador/prototype → pick-ui-library → impeccable/break-ui → autocritica-diseno →
+  revisor-ui → ing-web) y qué skills están permitidas: `.claude/perfil-equipo.md`.
+- **Historial completo de lo que se probó y por qué se descartó** (Ink & Signal, Stitch, el
+  "equipo de diseño" armado unilateralmente y luego reemplazado): `docs/registro-de-aprendizaje.md`.
+- **Mockup de referencia ya corregido** (sin eyebrows en mayúsculas, sin flechas decorativas,
+  sin palabra resaltada en el h1, sin kit de tarjetas idénticas — pasó por el skill
+  `frontend-design` que señaló esos "tells" de diseño genérico de IA): archivo HTML autocontenido
+  en el scratchpad de la sesión anterior (ruta bajo `/private/tmp/claude-501/...` — **puede ya no
+  existir**, era temporal; si hace falta reconstruirlo, la fuente de verdad real ya está portada
+  al código, no hace falta el mockup).
+
+### Qué se implementó en código real (NO commiteado, ver header del archivo)
+Home completo en `src/app/[locale]/(site)/page.tsx` + componentes: hero con panel 3D CSS
+("Agent Runtime", único elemento 3D del sitio, sin three.js, sin bucle), Services como lista
+editorial con divisores (no cards), Work con 3 casos reales con color por proyecto, demos con
+capturas reales, banda Estimate, Process con paso activo en scroll, About, FAQ, Contact, Footer
+índigo sólido. Build 190 kB First Load, lint limpio.
+
+**Pipeline de revisión que corrió de verdad:** `equipo:ing-web` implementó →
+`equipo:revisor-ui` rechazó con 5 defectos ALTOS medidos (overflow 320px, contraste 2.85:1
+prohibido, `ink-400` usado como texto, animación infinita del punto del Agent Runtime, dos CTA
+índigo rellenos a la vez) + una regresión de contenido → `ing-web` corrigió los 10 puntos →
+`revisor-ui` verificó con Playwright real (instalado fuera del repo, no tocó `pnpm-lock.yaml`) →
+**APROBADO** con medición en pantalla, no opinión.
+
+### Pendiente explícito (fuera de alcance de este lote, lo marcó el propio revisor-ui)
+**Las páginas interiores (`/nearshore`, `/work`, `/services/[service]`, `/solutions/[industry]`,
+`/blog`) siguen con el tema v1 viejo completo**: fondo casi negro, texto en degradado
+cian→violeta→magenta (prohibido por el propio brief), partículas de fondo. El nav y el footer
+(compartidos vía `(site)/layout.tsx`) ya son claros/índigo en TODO el sitio, así que hoy hay una
+costura visible: header crema → body negro neón sin transición, en 5 plantillas. Es una decisión
+de `equipo:producto` (orden de migración), no algo que `ing-web` deba resolver por su cuenta.
+**Es lo primero a decidir en la próxima sesión** si el dueño quiere seguir.
+
+### Otros hallazgos del revisor, no bloqueantes, sin resolver todavía
+- `InteractiveParticles` se sacó de `(site)/layout.tsx` por completo (afectaba home también) —
+  si el dueño quiere partículas de vuelta en alguna página interior, es una decisión nueva.
+- `body` en `globals.css` sigue con tokens v1 (`--bg:#05060A`, `color:white`) — NO migrado a
+  propósito: las páginas interiores dependen de heredar ese blanco (su texto no tiene color
+  explícito). Migrarlo rompe esas 5 páginas hasta que entren en su propia fase de rediseño.
+- Foto de "Savera GT" en `DemosShowcase.tsx` es un stock de Unsplash sin licencia anotada — no es
+  uno de los 3 proyectos reales del catálogo (`src/content/projects.ts`), confirmar con producto
+  si corresponde un demo real en su lugar o se saca.
+- 4 posts de blog sin imagen de portada en `public/blog/` (bug viejo, ya detectado antes, no
+  tocado — es otro ticket).
+- Deprecation warning de TypeScript en `Contact.tsx` (`FormEvent`) — cosmético, no bloquea build.
+
+### Skills sugeridas para la próxima sesión
+`equipo:producto` (decidir si entran las páginas interiores a este lote), `equipo:qa` (medir
+First Load/LCP real con el build de producción, zonas táctiles, recorrido de Tab completo —
+ninguno de los dos revisores lo midió todavía), `frontend-design` (correrlo también sobre
+cualquier página interior antes de darla por "rediseñada", para no repetir la vuelta que dio
+esta sesión).
 
 ---
 

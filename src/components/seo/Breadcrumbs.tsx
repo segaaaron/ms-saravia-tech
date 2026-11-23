@@ -43,22 +43,26 @@ export default function Breadcrumbs({
   return (
     <nav aria-label={ariaLabel} className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pt-24">
       <JsonLdScript data={jsonLd} />
-      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-white/40">
+      <ol className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--color-ink-600)' }}>
         {items.map((c, i) => {
           const last = i === items.length - 1
           const href = crumbHref(locale, c.path)
           return (
             <li key={c.name} className="flex items-center gap-2">
               {href && !last ? (
-                <Link href={href} className="rounded-sm transition-colors hover:text-[#2FF5E0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2FF5E0]">
+                <Link
+                  href={href}
+                  className="rounded-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{ color: 'var(--color-ink-600)' }}
+                >
                   {c.name}
                 </Link>
               ) : (
-                <span aria-current={last ? 'page' : undefined} className={last ? 'text-white/70' : ''}>
+                <span aria-current={last ? 'page' : undefined} style={last ? { color: 'var(--color-ink-900)' } : undefined}>
                   {c.name}
                 </span>
               )}
-              {!last && <span aria-hidden className="text-white/20">/</span>}
+              {!last && <span aria-hidden style={{ color: 'var(--color-ink-400)' }}>/</span>}
             </li>
           )
         })}
