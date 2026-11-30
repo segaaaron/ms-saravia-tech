@@ -22,7 +22,7 @@ export default async function LabeledImage({ pic, alt = '', stageClassName, ...i
       <span className="lbl-layer" aria-hidden="true">
         {items.map((l, i) => {
           const [head, ...rest] = (texts[i] ?? '').split(' + ')
-          const fs = (0.8 * l.h * H) / W / l.l // cqw por línea
+          const fs = ((0.8 * l.h * H) / W / l.l) * (l.s ?? 1) // cqw por línea
           return (
             <span
               key={i}

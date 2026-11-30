@@ -1395,7 +1395,6 @@
       "pricesFor": "Prices for",
       "barLabel": "Estimate",
       "barLink": "See details",
-      "barAria": "See estimate details",
       "live": "Estimated cost: {range} USD, about {weeks} weeks.",
       "summary": {
         "text": "Hi, I used the cost estimator on your site.\nCategory: {category}\nPlatform: {platform}\nScope: {tier} · Design: {design} · Security: {compliance}\nFeatures: {features}\nEstimate: {range} USD (~{weeks} weeks, region {region}).",
