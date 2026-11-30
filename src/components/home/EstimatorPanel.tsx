@@ -142,9 +142,10 @@ export default function EstimatorPanel() {
         </fieldset>
       </form>
 
-      <a className="est-bar" href="#est-result" aria-label={th('barAria')}>
-        <span aria-hidden="true"><i className="eb-l">{th('barLabel')}</i><b>{loading ? placeholder : range}</b></span>
-        <span aria-hidden="true">{th('barLink')} ↓</span>
+      {/* El nombre accesible es el texto visible (WCAG 2.5.3): sin aria-label. */}
+      <a className="est-bar" href="#est-result">
+        <span><i className="eb-l">{th('barLabel')}</i> <b>{loading ? placeholder : range}</b></span>
+        <span>{th('barLink')} <span aria-hidden="true">↓</span></span>
       </a>
 
       <aside id="est-result" className="est-result" aria-labelledby="est-result-h" aria-busy={loading}>

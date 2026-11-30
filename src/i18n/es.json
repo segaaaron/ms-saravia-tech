@@ -1395,7 +1395,6 @@
       "pricesFor": "Precios para",
       "barLabel": "Estimado",
       "barLink": "Ver detalle",
-      "barAria": "Ver detalle del estimado",
       "live": "Costo estimado: {range} USD, unas {weeks} semanas.",
       "summary": {
         "text": "Hola, usé el cotizador del sitio.\nCategoría: {category}\nPlataforma: {platform}\nAlcance: {tier} · Diseño: {design} · Seguridad: {compliance}\nFuncionalidades: {features}\nEstimado: {range} USD (~{weeks} semanas, región {region}).",
