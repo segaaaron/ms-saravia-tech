@@ -28,7 +28,7 @@ export default async function AboutSection() {
           <p className="about-hl"><strong>{t('highlightLabel')}</strong>{t('highlight')}</p>
         </div>
         <figure className="figure reveal" style={{ '--d': 1 } as React.CSSProperties}>
-          <Image data-s3d="y-" src={homeImages.about.src} alt={th('alt')} sizes="(max-width: 900px) 100vw, 40vw" />
+          <Image data-s3d="y-" src={homeImages.about.src} alt={th('alt')} quality={85} sizes="(max-width: 900px) 100vw, 40vw" />
         </figure>
       </div>
     </Section>

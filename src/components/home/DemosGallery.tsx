@@ -47,7 +47,7 @@ export default async function DemosGallery() {
             <li key={d.slug} className={`deck reveal ${d.cls}`} style={{ '--d': i } as React.CSSProperties}>
               <GlassCard tilt={d.tilt} className="demo">
                 <figure className="demo-stage">
-                  <Image className={`shot${d.tilt ? ' layer' : ''}`} src={d.img} alt={t(`items.${d.slug}.alt`)} sizes="(max-width: 900px) 90vw, 36vw" />
+                  <Image className={`shot${d.tilt ? ' layer' : ''}`} src={d.img} alt={t(`items.${d.slug}.alt`)} quality={85} sizes="(max-width: 900px) 90vw, 50vw" />
                 </figure>
                 <div className="demo-body">
                   <p className="demo-type">
@@ -61,7 +61,7 @@ export default async function DemosGallery() {
                       {d.screens.map((s) => (
                         <li key={s.slug}>
                           <TrackLink href={pathFor(locale, `/demos/${s.slug}`)} event="demo-open" data={{ demo: s.slug, placement: 'home-screen' }}>
-                            <span className="mini"><Image src={s.img} alt="" sizes="180px" /></span>
+                            <span className="mini"><Image src={s.img} alt="" quality={85} sizes="180px" /></span>
                             <span>{t(`screens.${s.slug}`)}</span>
                             <span className="sr-only">{sr}</span>
                           </TrackLink>

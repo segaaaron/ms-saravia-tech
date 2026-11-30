@@ -19,7 +19,7 @@ export default async function NearshoreBand() {
             <ArrowLink href={pathFor(locale, '/nearshore')} event="nearshore-click" data={{ placement: 'home-band' }}>{t('link')}</ArrowLink>
           </div>
           <figure className="figure reveal" style={{ '--d': 1 } as React.CSSProperties}>
-            <Image data-s3d="x" src={homeImages.nearshore.src} alt={t('alt')} sizes="(max-width: 900px) 100vw, 58vw" />
+            <Image data-s3d="x" src={homeImages.nearshore.src} alt={t('alt')} quality={85} sizes="(max-width: 900px) 100vw, 58vw" />
           </figure>
         </div>
         <ul className="points3">

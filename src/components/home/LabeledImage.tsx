@@ -10,15 +10,15 @@ import { LABELS } from '@/assets/home/labels'
 // oculta a las ayudas técnicas) y repetirlos duplicaría la lectura. Sin `labels`, imagen normal.
 type Props = Omit<ImageProps, 'src' | 'alt'> & { pic: Pic; alt?: string; stageClassName?: string }
 
-export default async function LabeledImage({ pic, alt = '', stageClassName, ...img }: Props) {
+export default async function LabeledImage({ pic, alt = '', stageClassName, quality = 85, ...img }: Props) {
   const items = pic.labels ? LABELS[pic.labels] : undefined
-  if (!pic.labels || !items) return <Image className={stageClassName} src={pic.src} alt={alt} {...img} />
+  if (!pic.labels || !items) return <Image className={stageClassName} src={pic.src} alt={alt} quality={quality} {...img} />
   const texts = (await getTranslations('home.labels')).raw(pic.labels) as string[]
   const { width: W, height: H } = pic.src
   return (
     <div className={`lbl-stage${stageClassName ? ` ${stageClassName}` : ''}`}>
       <div className="lbl-box">
-      <Image src={pic.src} alt={alt} {...img} />
+      <Image src={pic.src} alt={alt} quality={quality} {...img} />
       <span className="lbl-layer" aria-hidden="true">
         {items.map((l, i) => {
           const [head, ...rest] = (texts[i] ?? '').split(' + ')
