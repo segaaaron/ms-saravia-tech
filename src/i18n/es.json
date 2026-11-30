@@ -1088,5 +1088,209 @@
     "ctaSubtitle": "Modelá tu desarrollo en el estimador o contanos qué necesitás y te respondemos en 24 horas.",
     "ctaButton": "Calcular presupuesto",
     "ctaSecondary": "Hablemos"
+  },
+  "home": {
+    "hero": {
+      "titleA": "Tu visión.",
+      "titleB": "Ingeniería",
+      "titleHl": "sin límites",
+      "lead": "Diseñamos y construimos SaaS, apps iOS y Android, agentes de IA y arquitecturas a medida.",
+      "ctaPrimary": "Inicia tu proyecto",
+      "ctaSecondary": "Explora nuestro trabajo",
+      "chips": [
+        "LLC en Estados Unidos",
+        "Ingeniería senior en LATAM",
+        "Liderado por su fundador"
+      ],
+      "alt": "Plataforma de vidrio y titanio con SaaS, apps iOS y Android, agentes de IA y arquitectura conectados por trazos de luz azul",
+      "story": {
+        "kicker": "Así evoluciona tu producto",
+        "chapters": [
+          {
+            "t": "Descubrimiento",
+            "d": "Tu idea, en sus primeros trazos."
+          },
+          {
+            "t": "Diseño",
+            "d": "El boceto se ordena en pantallas y flujos."
+          },
+          {
+            "t": "Construcción",
+            "d": "La interfaz toma color y se conecta a datos y pagos."
+          },
+          {
+            "t": "Lanzamiento",
+            "d": "Se enciende: publicado en web, iOS y Android."
+          },
+          {
+            "t": "Escalar",
+            "d": "Crece con IA, métricas y mejoras."
+          }
+        ]
+      }
+    },
+    "services": {
+      "title": "Cuatro disciplinas, un mismo equipo.",
+      "sub": "Del MVP a plataformas escalables, apps móviles, agentes de IA y consultoría técnica.",
+      "moreSr": " sobre {title}",
+      "items": [
+        {
+          "kicker": "SaaS",
+          "title": "Desarrollo SaaS",
+          "desc": "Del MVP a plataformas escalables para hacer crecer tu negocio.",
+          "points": [
+            "Cuentas, roles y suscripciones",
+            "Paneles y administración",
+            "Next.js, Node.js, PostgreSQL, Stripe"
+          ],
+          "alt": "Tres capas de vidrio de un producto SaaS: cuentas y roles, suscripciones y paneles"
+        },
+        {
+          "kicker": "Apps",
+          "title": "Apps móviles",
+          "desc": "iOS y Android, nativas y multiplataforma.",
+          "points": [
+            "React Native, Swift, Kotlin",
+            "Experiencia moderna y de alto rendimiento",
+            "Publicación en App Store y Google Play"
+          ],
+          "alt": "Dos teléfonos de titanio con una app móvil, uno para iOS y otro para Android"
+        },
+        {
+          "kicker": "Agentes IA",
+          "title": "Agentes de IA y automatización",
+          "desc": "Automatiza procesos de negocio conectando herramientas y datos.",
+          "points": [
+            "Agentes de IA para tareas reales",
+            "Integración con tus datos y sistemas",
+            "OpenAI, Claude, LangChain, Python"
+          ],
+          "alt": "Flujo de cuatro nodos de vidrio: disparador, modelo, herramientas y resultado"
+        },
+        {
+          "kicker": "Consultoría",
+          "title": "Consultoría tecnológica",
+          "desc": "Acompañamiento experto para mejores decisiones técnicas.",
+          "points": [
+            "Arquitectura de software",
+            "Revisión de código y buenas prácticas",
+            "DevOps y formación para tu equipo"
+          ],
+          "alt": "Arquitectura de software por capas de vidrio y titanio para consultoría tecnológica"
+        }
+      ]
+    },
+    "facts": {
+      "aria": "Datos del estudio y tecnologías",
+      "stats": [
+        {
+          "n": "8+",
+          "l": "Años de ingeniería iOS"
+        },
+        {
+          "n": "4",
+          "l": "Disciplinas: SaaS, apps, IA y consultoría"
+        },
+        {
+          "n": "24h",
+          "l": "Tiempo de respuesta"
+        },
+        {
+          "n": "NDA",
+          "l": "A pedido"
+        }
+      ],
+      "techEyebrow": "Tecnologías que dominamos",
+      "techSub": "El stack con el que diseñamos, construimos, probamos y publicamos.",
+      "groups": [
+        "Móvil",
+        "Web",
+        "Backend y datos",
+        "IA",
+        "Calidad y nube"
+      ]
+    },
+    "product": {
+      "title": "Un producto completo, de la idea a la operación.",
+      "lead": "Producto, ingeniería, datos e IA conectados desde el primer día: cada decisión técnica piensa en lo que tu negocio necesitará en un año, no solo en el lanzamiento.",
+      "checks": [
+        "Diseño, construcción y evolución con un mismo equipo",
+        "Código y documentación versionados según el servicio"
+      ],
+      "link": "Ver cómo trabajamos",
+      "aria": "Producto, ingeniería, datos e IA conectados",
+      "cards": [
+        {
+          "t": "Producto",
+          "s": "SaaS a medida",
+          "c": [
+            "Cuentas",
+            "Roles",
+            "Pagos"
+          ]
+        },
+        {
+          "t": "Ingeniería",
+          "s": "Apps iOS y Android",
+          "c": [
+            "Diseño UX",
+            "Desarrollo",
+            "Publicación"
+          ]
+        },
+        {
+          "t": "Datos",
+          "s": "Integraciones y paneles",
+          "c": [
+            "API",
+            "Datos",
+            "Aplicación"
+          ]
+        },
+        {
+          "t": "IA",
+          "s": "Agentes de IA",
+          "c": [
+            "Datos",
+            "Herramientas",
+            "Acción"
+          ]
+        }
+      ]
+    },
+    "nearshore": {
+      "title": "Ingeniería cerca de tu equipo, de EE. UU. a LATAM, en tu horario.",
+      "lead": "LLC en Estados Unidos, colaboración directa y NDA a pedido.",
+      "link": "Ver nuestro modelo nearshore",
+      "alt": "Laptop y teléfono en videollamada sobre un escritorio de titanio: EE. UU. y LATAM en el mismo horario",
+      "points": [
+        {
+          "t": "Colaboración directa",
+          "d": "Conversas con quien diseña y construye tu producto."
+        },
+        {
+          "t": "En tu mismo horario",
+          "d": "Día laboral completo en común (CST/EST): reuniones en vivo y revisión de código el mismo día."
+        },
+        {
+          "t": "Entregas con contexto",
+          "d": "Avances compartidos para que sepas qué sigue."
+        }
+      ]
+    },
+    "observability": {
+      "title": "Tu producto, visible en producción.",
+      "lead": "Medimos lo que importa para que veas cómo se comporta lo que construimos, antes de que lo note tu usuario.",
+      "points": [
+        "Dashboards de observabilidad",
+        "Despliegues con monitoreo",
+        "Logs estructurados y alertas"
+      ],
+      "alt": "Monitor con un panel de observabilidad con datos de ejemplo: latencia, despliegues y alertas de API, base de datos y aplicación",
+      "liveTitle": "Panel de ejemplo · datos ficticios",
+      "latency": "Latencia p95",
+      "uptime": "Disponibilidad",
+      "uptimeValue": "99,95"
+    }
   }
 }
