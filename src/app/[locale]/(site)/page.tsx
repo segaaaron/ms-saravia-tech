@@ -26,7 +26,11 @@ export default async function HomePage({
 }) {
   const { locale } = await params
   return (
-    <div className="ti-home">
+    <div className="ti-home" suppressHydrationWarning>
+      {/* Escenas fijas: la bandera `scrub-on` cambia la geometría (alturas, sticky). Se pone aquí, antes
+          del primer pintado, con la misma media query que `fx/scrub.ts`; esperar a la hidratación
+          movía media portada (CLS 0,8). Sin JS no se pone y queda la maqueta normal. */}
+      <script dangerouslySetInnerHTML={{ __html: "if(matchMedia('(min-width:901px) and (prefers-reduced-motion:no-preference)').matches)document.currentScript.parentElement.classList.add('scrub-on')" }} />
       <HomeEffects />
       <FaqJsonLd locale={locale} />
       <Hero />
