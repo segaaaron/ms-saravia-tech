@@ -1,3 +1,4 @@
+import type { StaticImageData } from 'next/image'
 import heroPlatform from './hero-platform.webp'
 import heroStory1 from './hero-story-1-idea.webp'
 import heroStory2 from './hero-story-2-design.webp'
@@ -16,24 +17,27 @@ import contactCubeDesign from './contact-module-design.webp'
 import contactCubeEngineering from './contact-module-engineering.webp'
 import contactCubeLaunch from './contact-module-launch.webp'
 
-// Único punto donde una imagen cambia por idioma: las que llevan texto grabado en el dibujo.
-// Las demás (capturas de proyectos y demos, ornamentos) se importan directo en su componente.
-// Cuando lleguen las versiones `-en` corregidas (solicitud 029): añadir los archivos a esta
-// carpeta, importarlos arriba y sustituirlos en `en`. Nada más cambia.
-const es = {
-  hero: heroPlatform,
-  story: [heroStory1, heroStory2, heroStory3, heroStory4, heroStory5],
-  services: [serviceSaas, serviceApps, serviceAiAgents, serviceConsulting],
-  nearshore: nearshoreCall,
-  observability: observabilityMonitor,
-  about: aboutFounderDesk,
-  contact: { platform: contactPlatform, cubes: [contactCubeDesign, contactCubeEngineering, contactCubeLaunch] },
+// Una sola imagen para los dos idiomas (solicitud 030): sin texto grabado; los rótulos van en HTML
+// sobre la imagen (`LabeledImage`), con la geometría de `labels.ts` y el texto de `home.labels.*`.
+//
+// `labels` = clave en `labels.ts` / `home.labels`. Sin `labels`, la imagen aún lleva el texto grabado
+// (en español) y se pinta tal cual.
+// TODO(v2): rehechas pendientes de Codex: service-saas, service-apps, service-consulting, nearshore,
+// observability, about y hero-story-5. Cuando lleguen, el cambio es solo de datos: reemplazar el
+// archivo (mismo nombre) y añadir aquí `labels: '<clave>'` + su geometría en `labels.ts` y los
+// textos en `home.labels.<clave>`.
+export type Pic = { src: StaticImageData; labels?: string }
+const pic = (src: StaticImageData, labels?: string): Pic => ({ src, labels })
+
+export const homeImages = {
+  hero: pic(heroPlatform, 'hero'),
+  story: [pic(heroStory1, 'story1'), pic(heroStory2, 'story2'), pic(heroStory3, 'story3'), pic(heroStory4, 'story4'), pic(heroStory5)],
+  services: [pic(serviceSaas), pic(serviceApps), pic(serviceAiAgents, 'agents'), pic(serviceConsulting)],
+  nearshore: pic(nearshoreCall),
+  observability: pic(observabilityMonitor),
+  about: pic(aboutFounderDesk),
+  contact: {
+    platform: pic(contactPlatform),
+    cubes: [pic(contactCubeDesign, 'cubeDesign'), pic(contactCubeEngineering, 'cubeEngineering'), pic(contactCubeLaunch, 'cubeLaunch')],
+  },
 }
-
-// TODO(030): Codex hará las imágenes sin texto; los rótulos de los cubos (`home.contact.cubes`) ya están
-// en el HTML de ContactSection con `hidden`. Al llegar: sustituir los cubos aquí y quitar `hidden`.
-
-// TODO(029): las `-en` fueron rechazadas por el director; mientras tanto /en usa las españolas.
-const en: typeof es = { ...es }
-
-export const homeImages = (locale: string) => (locale === 'es' ? es : en)

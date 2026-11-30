@@ -1,18 +1,18 @@
 import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { homeImages } from '@/assets/home/locale-images'
+import LabeledImage from './LabeledImage'
 import TrackLink from '@/components/nav/TrackLink'
 import { Section, pathFor } from './primitives'
 import ContactForm from './ContactForm'
 
 type Step = { t: string; d: string }
-const CUBES = ['design', 'engineering', 'launch'] as const
 
 // Cierre oscuro de la portada: banner con los tres módulos sobre la plataforma + copy + formulario.
 // id="contact": ancla de producción (CTA «Hablemos», interiores con ?source=…#contact).
 export default async function ContactSection() {
   const [t, tc, locale] = await Promise.all([getTranslations('home.contact'), getTranslations('contact'), getLocale()])
-  const { platform, cubes } = homeImages(locale).contact
+  const { platform, cubes } = homeImages.contact
   const steps = t.raw('steps') as Step[]
   const trust = ['trust_llc', 'trust_nda', 'trust_senior'] as const
 
@@ -25,13 +25,9 @@ export default async function ContactSection() {
             <p>{tc('subtitle')}</p>
           </div>
           <figure className="assembly" data-s3d="assemble" data-end=".45" role="img" aria-label={t('cubesAria')}>
-            <Image className="plat" src={platform} alt="" sizes="(max-width: 900px) 90vw, 880px" loading="lazy" />
-            {cubes.map((src, i) => (
-              <Image key={CUBES[i]} className={`cube c${i + 1}`} src={src} alt="" sizes="270px" loading="lazy" />
-            ))}
-            {/* TODO(030): rótulos en HTML; se muestran (sin `hidden`) cuando las imágenes lleguen sin texto */}
-            {CUBES.map((k, i) => (
-              <span key={k} className={`cube-label c${i + 1}`} aria-hidden="true" hidden>{t(`cubes.${k}`)}</span>
+            <Image className="plat" src={platform.src} alt="" sizes="(max-width: 900px) 90vw, 880px" loading="lazy" />
+            {cubes.map((pic, i) => (
+              <LabeledImage key={i} stageClassName={`cube c${i + 1}`} pic={pic} sizes="270px" loading="lazy" />
             ))}
           </figure>
         </div>

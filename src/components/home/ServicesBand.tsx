@@ -1,7 +1,7 @@
-import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { serviceSlugs } from '@/content/seo'
-import { homeImages } from '@/assets/home/locale-images'
+import { homeImages as img } from '@/assets/home/locale-images'
+import LabeledImage from './LabeledImage'
 import { ArrowLink, GlassCard, Section, SectionHead, pathFor } from './primitives'
 
 type Item = { kicker: string; title: string; desc: string; points: string[]; alt: string }
@@ -11,7 +11,6 @@ type Item = { kicker: string; title: string; desc: string; points: string[]; alt
 export default async function ServicesBand() {
   const [t, tServices, locale] = await Promise.all([getTranslations('home.services'), getTranslations('services'), getLocale()])
   const items = t.raw('items') as Item[]
-  const img = homeImages(locale)
 
   return (
     <Section id="services" tone="blue" labelledBy="serv-title">
@@ -26,7 +25,7 @@ export default async function ServicesBand() {
                 <li key={it.title} className="deck reveal" style={{ '--d': i } as React.CSSProperties}>
                   <GlassCard tilt>
                     <div className="card-art layer">
-                      <Image src={img.services[i]} alt={it.alt} sizes="(max-width: 620px) 280px, (max-width: 1100px) 340px, 25vw" />
+                      <LabeledImage pic={img.services[i]} alt={it.alt} sizes="(max-width: 620px) 280px, (max-width: 1100px) 340px, 25vw" />
                     </div>
                     <p className="kicker">{it.kicker}</p>
                     <h3>{it.title}</h3>

@@ -1,7 +1,8 @@
 import Image from 'next/image'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
 import TrackLink from '@/components/nav/TrackLink'
-import { homeImages } from '@/assets/home/locale-images'
+import { homeImages as img } from '@/assets/home/locale-images'
+import LabeledImage from './LabeledImage'
 import wave from '@/assets/home/orn-data-wave.svg'
 
 type Chapter = { t: string; d: string }
@@ -10,8 +11,7 @@ type Chapter = { t: string; d: string }
 // El h1 es el único de la página. `hero-scroll`/`hero-story`/`hf-x` son los ganchos del
 // movimiento por scroll (F3); sin él quedan ocultos o estáticos.
 export default async function Hero() {
-  const [t, locale] = await Promise.all([getTranslations('home.hero'), getLocale()])
-  const img = homeImages(locale)
+  const t = await getTranslations('home.hero')
   const chapters = t.raw('story.chapters') as Chapter[]
   const chips = t.raw('chips') as string[]
 
@@ -43,9 +43,9 @@ export default async function Hero() {
         <figure className="hero-art">
           <div className="parallax">
             <span className="pulse" aria-hidden="true" />
-            <Image className="hf-intro" src={img.hero} alt={t('alt')} priority fetchPriority="high" quality={60} sizes="(max-width: 900px) 100vw, 62vw" />
-            {img.story.map((src, i) => (
-              <Image key={i} className="hf hf-x" src={src} alt="" aria-hidden="true" loading="lazy" sizes="62vw" />
+            <LabeledImage stageClassName="hf-intro" pic={img.hero} alt={t('alt')} priority fetchPriority="high" quality={60} sizes="(max-width: 900px) 100vw, 62vw" />
+            {img.story.map((pic, i) => (
+              <LabeledImage key={i} stageClassName="hf hf-x" pic={pic} aria-hidden="true" loading="lazy" sizes="62vw" />
             ))}
           </div>
         </figure>
