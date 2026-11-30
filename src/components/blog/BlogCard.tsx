@@ -1,6 +1,5 @@
-import Link from 'next/link'
+import TrackLink from '@/components/nav/TrackLink'
 import { ArrowUpRight } from 'lucide-react'
-import { umamiAttrs } from '@/lib/analytics'
 
 // Índice tipográfico, sin portada (v3 § 4 "/blog": 5 posts no tienen foto, así ninguno queda
 // "vacío" frente a los que sí). Barra de 6px del color del clúster (mapeo por servicio, igual
@@ -28,11 +27,12 @@ export default function BlogCard({
   const barColor = CLUSTER_COLOR[cluster] ?? 'var(--color-ink-400)'
 
   return (
-    <Link
+    <TrackLink
       href={href}
       className="group flex gap-4 py-5 pl-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       style={{ borderLeft: `6px solid ${barColor}` }}
-      {...umamiAttrs('blog-open', { slug, placement: 'blog-hub' })}
+      event="blog-open"
+      data={{ slug, placement: 'blog-hub' }}
     >
       <div className="flex-1">
         <div className="flex items-center gap-2.5 text-[12px]" style={{ color: 'var(--color-ink-600)' }}>
@@ -50,6 +50,6 @@ export default function BlogCard({
           <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
       </div>
-    </Link>
+    </TrackLink>
   )
 }

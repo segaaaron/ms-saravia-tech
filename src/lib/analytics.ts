@@ -78,3 +78,19 @@ export function umamiAttrs(
   }
   return attrs
 }
+
+/**
+ * Inversa de umamiAttrs: de los atributos `data-umami-event*` saca {event, data} para emitirlos con
+ * track() en un onClick. Los enlaces INTERNOS no deben llevar los atributos: el tracker de Umami
+ * intercepta el clic y navega con location.href (recarga completa), y entonces la intro de la
+ * portada saldría al volver desde una interior.
+ */
+export function eventFromAttrs(
+  attrs?: Record<string, string>,
+): { event: MssEvent; data: UmamiEventData } | null {
+  const event = attrs?.['data-umami-event']
+  if (!attrs || !event) return null
+  const data: UmamiEventData = {}
+  for (const [k, v] of Object.entries(attrs)) if (k.startsWith('data-umami-event-')) data[k.slice(17)] = v
+  return { event: event as MssEvent, data }
+}

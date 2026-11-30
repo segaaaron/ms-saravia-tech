@@ -8,6 +8,7 @@ import { getPost, readingMinutes, type Locale } from '@/content/blog'
 import { getServicePage } from '@/content/seo'
 import { buildAlternates, buildOpenGraph, localizedUrl } from '@/lib/seo'
 import { umamiAttrs } from '@/lib/analytics'
+import TrackLink from '@/components/nav/TrackLink'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import JsonLdScript from '@/components/seo/JsonLdScript'
 import PostBody from '@/components/blog/PostBody'
@@ -131,27 +132,27 @@ export default async function BlogPostPage({
           {service && (
             <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-600)' }}>
               {t('relatedServiceLabel')}:{' '}
-              <Link
+              <TrackLink
                 href={locale === 'es' ? `/es/services/${service.slug}` : `/services/${service.slug}`}
                 className="font-semibold underline underline-offset-4 transition-colors"
                 style={{ color: 'var(--color-indigo-700)' }}
-                {...umamiAttrs('blog-service', { slug, service: service.slug })}
+                event="blog-service" data={{ slug, service: service.slug }}
               >
                 {serviceItems[service.itemIndex].title}
-              </Link>
+              </TrackLink>
             </p>
           )}
           {post.spotlight === 'nearshore' && (
             <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-600)' }}>
-              <Link
+              <TrackLink
                 href={locale === 'es' ? '/es/nearshore' : '/nearshore'}
                 className="inline-flex items-center gap-1 font-semibold underline underline-offset-4 transition-colors"
                 style={{ color: 'var(--color-indigo-700)' }}
-                {...umamiAttrs('blog-nearshore', { slug })}
+                event="blog-nearshore" data={{ slug }}
               >
                 {t('spotlightNearshore')}
                 <ArrowUpRight size={13} />
-              </Link>
+              </TrackLink>
             </p>
           )}
           <CtaButton href={locale === 'es' ? '/es#contact' : '/#contact'} size="lg" className="mt-6" dataUmami={umamiAttrs('blog-cta', { slug, target: 'contact' })}>
@@ -168,16 +169,16 @@ export default async function BlogPostPage({
         {service && service.relatedDemos.length > 0 && (
           <div className="mt-8 flex flex-wrap gap-3">
             {service.relatedDemos.slice(0, 3).map((d) => (
-              <Link
+              <TrackLink
                 key={d}
                 href={`${locale === 'es' ? '/es' : ''}/demos/${d}`}
                 className="group inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
-                {...umamiAttrs('demo-open', { demo: d, placement: 'blog' })}
+                event="demo-open" data={{ demo: d, placement: 'blog' }}
               >
                 {d}
                 <ArrowUpRight size={12} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
+              </TrackLink>
             ))}
           </div>
         )}

@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import TrackLink from '@/components/nav/TrackLink'
+import { eventFromAttrs } from '@/lib/analytics'
 
 // CTA primario del sitio marketing: índigo sólido (#4F46E5, R2) + texto blanco (6.29:1 sobre
 // blanco). Consistente en TODAS las páginas del sitio (no aplica a los demos).
@@ -49,8 +51,17 @@ export default function CtaButton({
       </a>
     )
   }
+  // Interno: soft-nav + evento por onClick (con data-umami-event* el tracker recargaría la página).
+  const ev = eventFromAttrs(dataUmami)
+  if (ev) {
+    return (
+      <TrackLink href={href} className={cls} style={style} event={ev.event} data={ev.data}>
+        {inner}
+      </TrackLink>
+    )
+  }
   return (
-    <Link href={href} className={cls} style={style} {...dataUmami}>
+    <Link href={href} className={cls} style={style}>
       {inner}
     </Link>
   )
