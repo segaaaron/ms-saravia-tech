@@ -30,6 +30,10 @@
 @media (max-width: 620px) {
   :where(.ti) { --wrap: calc(100% - 40px); }
 }
+/* D1 / traza: desde 1101 px el contenedor deja 72 px a cada lado para el riel (espina) */
+@media (min-width: 1101px) {
+  :where(.ti) { --wrap: min(1240px, calc(100% - 144px)); }
+}
 :where(.ti) :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
 :where(.ti) .is-dark :focus-visible, :where(.ti).is-dark :focus-visible { outline-color: #fff; }
 .wrap { width: var(--wrap); margin-inline: auto; }

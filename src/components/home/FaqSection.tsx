@@ -11,7 +11,7 @@ export default async function FaqSection() {
   const l: Locale = locale === 'es' ? 'es' : 'en'
 
   return (
-    <Section id="faq" labelledBy="faq-title" className="faq">
+    <Section id="faq" labelledBy="faq-title" className="faq" spine={false}>
       <Image className="orn orn-rings-l" data-s3d="spin" src={topography} alt="" aria-hidden="true" />
       <div className="wrap faq-grid">
         <div className="reveal">
