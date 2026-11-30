@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { buildAlternates, buildOpenGraph } from '@/lib/seo'
 import { regionFromCountry } from '@/lib/estimate'
-import { clientIpFromHeaders, countryFromIp } from '@/lib/geo'
+import { clientIpFromHeaders, countryFromHeaders, countryFromIp } from '@/lib/geo'
 import AppCostEstimator from '@/components/sections/AppCostEstimator'
 
 export async function generateMetadata({
@@ -41,13 +41,7 @@ export default async function EstimatePage({
   // 3) Si nada resuelve (IP local/privada), fallback por idioma.
   const h = await headers()
   const get = (k: string) => h.get(k)
-  let country =
-    get('cf-ipcountry') ||
-    get('x-country-code') ||
-    get('x-geo-country') ||
-    get('x-country') ||
-    get('x-vercel-ip-country') ||
-    ''
+  let country = countryFromHeaders(get)
   if (!country) country = await countryFromIp(clientIpFromHeaders(get))
   const region = regionFromCountry(country, locale)
   // Nombre del país localizado (Bolivia, México, Estados Unidos…) para mostrar en solo lectura.

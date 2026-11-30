@@ -1386,6 +1386,81 @@
     "faq": {
       "eyebrow": "Frequently asked questions",
       "title": "Clear answers."
+    },
+    "estimator": {
+      "eyebrow": "Estimator",
+      "formAria": "Estimator options",
+      "noscript": "Turn on JavaScript to use the estimator, or tell us about your project in the contact form.",
+      "detecting": "Detecting your region…",
+      "pricesFor": "Prices for",
+      "barLabel": "Estimate",
+      "barLink": "See details",
+      "barAria": "See estimate details",
+      "live": "Estimated cost: {range} USD, about {weeks} weeks.",
+      "summary": {
+        "text": "Hi, I used the cost estimator on your site.\nCategory: {category}\nPlatform: {platform}\nScope: {tier} · Design: {design} · Security: {compliance}\nFeatures: {features}\nEstimate: {range} USD (~{weeks} weeks, region {region}).",
+        "none": "none"
+      },
+      "prefilled": "We brought your estimate into the message. Review it and fill in your details."
+    },
+    "contact": {
+      "intro": "Let's talk about your idea and see it run with the right team. First we understand your goal, then we define the scope together.",
+      "stepsTitle": "What happens when you send it",
+      "steps": [
+        {
+          "t": "The founder reads it",
+          "d": "Reply within 24 h."
+        },
+        {
+          "t": "Free consultation",
+          "d": "We understand your goal and define the scope together."
+        },
+        {
+          "t": "A real quote, no commitment",
+          "d": "No long-term contracts."
+        }
+      ],
+      "cubesAria": "Three glass modules, Design, Engineering and Launch, that snap onto a titanium platform",
+      "cubes": {
+        "design": "Design",
+        "engineering": "Engineering",
+        "launch": "Launch"
+      },
+      "form": {
+        "aria": "Contact form",
+        "name": "Full name",
+        "namePh": "Your first and last name",
+        "email": "Email address",
+        "emailPh": "you@company.com",
+        "company": "Company",
+        "companyOpt": "(optional)",
+        "companyPh": "Your company name",
+        "projectType": "Project type",
+        "budget": "Budget (USD)",
+        "message": "Your project",
+        "messagePh": "What you want to build, for whom and by when.",
+        "submit": "Send message",
+        "sending": "Sending...",
+        "note": "It goes straight to the founder. We reply within 24 h."
+      },
+      "errors": {
+        "name": "Enter your name (at least 2 letters).",
+        "email": "Enter a valid email, for example you@company.com.",
+        "projectType": "Choose the project type.",
+        "budget": "Choose a range. If you're not sure, pick “Not sure yet”.",
+        "message": "Tell us a bit more (at least 10 characters)."
+      },
+      "status": {
+        "sending": "Sending your message…",
+        "offline": "You're offline. Your message is still here; send it when you're back online.",
+        "error": "We couldn't send your message. Your details are still here: please try again.",
+        "mailto": "or email us instead"
+      },
+      "done": {
+        "title": "Message sent!",
+        "body": "We'll be in touch within 24 hours. We'll write to <b>{email}</b>.",
+        "again": "Send another message"
+      }
     }
   }
 }

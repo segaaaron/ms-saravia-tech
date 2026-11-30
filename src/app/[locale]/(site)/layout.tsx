@@ -1,6 +1,5 @@
 import { Space_Grotesk, Inter } from 'next/font/google'
 import { getTranslations } from 'next-intl/server'
-import { Toaster } from 'sonner'
 import Navbar from '@/components/nav/Navbar'
 import Footer from '@/components/sections/Footer'
 import JsonLd from '@/components/seo/JsonLd'
@@ -30,16 +29,6 @@ export default async function SiteLayout({
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Footer />
-      <Toaster
-        position="bottom-right"
-        toastOptions={{
-          style: {
-            background: '#0d0f14',
-            border: '1px solid rgba(0,229,255,0.2)',
-            color: 'white',
-          },
-        }}
-      />
     </div>
   )
 }

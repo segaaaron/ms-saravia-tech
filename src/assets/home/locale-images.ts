@@ -11,6 +11,10 @@ import serviceConsulting from './service-consulting.webp'
 import nearshoreCall from './nearshore-call.webp'
 import observabilityMonitor from './observability-monitor.webp'
 import aboutFounderDesk from './about-founder-desk.webp'
+import contactPlatform from './contact-platform.webp'
+import contactCubeDesign from './contact-module-design.webp'
+import contactCubeEngineering from './contact-module-engineering.webp'
+import contactCubeLaunch from './contact-module-launch.webp'
 
 // Único punto donde una imagen cambia por idioma: las que llevan texto grabado en el dibujo.
 // Las demás (capturas de proyectos y demos, ornamentos) se importan directo en su componente.
@@ -23,7 +27,11 @@ const es = {
   nearshore: nearshoreCall,
   observability: observabilityMonitor,
   about: aboutFounderDesk,
+  contact: { platform: contactPlatform, cubes: [contactCubeDesign, contactCubeEngineering, contactCubeLaunch] },
 }
+
+// TODO(030): Codex hará las imágenes sin texto; los rótulos de los cubos (`home.contact.cubes`) ya están
+// en el HTML de ContactSection con `hidden`. Al llegar: sustituir los cubos aquí y quitar `hidden`.
 
 // TODO(029): las `-en` fueron rechazadas por el director; mientras tanto /en usa las españolas.
 const en: typeof es = { ...es }

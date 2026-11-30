@@ -9,14 +9,14 @@ import WorkShowcase from '@/components/home/WorkShowcase'
 import DemosGallery from '@/components/home/DemosGallery'
 import AboutSection from '@/components/home/AboutSection'
 import FaqSection from '@/components/home/FaqSection'
+import EstimatorSection from '@/components/home/EstimatorSection'
+import ContactSection from '@/components/home/ContactSection'
 import FaqJsonLd from '@/components/seo/FaqJsonLd'
 import './home.css'
 
-// INTERINO: todo es Titanio v15 salvo Cotizador y Contacto (F2c) y Proceso (espera las imágenes
-// de Codex, solicitud 028): de esos sigue la sección actual de producción.
-const EstimateCta = dynamic(() => import('@/components/sections/EstimateCta'))
+// INTERINO: todo es Titanio v15 salvo Proceso (espera las imágenes de Codex, solicitud 028): de
+// esa sección sigue la actual de producción.
 const Process = dynamic(() => import('@/components/sections/Process'))
-const Contact = dynamic(() => import('@/components/sections/Contact'))
 
 export default async function HomePage({
   params,
@@ -35,10 +35,10 @@ export default async function HomePage({
       <Observability />
       <WorkShowcase />
       <DemosGallery />
-      <div id="estimate" className="scroll-mt-20"><EstimateCta /></div>
+      <EstimatorSection />
       <Process />
       <AboutSection />
-      <Contact />
+      <ContactSection />
       <FaqSection />
     </>
   )

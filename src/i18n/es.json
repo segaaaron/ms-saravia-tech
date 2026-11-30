@@ -1386,6 +1386,81 @@
     "faq": {
       "eyebrow": "Preguntas frecuentes",
       "title": "Respuestas claras."
+    },
+    "estimator": {
+      "eyebrow": "Cotizador",
+      "formAria": "Opciones del cotizador",
+      "noscript": "Activa JavaScript para usar el cotizador, o cuéntanos tu proyecto en el formulario de contacto.",
+      "detecting": "Detectando tu región…",
+      "pricesFor": "Precios para",
+      "barLabel": "Estimado",
+      "barLink": "Ver detalle",
+      "barAria": "Ver detalle del estimado",
+      "live": "Costo estimado: {range} USD, unas {weeks} semanas.",
+      "summary": {
+        "text": "Hola, usé el cotizador del sitio.\nCategoría: {category}\nPlataforma: {platform}\nAlcance: {tier} · Diseño: {design} · Seguridad: {compliance}\nFuncionalidades: {features}\nEstimado: {range} USD (~{weeks} semanas, región {region}).",
+        "none": "ninguna"
+      },
+      "prefilled": "Trajimos tu estimado al mensaje. Revísalo y completa tus datos."
+    },
+    "contact": {
+      "intro": "Hablemos de tu idea y veámosla funcionar con el equipo adecuado. Primero entendemos tu objetivo y definimos juntos el alcance.",
+      "stepsTitle": "Qué pasa al enviar",
+      "steps": [
+        {
+          "t": "Lo recibe el fundador",
+          "d": "Respuesta en menos de 24 h."
+        },
+        {
+          "t": "Consulta gratuita",
+          "d": "Entendemos tu objetivo y definimos juntos el alcance."
+        },
+        {
+          "t": "Cotización real, sin compromiso",
+          "d": "Sin contratos a largo plazo."
+        }
+      ],
+      "cubesAria": "Tres módulos de vidrio, Diseño, Ingeniería y Lanzamiento, que encajan en una plataforma de titanio",
+      "cubes": {
+        "design": "Diseño",
+        "engineering": "Ingeniería",
+        "launch": "Lanzamiento"
+      },
+      "form": {
+        "aria": "Formulario de contacto",
+        "name": "Nombre completo",
+        "namePh": "Tu nombre y apellido",
+        "email": "Correo electrónico",
+        "emailPh": "tu@empresa.com",
+        "company": "Empresa",
+        "companyOpt": "(opcional)",
+        "companyPh": "Nombre de tu empresa",
+        "projectType": "Tipo de proyecto",
+        "budget": "Presupuesto (USD)",
+        "message": "Tu proyecto",
+        "messagePh": "Qué quieres construir, para quién y para cuándo.",
+        "submit": "Enviar mensaje",
+        "sending": "Enviando...",
+        "note": "Llega directo al fundador. Respondemos en menos de 24 h."
+      },
+      "errors": {
+        "name": "Escribe tu nombre (mínimo 2 letras).",
+        "email": "Escribe un correo válido, por ejemplo tu@empresa.com.",
+        "projectType": "Elige el tipo de proyecto.",
+        "budget": "Elige un rango. Si no lo sabes, elige «Aún no estoy seguro».",
+        "message": "Cuéntanos un poco más (mínimo 10 caracteres)."
+      },
+      "status": {
+        "sending": "Enviando tu mensaje…",
+        "offline": "Sin conexión. Tu mensaje sigue aquí; envíalo cuando vuelvas a tener internet.",
+        "error": "No pudimos enviar tu mensaje. Tus datos siguen aquí: inténtalo de nuevo.",
+        "mailto": "o escríbenos por correo"
+      },
+      "done": {
+        "title": "¡Mensaje enviado!",
+        "body": "Nos pondremos en contacto en 24 horas. Te escribiremos a <b>{email}</b>.",
+        "again": "Enviar otro mensaje"
+      }
     }
   }
 }
