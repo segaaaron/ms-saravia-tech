@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Tailwind no debe escanear docs/ (material local, no se despliega). */
+@source not "../../../docs";
 
 /* Dirección visual v3 "Plano vivo" (docs/diseno/direccion-visual-v3-2026-11-22.md +
    docs/diseno/especificacion-v3-plantillas-2026-11-22.md § 1). Sustituye íntegro el bloque
