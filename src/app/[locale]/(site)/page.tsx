@@ -1,18 +1,15 @@
 import dynamic from 'next/dynamic'
-import Hero from '@/components/hero/Hero'
-import Services from '@/components/sections/Services'
-import StackMarquee from '@/components/sections/StackMarquee'
+import Hero from '@/components/home/Hero'
+import ServicesBand from '@/components/home/ServicesBand'
+import Facts from '@/components/home/Facts'
+import ProductComplete from '@/components/home/ProductComplete'
+import NearshoreBand from '@/components/home/NearshoreBand'
+import Observability from '@/components/home/Observability'
 import FaqJsonLd from '@/components/seo/FaqJsonLd'
+import './home.css'
 
-// Secciones bajo el pliegue: code-split con next/dynamic SIN ssr:false. El HTML se sigue
-// renderizando en el servidor (indexable, SEO intacto) — solo se separa su chunk JS del
-// bundle inicial de la ruta, que baja el First Load. Hero/Services/StackMarquee quedan en
-// carga normal (above-the-fold; no diferir el LCP). No hay cambio visual: mismo SSR.
-//
-// AIShowcase y HoloDashboard SALEN de la home (decisión de producto, docs/diseno/
-// brief-rediseno-2026-11-20.md § 4.5): AIShowcase se funde en la fila de Services (ya tiene
-// su propia página /services/ai-agents) y HoloDashboard mostraba 4 métricas inventadas que
-// ninguna fuente respalda (R9: ninguna cifra sin fuente). La home pasa de 12 a 10 secciones.
+// INTERINO (F2a): Hero … Observabilidad ya son Titanio v15. Del resto sigue la sección actual
+// de producción; se sustituye en F2b/F2c. next/dynamic solo para esas.
 const Work = dynamic(() => import('@/components/sections/Work'))
 const DemosShowcase = dynamic(() => import('@/components/sections/DemosShowcase'))
 const EstimateCta = dynamic(() => import('@/components/sections/EstimateCta'))
@@ -31,11 +28,14 @@ export default async function HomePage({
     <>
       <FaqJsonLd locale={locale} />
       <Hero />
-      <Services />
-      <StackMarquee />
+      <ServicesBand />
+      <Facts />
+      <ProductComplete />
+      <NearshoreBand />
+      <Observability />
       <Work />
       <DemosShowcase />
-      <EstimateCta />
+      <div id="estimate" className="scroll-mt-20"><EstimateCta /></div>
       <Process />
       <About />
       <Faq />

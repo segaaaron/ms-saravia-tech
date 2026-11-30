@@ -1088,5 +1088,209 @@
     "ctaSubtitle": "Model your build in the estimator, or tell us what you need and we'll reply within 24 hours.",
     "ctaButton": "Get a free estimate",
     "ctaSecondary": "Talk to us"
+  },
+  "home": {
+    "hero": {
+      "titleA": "Your vision.",
+      "titleB": "Engineering",
+      "titleHl": "without limits",
+      "lead": "We design and build SaaS, iOS and Android apps, AI agents and custom architectures.",
+      "ctaPrimary": "Start your project",
+      "ctaSecondary": "Explore our work",
+      "chips": [
+        "US-registered LLC",
+        "Senior engineering in LATAM",
+        "Founder-led"
+      ],
+      "alt": "A glass and titanium platform with SaaS, iOS and Android apps, AI agents and architecture connected by lines of blue light",
+      "story": {
+        "kicker": "How your product evolves",
+        "chapters": [
+          {
+            "t": "Discovery",
+            "d": "Your idea, in its first sketches."
+          },
+          {
+            "t": "Design",
+            "d": "The sketch becomes screens and flows."
+          },
+          {
+            "t": "Build",
+            "d": "The interface gets its color and connects to data and payments."
+          },
+          {
+            "t": "Launch",
+            "d": "It goes live: published on web, iOS and Android."
+          },
+          {
+            "t": "Scale",
+            "d": "It grows with AI, metrics and improvements."
+          }
+        ]
+      }
+    },
+    "services": {
+      "title": "Four disciplines, one team.",
+      "sub": "From MVP to scalable platforms, mobile apps, AI agents and technical consulting.",
+      "moreSr": " about {title}",
+      "items": [
+        {
+          "kicker": "SaaS",
+          "title": "SaaS development",
+          "desc": "From MVP to scalable platforms that grow your business.",
+          "points": [
+            "Accounts, roles and subscriptions",
+            "Dashboards and administration",
+            "Next.js, Node.js, PostgreSQL, Stripe"
+          ],
+          "alt": "Three glass layers of a SaaS product: accounts and roles, subscriptions and dashboards"
+        },
+        {
+          "kicker": "Apps",
+          "title": "Mobile apps",
+          "desc": "iOS and Android, native and cross-platform.",
+          "points": [
+            "React Native, Swift, Kotlin",
+            "Modern, high-performance experience",
+            "Publishing on the App Store and Google Play"
+          ],
+          "alt": "Two titanium phones running a mobile app, one for iOS and one for Android"
+        },
+        {
+          "kicker": "AI agents",
+          "title": "AI agents and automation",
+          "desc": "Automate business processes by connecting tools and data.",
+          "points": [
+            "AI agents for real tasks",
+            "Integration with your data and systems",
+            "OpenAI, Claude, LangChain, Python"
+          ],
+          "alt": "A flow of four glass nodes: trigger, model, tools and result"
+        },
+        {
+          "kicker": "Consulting",
+          "title": "Technology consulting",
+          "desc": "Expert guidance for better technical decisions.",
+          "points": [
+            "Software architecture",
+            "Code review and best practices",
+            "DevOps and training for your team"
+          ],
+          "alt": "Software architecture as layers of glass and titanium for technology consulting"
+        }
+      ]
+    },
+    "facts": {
+      "aria": "Studio facts and technologies",
+      "stats": [
+        {
+          "n": "8+",
+          "l": "Years of iOS engineering"
+        },
+        {
+          "n": "4",
+          "l": "Disciplines: SaaS, apps, AI and consulting"
+        },
+        {
+          "n": "24h",
+          "l": "Response time"
+        },
+        {
+          "n": "NDA",
+          "l": "On request"
+        }
+      ],
+      "techEyebrow": "Technologies we master",
+      "techSub": "The stack we use to design, build, test and ship.",
+      "groups": [
+        "Mobile",
+        "Web",
+        "Backend and data",
+        "AI",
+        "Quality and cloud"
+      ]
+    },
+    "product": {
+      "title": "A complete product, from idea to operation.",
+      "lead": "Product, engineering, data and AI connected from day one: every technical decision considers what your business will need in a year, not just at launch.",
+      "checks": [
+        "Design, build and evolution with the same team",
+        "Code and documentation versioned per service"
+      ],
+      "link": "See how we work",
+      "aria": "Product, engineering, data and AI connected",
+      "cards": [
+        {
+          "t": "Product",
+          "s": "Custom SaaS",
+          "c": [
+            "Accounts",
+            "Roles",
+            "Payments"
+          ]
+        },
+        {
+          "t": "Engineering",
+          "s": "iOS and Android apps",
+          "c": [
+            "UX design",
+            "Development",
+            "Publishing"
+          ]
+        },
+        {
+          "t": "Data",
+          "s": "Integrations and dashboards",
+          "c": [
+            "API",
+            "Data",
+            "Application"
+          ]
+        },
+        {
+          "t": "AI",
+          "s": "AI agents",
+          "c": [
+            "Data",
+            "Tools",
+            "Action"
+          ]
+        }
+      ]
+    },
+    "nearshore": {
+      "title": "Engineering close to your team, from the US to LATAM, on your schedule.",
+      "lead": "US-registered LLC, direct collaboration and NDA on request.",
+      "link": "See our nearshore model",
+      "alt": "A laptop and phone on a video call over a titanium desk: the US and LATAM on the same schedule",
+      "points": [
+        {
+          "t": "Direct collaboration",
+          "d": "You talk to whoever designs and builds your product."
+        },
+        {
+          "t": "On your time zone",
+          "d": "A full shared working day (CST/EST): live meetings and same-day code review."
+        },
+        {
+          "t": "Deliveries with context",
+          "d": "Shared progress so you always know what comes next."
+        }
+      ]
+    },
+    "observability": {
+      "title": "Your product, visible in production.",
+      "lead": "We measure what matters so you can see how what we build behaves, before your users notice.",
+      "points": [
+        "Observability dashboards",
+        "Deployments with monitoring",
+        "Structured logs and alerts"
+      ],
+      "alt": "A monitor showing an observability dashboard with sample data: latency, deployments and alerts for the API, database and application",
+      "liveTitle": "Sample dashboard · fictional data",
+      "latency": "p95 latency",
+      "uptime": "Availability",
+      "uptimeValue": "99.95"
+    }
   }
 }
