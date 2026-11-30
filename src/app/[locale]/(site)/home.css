@@ -326,7 +326,7 @@
 @media(min-width:901px) and (max-width:1100px){
   :where(.ti) .work-grid>.deck:last-child{grid-column:1/-1}
   :where(.ti) .work-grid>.deck:last-child .project{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding-bottom:0}
-  :where(.ti) .work-grid>.deck:last-child .project-stage{border-radius:22px 0 0 22px;align-self:stretch}
+  :where(.ti) .work-grid>.deck:last-child .project-stage{border-radius:22px 0 0 22px;align-self:stretch;background:none}
   :where(.ti) .work-grid>.deck:last-child .project-body{padding-block:28px}
 }
 @media(max-width:900px){
@@ -498,6 +498,7 @@
 }
 @media(max-width:900px){
   :where(.ti) .closing-grid{grid-template-columns:1fr;gap:40px}
+  :where(.ti) .closing-copy>p{max-width:none}
 }
 @media(max-width:620px){
   :where(.ti) .form-row{grid-template-columns:1fr}
