@@ -12,6 +12,18 @@ export function clientIpFromHeaders(get: (k: string) => string | null): string {
   return (get('x-real-ip') || '').trim()
 }
 
+/** País (ISO-2) de las cabeceras del proxy/CDN (Cloudflare, nginx GeoIP, Vercel). '' si no hay. */
+export function countryFromHeaders(get: (k: string) => string | null): string {
+  return (
+    get('cf-ipcountry') ||
+    get('x-country-code') ||
+    get('x-geo-country') ||
+    get('x-country') ||
+    get('x-vercel-ip-country') ||
+    ''
+  )
+}
+
 /** País (ISO-2) desde una IP pública vía country.is. '' si es privada/local o falla. */
 export async function countryFromIp(ip: string): Promise<string> {
   if (!ip || PRIVATE_IP.test(ip)) return ''
