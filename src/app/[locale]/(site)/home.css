@@ -512,3 +512,111 @@
 :where(.ti) .lbl:has(small){flex-direction:column;align-items:flex-start;justify-content:center}
 :where(.ti) .lbl small{font-size:inherit;font-weight:400;opacity:.8}
 :where(.ti) .lbl b{font-weight:inherit}
+
+/* ===== F3a · Movimiento: reveal, tilt, s3d, escenas fijas (banderas en .ti-home, no en <html>) ===== */
+:where(.ti){--spring:cubic-bezier(.34,1.45,.5,1)}
+/* Tilt 3D: solo puntero fino, sin reduce-motion */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :where(.ti) [data-tilt]{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 700ms var(--spring),box-shadow 300ms var(--ease)}
+  :where(.ti) [data-tilt].is-tilting{transition:transform 110ms linear,box-shadow 300ms var(--ease)}
+  :where(.ti) [data-tilt] .layer{transform:translateZ(var(--z,40px));transition:transform 400ms var(--ease)}
+  :where(.ti) [data-tilt].is-tilting .spec{opacity:1}
+  :where(.ti) [data-tilt].is-tilting{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 36px 50px -24px rgba(8,16,60,.6)}
+  :where(.ti) .card-light[data-tilt].is-tilting{box-shadow:0 0 0 1px rgba(17,21,28,.08),0 36px 54px -26px rgba(17,32,90,.45)}
+}
+@media (prefers-reduced-motion:no-preference){
+  :where(.ti-home.reveal-on) .reveal{opacity:0;transform:translateY(16px)}
+  :where(.ti-home.reveal-on) .reveal.in{opacity:1;transform:none;transition:opacity 600ms var(--ease) calc(var(--d,0)*70ms),transform 600ms var(--ease) calc(var(--d,0)*70ms)}
+}
+@media (prefers-reduced-motion:no-preference){
+  :where(.ti) [data-s3d]{--q:calc(1 - var(--p,1));will-change:transform;transform-origin:50% 100%}
+  :where(.ti) [data-s3d=x]{transform:perspective(1300px) rotateX(calc(var(--q)*24deg)) scale(calc(1 - var(--q)*.08))}
+  :where(.ti) [data-s3d=y]{transform:perspective(1300px) rotateY(calc(var(--q)*22deg)) rotateX(calc(var(--q)*8deg)) scale(calc(1 - var(--q)*.04));transform-origin:0 50%}
+  :where(.ti) [data-s3d=y-]{transform:perspective(1300px) rotateY(calc(var(--q)*-22deg)) rotateX(calc(var(--q)*8deg)) scale(calc(1 - var(--q)*.04));transform-origin:100% 50%}
+  :where(.ti) [data-s3d=drift]{transform:translateY(calc(var(--q)*120px)) rotate(calc(var(--q)*-14deg))}
+  :where(.ti) [data-s3d=spin]{transform:rotate(calc(var(--q)*-40deg)) scale(calc(1 - var(--q)*.1));transform-origin:50% 50%}
+}
+@media (prefers-reduced-motion:no-preference){
+  :where(.ti) [data-s3d=live]{transform:translateY(calc(var(--q)*70px));opacity:calc(.2 + var(--p,1)*.8);transform-origin:50% 50%}
+}
+/* ===== Scroll v16: escenas fijas (solo html.scrub-on = escritorio sin reduce-motion) ===== */
+:where(.ti) .svc-rail{display:none}
+:where(.ti-home.scrub-on) .svc-scroll{height:360vh}
+:where(.ti-home.scrub-on) .svc-pin{position:sticky;top:0;height:100vh;display:grid;padding:112px 0 56px}
+:where(.ti-home.scrub-on) .svc-pin>*{grid-area:1/1}
+:where(.ti-home.scrub-on) .svc-pin .sec-head{align-self:start;max-width:40%;margin:0;position:relative;z-index:2}
+:where(.ti-home.scrub-on) .svc-scroll .service-grid{display:grid;grid-template-columns:1fr;padding:0;height:100%}
+:where(.ti-home.scrub-on) .svc-scroll .service-grid>li{grid-area:1/1;pointer-events:none}
+:where(.ti-home.scrub-on) .svc-scroll .card-art{opacity:var(--o,0)}
+:where(.ti-home.scrub-on) .svc-scroll .service-grid>li.is-on{pointer-events:auto}
+:where(.ti-home.scrub-on) .svc-scroll .card{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 0 120px;justify-content:flex-end;transform:none}
+:where(.ti-home.scrub-on) .svc-scroll .card:before,:where(.ti-home.scrub-on) .svc-scroll .card:after,:where(.ti-home.scrub-on) .svc-scroll .spec{display:none}
+:where(.ti-home.scrub-on) .svc-scroll .card>:not(.card-art){max-width:40%;opacity:var(--ot,0);transform:translateY(calc(var(--t,0)*-90px))}
+:where(.ti-home.scrub-on) .svc-scroll .card h3{font-size:var(--t-5)}
+:where(.ti-home.scrub-on) .svc-scroll .card ul{margin-top:24px}
+:where(.ti-home.scrub-on) .svc-scroll .card-art{position:absolute;right:0;top:50%;width:58%;height:min(72vh,680px);margin:0;padding:0;aspect-ratio:auto;overflow:visible;background:none;box-shadow:none;
+  transform:translateY(-50%) perspective(1400px) translateX(calc(var(--t,0)*-10%)) rotateY(calc(var(--t,0)*-38deg)) scale(calc(1 - var(--a,0)*.2))}
+:where(.ti-home.scrub-on) .svc-rail{display:flex;align-self:end;gap:28px;width:40%;padding-top:14px;position:relative;z-index:2;font-size:var(--t-0);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+:where(.ti-home.scrub-on) .svc-rail:before,:where(.ti-home.scrub-on) .svc-rail:after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,.22)}
+:where(.ti-home.scrub-on) .svc-rail:after{background:#fff;transform-origin:0 50%;transform:scaleX(calc(.04 + var(--p,0)*.96))}
+:where(.ti-home.scrub-on) .svc-rail li{transition:color 250ms var(--ease)}
+:where(.ti-home.scrub-on) .svc-rail li.is-on{color:#fff}
+/* Proyectos: la tarjeta central llena la pantalla y se aleja hasta mostrar las tres */
+:where(.ti-home.scrub-on) .work{overflow:clip}
+:where(.ti-home.scrub-on) .work-zoom{height:210vh}
+:where(.ti-home.scrub-on) .work-pin{position:sticky;top:0;height:100vh;display:grid;align-items:center}
+:where(.ti-home.scrub-on) .work-grid{--z:min(1,calc(var(--p,1)*1.4));--q:calc(1 - var(--z));transform:scale(calc(1 + var(--q)*var(--q)*.5));transform-origin:50% 30%}
+:where(.ti-home.scrub-on) .work-grid>.deck:not(:nth-child(2)){opacity:calc(var(--z)*var(--z))}
+/* ===== Hero v16: «así se crea un producto con nosotros» (solo html.scrub-on) ===== */
+:where(.ti-home.scrub-on) .hero-scroll{height:460vh}
+:where(.ti-home.scrub-on) .hero{position:sticky;top:0;height:100vh;min-height:0}
+:where(.ti-home.scrub-on) .hero-copy,:where(.ti-home.scrub-on) .hero-wave{opacity:calc(1 - var(--i,0)*1.8);transform:translateY(calc(var(--i,0)*-90px))}
+:where(.ti-home.scrub-on) .is-story .hero-copy{visibility:hidden}
+:where(.ti-home.scrub-on) .hero-art{--hw:min(62vw,1040px);translate:calc(var(--i,0)*(var(--hw)/2 - 52vw)) calc(-52% - var(--i,0)*7% - var(--i,0)*4vh);scale:calc(1 - var(--i,0)*.1)}
+@media(min-width:901px) and (max-width:1280px){
+  :where(.ti-home.scrub-on) .hero-art{--hw:46vw;scale:calc(1 + var(--i,0)*.2)}
+}
+:where(.ti-home.scrub-on) .hero-art .parallax{transition:none}
+:where(.ti-home.scrub-on) .hero-art .hf-intro{animation:none;opacity:calc(1 - var(--i,0));transform:scale(calc(1 + var(--i,0)*.06))}
+:where(.ti-home.scrub-on) .hero-art .hf{animation:none;transform:translateY(calc(var(--t,0)*-4%)) scale(calc(1 + var(--t,0)*.08));will-change:opacity,transform}
+:where(.ti-home.scrub-on) .hero-art .hf-x{display:grid;place-items:center;position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:contain;opacity:calc(var(--o,0)*var(--i,0))}
+:where(.ti-home.scrub-on) .hero-story{display:block;position:absolute;inset:0;z-index:3;pointer-events:none}
+:where(.ti) .hs-kicker{position:absolute;top:104px;left:0;right:0;text-align:center;font-size:var(--t-0);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);opacity:var(--i,0)}
+:where(.ti) .hs-chapters{position:absolute;left:50%;bottom:calc(10vh + 34px);width:min(560px,90%);height:132px;translate:-50% 0;border-radius:20px;opacity:var(--i,0);
+  background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(255,255,255,.55));-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(17,21,28,.05),0 24px 50px -28px rgba(17,32,90,.45);
+}
+:where(.ti) .hs-chapters li{position:absolute;inset:0;padding:18px 28px 20px;text-align:center;opacity:var(--o,0);transform:translateY(calc(var(--t,0)*-24px))}
+:where(.ti) .hs-n{font-family:'Space Grotesk',sans-serif;font-size:var(--t-0);font-weight:600;letter-spacing:.1em;color:var(--blue)}
+:where(.ti) .hs-t{margin-top:4px;font-family:'Space Grotesk',sans-serif;font-size:var(--t-5);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+:where(.ti) .hs-d{margin-top:6px;color:var(--muted);font-size:var(--t-1)}
+:where(.ti) .hs-rail{position:absolute;left:50%;bottom:4vh;translate:-50% 0;display:flex;gap:28px;padding-top:12px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(17,21,28,.62);opacity:var(--i,0)}
+:where(.ti) .hs-rail:before,:where(.ti) .hs-rail:after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:rgba(17,21,28,.1)}
+:where(.ti) .hs-rail:after{background:var(--blue);transform-origin:0 50%;transform:scaleX(clamp(0,calc((var(--p,0) - .14)/.8),1))}
+:where(.ti) .hs-rail li{transition:color 250ms var(--ease)}
+:where(.ti) .hs-rail li.is-on{color:var(--ink)}
+/* Materializar el texto: entra enfocándose (desenfoque + escala), no solo con opacidad */
+:where(.ti-home.scrub-on) .hs-chapters li>*,:where(.ti-home.scrub-on) .svc-scroll .card>:not(.card-art){filter:blur(calc(var(--a,0)*14px))}
+:where(.ti-home.scrub-on) .hs-chapters li{scale:calc(1 - var(--a,0)*.04)}
+:where(.ti-home.scrub-on) .svc-pin .sec-head{padding-bottom:40px}
+@media (max-height:820px){
+  :where(.ti-home.scrub-on) .svc-pin .sec-head p:not(.eyebrow){display:none}
+  :where(.ti-home.scrub-on) .svc-scroll .card h3{font-size:var(--t-4)}
+  :where(.ti-home.scrub-on) .svc-pin .sec-head h2{font-size:var(--t-5)}
+  :where(.ti-home.scrub-on) .svc-scroll .card{padding-bottom:104px}
+}
+@media (prefers-reduced-transparency:reduce){
+  :where(.ti) .hs-chapters,:where(.ti) .obs-live{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+:where(.ti-home.scrub-on) .hero-art .hf-x{transform:translateY(calc(7% + var(--t,0)*-4%)) scale(calc(1.32 + var(--t,0)*.08))}
+@media (max-width:1440px){
+  :where(.ti-home.scrub-on) .hero-art .hf-x{transform:translateY(calc(5% + var(--t,0)*-4%)) scale(calc(1.2 + var(--t,0)*.08))}
+}
+:where(.ti) .hero-art .parallax{transform:translate3d(var(--px,0),calc(var(--py,0px) + var(--sy,0px)),0);transition:transform 500ms var(--ease);will-change:transform}
+:where(.ti) .assembly .c1{--k:clamp(0,calc(var(--p,1)/.6),1)}
+:where(.ti) .assembly .c2{--k:clamp(0,calc((var(--p,1) - .14)/.6),1)}
+:where(.ti) .assembly .c3{--k:clamp(0,calc((var(--p,1) - .28)/.6),1)}
+@media (prefers-reduced-motion:no-preference){
+  :where(.ti) [data-s3d=assemble]{transform:none}
+  :where(.ti) .assembly .cube{--e:calc(1 - (1 - var(--k))*(1 - var(--k)));opacity:var(--k);transform:translateY(calc((1 - var(--e))*-30%)) scale(calc(.96 + var(--e)*.04))}
+}

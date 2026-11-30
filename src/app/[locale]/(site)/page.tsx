@@ -11,6 +11,7 @@ import AboutSection from '@/components/home/AboutSection'
 import FaqSection from '@/components/home/FaqSection'
 import EstimatorSection from '@/components/home/EstimatorSection'
 import ContactSection from '@/components/home/ContactSection'
+import HomeEffects from '@/components/home/HomeEffects'
 import FaqJsonLd from '@/components/seo/FaqJsonLd'
 import './home.css'
 
@@ -25,7 +26,8 @@ export default async function HomePage({
 }) {
   const { locale } = await params
   return (
-    <>
+    <div className="ti-home">
+      <HomeEffects />
       <FaqJsonLd locale={locale} />
       <Hero />
       <ServicesBand />
@@ -40,6 +42,6 @@ export default async function HomePage({
       <AboutSection />
       <ContactSection />
       <FaqSection />
-    </>
+    </div>
   )
 }
