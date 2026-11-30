@@ -6,70 +6,24 @@
     "blog": "Blog",
     "estimate": "Cotizar",
     "demos": "Demos",
-    "about": "Nosotros",
-    "contact": "Contacto",
     "cta": "Hablemos",
     "menu": "Menú de navegación",
-    "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú",
     "aria": "Navegación principal",
     "skip": "Ir al contenido",
     "switchLocaleSr": " · English version",
     "menuButton": "Menú"
   },
   "showcase": {
-    "label": "Demos en vivo",
     "title": "Algunos de nuestros proyectos",
-    "subtitle": "Algunos demos interactivos que puedes abrir ahora mismo — flujos reales, datos reales, construidos de punta a punta.",
-    "open": "Abrir demo",
     "viewCase": "Ver caso",
     "cta": "Ver todos los demos",
-    "items": [
-      {
-        "name": "Valhalla Resume",
-        "tag": "Creador de CV con IA"
-      },
-      {
-        "name": "Pulse",
-        "tag": "SaaS de gimnasio"
-      },
-      {
-        "name": "Vesper",
-        "tag": "E-commerce"
-      },
-      {
-        "name": "Aura",
-        "tag": "Clínica de piel"
-      }
-    ],
     "pitchTitle": "Esto es solo un punto de partida.",
     "pitch": "Cada demo se puede rediseñar, ampliar o crear desde cero para tu marca. Traes una idea y la convertimos en un producto real, listo para lanzar.",
     "appsPitch": "¿Necesitas una app móvil? También la construimos — solución completa con documentación, del concepto a la App Store y Google Play."
   },
-  "hero": {
-    "headline_1": "SaaS, apps móviles y agentes IA",
-    "headline_highlight": "listos para escalar.",
-    "headline_2": "",
-    "lead": "Diseñamos y construimos plataformas SaaS, apps móviles y arquitecturas a la medida — 8+ años de ingeniería senior, llevada a producción con un stack moderno y a prueba de futuro.",
-    "cta_primary": "Inicia tu proyecto",
-    "cta_secondary": "Ver servicios",
-    "stat1": "Productos lanzados",
-    "stat2": "Uptime promedio",
-    "stat3": "Años de experiencia",
-    "scroll": "Desliza",
-    "agentStack": {
-      "ariaLabel": "Ejecución de ejemplo de un agente: disparador, modelo, herramientas, salida",
-      "trigger": "DISPARADOR",
-      "model": "MODELO",
-      "tools": "HERRAMIENTAS",
-      "output": "Agent Runtime",
-      "runAgain": "Repetir"
-    }
-  },
   "services": {
     "label": "Servicios",
     "title": "Lo Que Construimos",
-    "subtitle": "Soluciones de software élite para empresas ambiciosas",
     "items": [
       {
         "title": "Desarrollo SaaS",
@@ -114,17 +68,6 @@
     ],
     "learnMore": "Ver más"
   },
-  "ai": {
-    "badge": "Impulsado por IA",
-    "title": "Inteligencia Integrada",
-    "subtitle": "Integramos agentes de IA en cada producto — no como un añadido, sino como una capacidad central que transforma el funcionamiento del software.",
-    "features": [
-      "Agentes IA Autónomos",
-      "Procesamiento de Datos en Tiempo Real",
-      "Automatización Inteligente",
-      "Integración de LLM"
-    ]
-  },
   "work": {
     "label": "Portafolio",
     "title": "Nuestro Trabajo",
@@ -158,7 +101,6 @@
     "seeAll": "Ver todos los proyectos"
   },
   "process": {
-    "label": "Proceso",
     "title": "Cómo Trabajamos",
     "subtitle": "Un proceso probado para entregar software élite, a tiempo y dentro del presupuesto.",
     "steps": [
@@ -220,23 +162,8 @@
     "highlightLabel": "Liderado por el fundador"
   },
   "contact": {
-    "label": "Contacto",
     "title": "Iniciar un Proyecto",
     "subtitle": "Cuéntanos qué estás construyendo. Lo haremos realidad.",
-    "name": "Nombre Completo",
-    "email": "Correo Electrónico",
-    "company": "Empresa (opcional)",
-    "message": "Cuéntanos sobre tu proyecto...",
-    "submit": "Enviar Mensaje",
-    "sending": "Enviando...",
-    "success": "¡Mensaje enviado! Nos pondremos en contacto en 24 horas.",
-    "error": "Algo salió mal. Por favor, escríbenos directamente.",
-    "direct": "o escríbenos directamente",
-    "location": "Estados Unidos de América",
-    "value_response": "Respuesta en menos de 24h",
-    "value_consultation": "Consulta gratuita",
-    "value_contracts": "Sin contratos a largo plazo",
-    "budget": "Presupuesto del Proyecto",
     "budget_placeholder": "Selecciona un rango",
     "budget_options": {
       "lt5k": "< $5k",
@@ -245,7 +172,6 @@
       "50k_plus": "$50k+",
       "not_sure": "Aún no estoy seguro"
     },
-    "projectType": "Tipo de Proyecto",
     "projectType_placeholder": "Selecciona un tipo",
     "projectType_options": {
       "saas": "SaaS / Web App",
@@ -823,7 +749,6 @@
     "title": "¿Cuánto costaría tu app?",
     "subtitle": "Un estimado rápido y honesto en USD — ajustado a tu región. No es una cotización, pero sí un punto de partida real.",
     "regionLabel": "Región de precios",
-    "regionHint": "Detectada por tu ubicación — cámbiala si hace falta.",
     "region": {
       "latam": "Latinoamérica",
       "us": "EE.UU. y Canadá"
@@ -928,33 +853,22 @@
     "metaTitle": "Calculadora de Costo de Apps — Estimado en USD | MS Tech Stack",
     "metaDesc": "Estima cuánto costaría tu app móvil o web en USD — ajustado a tu región. Plataforma, alcance, diseño, compliance y funciones. Gratis, al instante, sin registro."
   },
-  "estimateCta": {
-    "title": "¿No sabes cuánto costaría tu app?",
-    "subtitle": "Obtén un estimado honesto en USD en segundos — ajustado a tu región. Sin registro, sin compromiso.",
-    "button": "Cotizar mi app"
-  },
-  "stackMarquee": {
-    "label": "Construido con"
-  },
   "nearshore": {
     "metaTitle": "Desarrollo de software nearshore para EE. UU. y Canadá | MS Tech Stack",
     "metaDesc": "Equipos senior de desarrollo nearshore en tu mismo horario. Una LLC registrada en EE. UU. con ingenieros senior de LATAM — 40-60% menos que una agencia estadounidense, sin la brecha de calidad del offshore.",
     "jsonLdName": "Desarrollo de software nearshore",
     "hero": {
-      "eyebrow": "Desarrollo nearshore",
       "h1": "Equipos senior de software en tu mismo horario — a costo nearshore",
       "sub": "Somos una LLC registrada en EE. UU. que lleva ingeniería senior de Latinoamérica a empresas de Estados Unidos y Canadá. Solapamiento real de horario, contratos estadounidenses y 40-60% menos que una agencia local — sin la brecha de calidad del offshore.",
       "ctaPrimary": "Calcular presupuesto",
       "ctaSecondary": "Hablemos"
     },
-    "whatLabel": "Qué es nearshore",
     "whatTitle": "Nearshore, en concreto",
     "whatBody": [
       "El desarrollo de software nearshore consiste en delegar la ingeniería a un país con un horario similar o solapado. Para una empresa de EE. UU. o Canadá, eso es Latinoamérica: obtenés la ventaja de costo de tercerizar sin la fricción de un desfase de 10 a 12 horas.",
       "La diferencia es práctica, no teórica. Con nearshore, las reuniones diarias son en vivo, la revisión de código es el mismo día y un incidente en producción a las 2 de la tarde es un problema de las 2 de la tarde para quien escribió ese código — no algo que espera hasta mañana.",
       "MS Tech Stack está armado exactamente para esto: una LLC registrada en EE. UU. para contratar y facturar, con ingenieros senior latinoamericanos que trabajan en tu horario comercial."
     ],
-    "compareLabel": "Nearshore vs offshore vs equipo propio",
     "compareTitle": "Cómo se comparan los tres modelos, de verdad",
     "compareIntro": "El modelo correcto depende del presupuesto, de cuánto desfase de horario tolerás y de qué tan senior es el trabajo. Este es el trade-off honesto.",
     "compare": {
@@ -1009,7 +923,6 @@
         }
       ]
     },
-    "whyLabel": "Por qué lo eligen las empresas de EE. UU. y Canadá",
     "whyTitle": "Pensado para cómo ya trabajás",
     "why": [
       {
@@ -1037,7 +950,6 @@
         "desc": "Todos los ingenieros que tocan tu proyecto hablan inglés profesional y fluido. Sin capa de traducción ni malentendidos en los hilos asíncronos."
       }
     ],
-    "trustLabel": "Los detalles que importan",
     "trustTitle": "Cómo funciona en la práctica",
     "trust": [
       {

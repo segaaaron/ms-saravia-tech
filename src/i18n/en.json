@@ -6,70 +6,24 @@
     "blog": "Blog",
     "estimate": "Estimate",
     "demos": "Demos",
-    "about": "About",
-    "contact": "Contact",
     "cta": "Let's Talk",
     "menu": "Navigation menu",
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu",
     "aria": "Main navigation",
     "skip": "Skip to content",
     "switchLocaleSr": " · versión en español",
     "menuButton": "Menu"
   },
   "showcase": {
-    "label": "Live demos",
     "title": "Some of our projects",
-    "subtitle": "A few interactive demos you can open right now — real flows, real data, engineered end-to-end.",
-    "open": "Open demo",
     "viewCase": "View case",
     "cta": "See all demos",
-    "items": [
-      {
-        "name": "Valhalla Resume",
-        "tag": "AI Resume Builder"
-      },
-      {
-        "name": "Pulse",
-        "tag": "Gym SaaS"
-      },
-      {
-        "name": "Vesper",
-        "tag": "E-commerce"
-      },
-      {
-        "name": "Aura",
-        "tag": "Skin clinic"
-      }
-    ],
     "pitchTitle": "These are just a starting point.",
     "pitch": "Every demo can be restyled, extended or built from scratch for your brand. Bring us an idea and we turn it into a real, shippable product.",
     "appsPitch": "Need a mobile app? We ship those too — a complete solution with documentation, from concept to the App Store & Google Play."
   },
-  "hero": {
-    "headline_1": "SaaS, mobile apps & AI agents",
-    "headline_highlight": "engineered to scale.",
-    "headline_2": "",
-    "lead": "We design and build SaaS platforms, mobile apps, and custom architectures — 8+ years of senior engineering, taken to production with a modern, future-proof stack.",
-    "cta_primary": "Start your project",
-    "cta_secondary": "View services",
-    "stat1": "Products launched",
-    "stat2": "Avg. uptime",
-    "stat3": "Years of experience",
-    "scroll": "Scroll",
-    "agentStack": {
-      "ariaLabel": "Example agent run: trigger, model, tools, output",
-      "trigger": "TRIGGER",
-      "model": "MODEL",
-      "tools": "TOOLS",
-      "output": "Agent Runtime",
-      "runAgain": "Run again"
-    }
-  },
   "services": {
     "label": "Services",
     "title": "What We Build",
-    "subtitle": "Elite software solutions for ambitious businesses",
     "items": [
       {
         "title": "SaaS Development",
@@ -114,17 +68,6 @@
     ],
     "learnMore": "Learn more"
   },
-  "ai": {
-    "badge": "AI-Powered",
-    "title": "Intelligence Built In",
-    "subtitle": "We integrate AI agents into every product — not as an afterthought, but as a core capability that transforms how software works.",
-    "features": [
-      "Autonomous AI Agents",
-      "Real-time Data Processing",
-      "Intelligent Automation",
-      "LLM Integration"
-    ]
-  },
   "work": {
     "label": "Portfolio",
     "title": "Our Work",
@@ -158,7 +101,6 @@
     "seeAll": "See all work"
   },
   "process": {
-    "label": "Process",
     "title": "How We Work",
     "subtitle": "A proven process for delivering elite software, on time and on budget.",
     "steps": [
@@ -220,23 +162,8 @@
     "highlightLabel": "Founder-led"
   },
   "contact": {
-    "label": "Contact",
     "title": "Start a Project",
     "subtitle": "Tell us what you're building. We'll make it real.",
-    "name": "Full Name",
-    "email": "Email Address",
-    "company": "Company (optional)",
-    "message": "Tell us about your project...",
-    "submit": "Send Message",
-    "sending": "Sending...",
-    "success": "Message sent! We'll be in touch within 24 hours.",
-    "error": "Something went wrong. Please email us directly.",
-    "direct": "or email us directly",
-    "location": "United States of America",
-    "value_response": "Response within 24h",
-    "value_consultation": "Free consultation",
-    "value_contracts": "No long-term contracts",
-    "budget": "Project Budget",
     "budget_placeholder": "Select a range",
     "budget_options": {
       "lt5k": "< $5k",
@@ -245,7 +172,6 @@
       "50k_plus": "$50k+",
       "not_sure": "Not sure yet"
     },
-    "projectType": "Project Type",
     "projectType_placeholder": "Select a type",
     "projectType_options": {
       "saas": "SaaS / Web App",
@@ -823,7 +749,6 @@
     "title": "What would your app cost?",
     "subtitle": "A quick, honest ballpark in USD — adjusted to your region. Not a quote, but a real starting point.",
     "regionLabel": "Pricing region",
-    "regionHint": "Auto-detected from your location — switch if needed.",
     "region": {
       "latam": "Latin America",
       "us": "USA & Canada"
@@ -928,33 +853,22 @@
     "metaTitle": "App Cost Estimator — Get a Ballpark in USD | MS Tech Stack",
     "metaDesc": "Estimate what your mobile or web app would cost in USD — adjusted to your region. Platform, scope, design, compliance and features. Free, instant, no signup."
   },
-  "estimateCta": {
-    "title": "Not sure what your app would cost?",
-    "subtitle": "Get an honest ballpark in USD in seconds — adjusted to your region. No signup, no strings.",
-    "button": "Estimate my app"
-  },
-  "stackMarquee": {
-    "label": "Built with"
-  },
   "nearshore": {
     "metaTitle": "Nearshore Software Development for US & Canada | MS Tech Stack",
     "metaDesc": "Senior nearshore software teams in your timezone. A US-registered LLC staffed by senior LATAM engineers — 40-60% less than a US agency, without the offshore quality gap.",
     "jsonLdName": "Nearshore Software Development",
     "hero": {
-      "eyebrow": "Nearshore development",
       "h1": "Senior software teams in your timezone — at nearshore cost",
       "sub": "We're a US-registered LLC delivering senior Latin American engineering to companies across the United States and Canada. Real timezone overlap, US contracts, and 40-60% less than a comparable US agency — without the offshore quality gap.",
       "ctaPrimary": "Get a free estimate",
       "ctaSecondary": "Talk to us"
     },
-    "whatLabel": "What is nearshore",
     "whatTitle": "Nearshore, defined",
     "whatBody": [
       "Nearshore software development means outsourcing engineering to a country in a similar or overlapping timezone. For a US or Canadian company, that's Latin America — you get the cost advantage of outsourcing without the friction of a 10-12 hour offset.",
       "The difference is practical, not academic. With nearshore, standups happen live, code review is same-day, and a production incident at 2pm your time is a 2pm problem for the engineer who wrote the code — not something that waits until tomorrow.",
       "MS Tech Stack is structured for exactly this: a US-registered LLC for contracting and billing, staffed by senior Latin American engineers who work your business hours."
     ],
-    "compareLabel": "Nearshore vs offshore vs in-house",
     "compareTitle": "How the three models actually compare",
     "compareIntro": "The right model depends on budget, how much timezone offset you can tolerate, and how senior the work is. Here's the honest trade-off.",
     "compare": {
@@ -1009,7 +923,6 @@
         }
       ]
     },
-    "whyLabel": "Why US & Canada buyers choose it",
     "whyTitle": "Built for how you already work",
     "why": [
       {
@@ -1037,7 +950,6 @@
         "desc": "Every engineer who touches your project speaks fluent, professional English. No translation layer, no meaning lost in async threads."
       }
     ],
-    "trustLabel": "The details that matter",
     "trustTitle": "How it works in practice",
     "trust": [
       {
