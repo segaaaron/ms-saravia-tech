@@ -200,7 +200,7 @@
         "suffix": "+"
       },
       {
-        "value": 2,
+        "value": 3,
         "label": "Products live in production",
         "suffix": ""
       },
@@ -1291,6 +1291,101 @@
       "latency": "p95 latency",
       "uptime": "Availability",
       "uptimeValue": "99.95"
+    },
+    "work": {
+      "eyebrow": "Selected work",
+      "title": "Published products, not mockups.",
+      "lead": "Design and development with a product, experience and technology mindset.",
+      "visit": "Visit site",
+      "caseSr": " for {name}",
+      "visitSr": " for {name} (opens in a new tab)",
+      "soon": {
+        "tag": "Coming soon",
+        "title": "NOVA Nutrition",
+        "desc": "AI-powered nutrition tracking app with personalized plans and habits, for iOS and Android."
+      },
+      "projects": [
+        {
+          "tag": "Published project · Web + AI",
+          "title": "Valhalla Resume",
+          "res": "AI resume builder",
+          "desc": "AI resume builder with professional templates and optimization tools.",
+          "alt": "Real screenshot of the Valhalla Resume template catalog",
+          "altTablet": "Illustration: Valhalla Resume on a tablet"
+        },
+        {
+          "tag": "Published project · Web design",
+          "title": "Yasmin Medrano",
+          "res": "Integrated appointment booking",
+          "desc": "Website for aesthetic medicine, with a clear path to request a consultation.",
+          "alt": "Real screenshot of the home page of Dr. Yasmin Medrano's website"
+        },
+        {
+          "tag": "Published project · Web",
+          "title": "Luxury Atelier",
+          "res": "Digital invitations for weddings and quinceañeras",
+          "desc": "They arrive on WhatsApp with each guest's name, with music and live RSVP.",
+          "alt": "Real screenshot of the luxuryatelier.net home page: the digital invitation your guests won't forget",
+          "url": "https://luxuryatelier.net/en"
+        }
+      ]
+    },
+    "demos": {
+      "eyebrow": "Our own demos",
+      "title": "Explore what we can build.",
+      "lead": "Six products and eleven screens you can open now: real flows with fictional data, built end to end. All images are real screenshots of the live demos.",
+      "groupSystems": "Systems with dashboard and app",
+      "groupBrands": "Brand sites",
+      "view": "View demo",
+      "viewSr": " of {name}",
+      "screensAria": "More screens of {name}",
+      "screensCount": "{n} screens",
+      "items": {
+        "pulse": {
+          "type": "Gym · SaaS",
+          "desc": "Connected gym software: check-in, payment and booking update the dashboard live.",
+          "alt": "Real screenshot of Pulse: landing page \"Your whole gym, on one screen\""
+        },
+        "vesper": {
+          "type": "E-commerce",
+          "desc": "Online store with wishlist, catalog and free shipping from $80.",
+          "alt": "Real screenshot of Vesper: store with a flash sale on footwear"
+        },
+        "brasa": {
+          "type": "Restaurant",
+          "desc": "Bolivian grill house: table booking, history and QR payment with no queues.",
+          "alt": "Real screenshot of Brasa: the diner's web with a table finder"
+        },
+        "savera-gt": {
+          "type": "Automotive",
+          "desc": "Luxury supercar landing page with cinematic scroll: real photography linking cabin, V12 engine and aerodynamics.",
+          "alt": "Real screenshot of Savera GT: cinematic cover of the supercar"
+        },
+        "aura": {
+          "type": "Aesthetics",
+          "desc": "Dermo-aesthetic clinic landing page with a 3D scene, results, doctor and WhatsApp booking.",
+          "alt": "Real screenshot of Aura: the clinic's reception"
+        },
+        "roman-ashford": {
+          "type": "Legal",
+          "desc": "Law firm landing page: eight practice areas covered by specialized partners.",
+          "alt": "Real screenshot of Roman Ashford: the firm's columned lobby"
+        }
+      },
+      "screens": {
+        "pulse-dashboard": "Dashboard",
+        "pulse-socio": "Member app",
+        "pulse-login": "Sign in",
+        "vesper-dashboard": "Dashboard",
+        "brasa-panel": "Operations panel"
+      }
+    },
+    "about": {
+      "alt": "A titanium desk with a laptop, an architecture notebook and a phone: the workspace of a founder-led studio"
+    },
+    "faq": {
+      "eyebrow": "Frequently asked questions",
+      "title": "Clear answers."
     }
   }
 }
