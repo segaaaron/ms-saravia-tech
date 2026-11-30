@@ -42,6 +42,7 @@ export default function ContactForm() {
   const [values, setValues] = useState<Values>(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<Field, true>>>({})
   const [status, setStatus] = useState<Status>('idle')
+  const [keepH, setKeepH] = useState<number>() // alto del formulario al enviar: el aviso no lo encoge
 
   const set = (name: keyof Values, value: string) => {
     setValues((v) => ({ ...v, [name]: value }))
@@ -98,6 +99,7 @@ export default function ContactForm() {
       })
       if (!res.ok) throw new Error(String(res.status))
       track('lead', { locale, has_company: hasCompany, source: source ?? 'direct', budget: values.budget, project_type: values.projectType })
+      setKeepH(formRef.current?.offsetHeight)
       setStatus('sent')
     } catch {
       track('contact-error', { locale })
@@ -108,7 +110,7 @@ export default function ContactForm() {
   }
 
   const again = () => {
-    setValues(EMPTY); setErrors({}); setStatus('idle'); fromEstimator.current = false; lastSummary.current = ''
+    setValues(EMPTY); setErrors({}); setStatus('idle'); setKeepH(undefined); fromEstimator.current = false; lastSummary.current = ''
     window.setTimeout(() => focusField('name'), 0)
   }
 
@@ -119,7 +121,7 @@ export default function ContactForm() {
   const bind = (f: keyof Values) => ({ name: f, value: values[f], readOnly: sending, onChange: (e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>) => set(f, e.target.value) })
 
   return (
-    <form ref={formRef} className={`closing-form reveal${sent ? ' is-sent' : ''}`} style={{ '--d': 1 } as React.CSSProperties}
+    <form ref={formRef} className={`closing-form reveal${sent ? ' is-sent' : ''}`} style={{ '--d': 1, minHeight: sent ? keepH : undefined } as React.CSSProperties}
       aria-label={t('form.aria')} aria-busy={sending} noValidate onSubmit={submit}>
       <div className="form-body">
         <div className="form-row">
