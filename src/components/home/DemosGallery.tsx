@@ -15,13 +15,13 @@ import romanAshford from '@/assets/home/demo-roman-ashford.webp'
 import TrackLink from '@/components/nav/TrackLink'
 import { ArrowLink, GlassCard, Section, SectionHead, pathFor } from './primitives'
 
-type Screen = { slug: string; img: StaticImageData; phone?: boolean }
+type Screen = { slug: string; img: StaticImageData }
 type Demo = { slug: string; name: string; cls: string; img: StaticImageData; screens: Screen[]; tilt?: boolean }
 
 // Seis productos, once pantallas. Nombres de producto fijos; textos en i18n `home.demos`.
 const SYSTEMS: Demo[] = [
   { slug: 'pulse', name: 'Pulse', cls: 'demo-feat', img: pulseLanding, screens: [
-    { slug: 'pulse-dashboard', img: pulseDashboard }, { slug: 'pulse-socio', img: pulseSocio, phone: true }, { slug: 'pulse-login', img: pulseLogin }] },
+    { slug: 'pulse-dashboard', img: pulseDashboard }, { slug: 'pulse-socio', img: pulseSocio }, { slug: 'pulse-login', img: pulseLogin }] },
   { slug: 'vesper', name: 'Vesper', cls: 'demo-half', img: vesperStore, screens: [{ slug: 'vesper-dashboard', img: vesperDashboard }] },
   { slug: 'brasa', name: 'Brasa', cls: 'demo-half', img: brasa, screens: [{ slug: 'brasa-panel', img: brasaPanel }] },
 ]
@@ -61,11 +61,7 @@ export default async function DemosGallery() {
                       {d.screens.map((s) => (
                         <li key={s.slug}>
                           <TrackLink href={pathFor(locale, `/demos/${s.slug}`)} event="demo-open" data={{ demo: s.slug, placement: 'home-screen' }}>
-                            <span className={`mini${s.phone ? ' mini-phone' : ''}`}>
-                              {s.phone
-                                ? <span className="phone"><Image src={s.img} alt="" sizes="60px" /></span>
-                                : <Image src={s.img} alt="" sizes="180px" />}
-                            </span>
+                            <span className="mini"><Image src={s.img} alt="" sizes="180px" /></span>
                             <span>{t(`screens.${s.slug}`)}</span>
                             <span className="sr-only">{sr}</span>
                           </TrackLink>
