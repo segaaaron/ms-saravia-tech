@@ -13,8 +13,8 @@ type Tone = 'light' | 'dark' | 'blue'
 
 // Sección de la portada. Las oscuras y la azul marcan `data-header-dark` (el header se tiñe
 // al pasar por ellas).
-export function Section({ id, tone = 'light', labelledBy, className, children }: {
-  id?: string; tone?: Tone; labelledBy: string; className?: string; children: ReactNode
+export function Section({ id, tone = 'light', labelledBy, className, spine = true, children }: {
+  id?: string; tone?: Tone; labelledBy: string; className?: string; spine?: boolean; children: ReactNode
 }) {
   return (
     <section
@@ -23,9 +23,15 @@ export function Section({ id, tone = 'light', labelledBy, className, children }:
       data-header-dark={tone === 'light' ? undefined : ''}
       className={cx('ti sec', tone === 'dark' && 'on-dark', tone === 'blue' && 'band-blue', className)}
     >
+      {spine && <Spine theme={tone} />}
       {children}
     </section>
   )
+}
+
+// Tramo de la espina de la traza (F3b): lo pinta `fx/trace.ts`; sin JS o bajo 1101 px no se ve.
+export function Spine({ theme, origin }: { theme: 'light' | 'dark' | 'blue'; origin?: boolean }) {
+  return <i className={`tr-seg${origin ? ' is-origin' : ''}`} data-theme={theme} aria-hidden="true"><b /></i>
 }
 
 export function SectionHead({ id, eyebrow, title, children }: {

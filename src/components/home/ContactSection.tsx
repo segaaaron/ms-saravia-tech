@@ -18,8 +18,13 @@ export default async function ContactSection() {
 
   return (
     <Section id="contact" tone="dark" labelledBy="closing-title" className="closing">
+      <svg className="tr-elbow" width="38" height="13" viewBox="0 0 38 13" aria-hidden="true" focusable="false">
+        <path className="t" d="M1 0 13 12H38" />
+        <path className="k" d="M1 0 13 12H38" pathLength="1" />
+      </svg>
       <div className="wrap">
         <div className="banner banner-assembly reveal">
+          <i className="tr-arrive" aria-hidden="true" />
           <div className="banner-copy">
             <h2 id="closing-title">{tc('title')}</h2>
             <p>{tc('subtitle')}</p>

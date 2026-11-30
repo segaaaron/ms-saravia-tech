@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import TrackLink from '@/components/nav/TrackLink'
 import { homeImages as img } from '@/assets/home/locale-images'
 import LabeledImage from './LabeledImage'
+import { Spine } from './primitives'
 import wave from '@/assets/home/orn-data-wave.svg'
 
 type Chapter = { t: string; d: string }
@@ -18,6 +19,7 @@ export default async function Hero() {
   return (
     <div className="ti hero-scroll" data-scrub>
       <section className="hero" id="hero" aria-labelledby="hero-title">
+        <Spine theme="light" origin />
         <Image className="hero-wave" src={wave} alt="" aria-hidden="true" />
         <div className="wrap hero-grid">
           <div className="hero-copy">

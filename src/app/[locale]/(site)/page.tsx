@@ -11,6 +11,8 @@ import AboutSection from '@/components/home/AboutSection'
 import FaqSection from '@/components/home/FaqSection'
 import EstimatorSection from '@/components/home/EstimatorSection'
 import ContactSection from '@/components/home/ContactSection'
+import IntroSeal from '@/components/home/IntroSeal'
+import { Spine } from '@/components/home/primitives'
 import HomeEffects from '@/components/home/HomeEffects'
 import FaqJsonLd from '@/components/seo/FaqJsonLd'
 import './home.css'
@@ -26,11 +28,14 @@ export default async function HomePage({
 }) {
   const { locale } = await params
   return (
+    <>
+    <IntroSeal />
     <div className="ti-home" suppressHydrationWarning>
-      {/* Escenas fijas: la bandera `scrub-on` cambia la geometría (alturas, sticky). Se pone aquí, antes
-          del primer pintado, con la misma media query que `fx/scrub.ts`; esperar a la hidratación
-          movía media portada (CLS 0,8). Sin JS no se pone y queda la maqueta normal. */}
-      <script dangerouslySetInnerHTML={{ __html: "if(matchMedia('(min-width:901px) and (prefers-reduced-motion:no-preference)').matches)document.currentScript.parentElement.classList.add('scrub-on')" }} />
+      {/* Banderas de geometría, antes del primer pintado y con las mismas media queries que `fx/scrub.ts` y
+          `fx/trace.ts`: `scrub-on` (escenas fijas: alturas, sticky) y `trace-on` + `--tr-x` (la espina
+          mueve paddings). Esperar a la hidratación movía media portada (CLS 0,8). Sin JS no se ponen y
+          queda la maqueta normal. `--tr-x` = margen izquierdo del contenedor menos 36 px (GAP). */}
+      <script dangerouslySetInnerHTML={{ __html: "(function(){var r=document.currentScript.parentElement,c=r.classList,m=matchMedia;if(m('(min-width:901px) and (prefers-reduced-motion:no-preference)').matches)c.add('scrub-on');if(!m('(prefers-reduced-motion: reduce)').matches)c.add('tr-live');if(m('(min-width:1101px)').matches){var w=document.documentElement.clientWidth;r.style.setProperty('--tr-x',Math.round((w-Math.min(1240,w-144))/2-36)+'px');c.add('trace-on')}})()" }} />
       <HomeEffects />
       <FaqJsonLd locale={locale} />
       <Hero />
@@ -42,10 +47,17 @@ export default async function HomePage({
       <WorkShowcase />
       <DemosGallery />
       <EstimatorSection />
-      <Process />
+      {/* TODO(028): Proceso sigue siendo el de producción. Sin empalme: la espina lo atraviesa con una
+          parada simple. Al llegar ProcessTrack, pasar a <Section> y añadir la vía de empalme. */}
+      <div className="ti tr-host">
+        <Spine theme="light" />
+        <span className="via" data-sec="process" aria-hidden="true" />
+        <Process />
+      </div>
       <AboutSection />
       <ContactSection />
       <FaqSection />
     </div>
+    </>
   )
 }

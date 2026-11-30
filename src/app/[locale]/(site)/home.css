@@ -620,3 +620,98 @@
   :where(.ti) [data-s3d=assemble]{transform:none}
   :where(.ti) .assembly .cube{--e:calc(1 - (1 - var(--k))*(1 - var(--k)));opacity:var(--k);transform:translateY(calc((1 - var(--e))*-30%)) scale(calc(.96 + var(--e)*.04))}
 }
+
+/* ===== F3b · Intro «Sello» + traza (banderas trace-on / tr-live / tr-enter en .ti-home) ===== */
+:where(.ti).ti-intro{display:block;position:fixed;inset:0;z-index:300;overflow:hidden;pointer-events:none;animation:ti-intro-gone 10ms linear 1800ms forwards}
+:where(.ti).ti-intro.fade{opacity:0;transition:opacity 220ms ease}
+:where(.ti).ti-intro .ia{position:absolute;inset:0;display:block}
+/* A · El sello se abre: dos hojas de titanio con junta ultramarina al angulo del isotipo; el sello se parte y las hojas se abren */
+:where(.ti) .ia-rot{position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;translate:-50% -50%;rotate:14deg}
+:where(.ti) .leaf{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 1px,transparent 1px 4px),linear-gradient(180deg,var(--ti-1),var(--ti-2) 60%,#D9E1EE)}
+:where(.ti) .leaf.l{left:0;box-shadow:inset -1px 0 0 rgba(255,255,255,.95)}
+:where(.ti) .leaf.r{right:0;box-shadow:inset 1px 0 0 rgba(17,21,28,.10)}
+:where(.ti) .seam{position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:var(--blue-soft);transform:scaleY(0)}
+:where(.ti) .seal{position:absolute;left:50%;top:50%;width:136px;height:136px;translate:-50% -62%}
+:where(.ti) .seal img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:translateX(0) scale(.9)}
+:where(.ti) .seal .b1{clip-path:polygon(0 0,63% 0,37.6% 100%,0 100%)}
+:where(.ti) .seal .b2{clip-path:polygon(63% 0,100% 0,100% 100%,37.6% 100%)}
+:where(.ti) .ia-name{position:absolute;left:50%;top:50%;translate:-50% 64px;margin:0;font:600 var(--t-2)/1 'Space Grotesk',sans-serif;letter-spacing:.01em;color:var(--ink);opacity:0;white-space:nowrap}
+:where(.ti).ti-intro .seam{animation:inSeam 1150ms var(--ease) both}
+:where(.ti).ti-intro .leaf.l{animation:leafL 1800ms linear both}
+:where(.ti).ti-intro .leaf.r{animation:leafR 1800ms linear both}
+:where(.ti).ti-intro .seal .b1{animation:sealL 1800ms linear both}
+:where(.ti).ti-intro .seal .b2{animation:sealR 1800ms linear both}
+:where(.ti).ti-intro .ia-name{animation:inName 1800ms linear both}
+@keyframes inSeam{0%{transform:scaleY(0)}31%{transform:scaleY(1);opacity:1}87%{opacity:1}100%{transform:scaleY(1);opacity:0}}
+@keyframes leafL{0%,63.9%{transform:translateX(0);animation-timing-function:cubic-bezier(.7,0,.2,1)}100%{transform:translateX(-102%)}}
+@keyframes leafR{0%,63.9%{transform:translateX(0);animation-timing-function:cubic-bezier(.7,0,.2,1)}100%{transform:translateX(102%)}}
+@keyframes sealL{0%,6.7%{opacity:0;transform:translateX(0) scale(.9);animation-timing-function:cubic-bezier(.23,1,.32,1)}28.9%,55.6%{opacity:1;transform:translateX(0) scale(1);animation-timing-function:cubic-bezier(.23,1,.32,1)}63.9%{opacity:1;transform:translateX(-18px) scale(1);animation-timing-function:cubic-bezier(.7,0,.2,1)}92%{opacity:1}100%{opacity:0;transform:translateX(-110vw) scale(1)}}
+@keyframes sealR{0%,6.7%{opacity:0;transform:translateX(0) scale(.9);animation-timing-function:cubic-bezier(.23,1,.32,1)}28.9%,55.6%{opacity:1;transform:translateX(0) scale(1);animation-timing-function:cubic-bezier(.23,1,.32,1)}63.9%{opacity:1;transform:translateX(18px) scale(1);animation-timing-function:cubic-bezier(.7,0,.2,1)}92%{opacity:1}100%{opacity:0;transform:translateX(110vw) scale(1)}}
+@keyframes inName{0%,22.2%{opacity:0;transform:translateY(6px);animation-timing-function:cubic-bezier(.23,1,.32,1)}35.6%,55.6%{opacity:1;transform:none}63.9%,100%{opacity:0;transform:none}}
+/* móvil: misma intro escalada a 1200 ms, sin texto */
+@media(max-width:900px){
+  :where(.ti).ti-intro .leaf.l,:where(.ti).ti-intro .leaf.r,:where(.ti).ti-intro .seal .b1,:where(.ti).ti-intro .seal .b2{animation-duration:1200ms}
+  :where(.ti).ti-intro .seam{animation-duration:767ms}
+  :where(.ti) .ia-name{display:none}
+  :where(.ti) .seal{width:104px;height:104px}
+}
+/* ===== La traza (director 27-11) ===== */
+/* Paradas. Sin JS, en móvil y en tablet: un punto en línea antes del eyebrow, encendido */
+:where(.ti) .via{display:inline-block;position:relative;width:7px;height:7px;margin:0 10px 1px 0;border-radius:50%;vertical-align:middle;
+  --tr-ink:var(--blue);--tr-dim:rgba(17,21,28,.28);background:var(--tr-ink);transition:background-color 240ms var(--ease),transform 240ms var(--ease)}
+:where(.ti).band-blue .via{--tr-ink:#fff;--tr-dim:rgba(255,255,255,.45)}
+:where(.ti).on-dark .via{--tr-ink:#8FA6FF;--tr-dim:rgba(255,255,255,.32)}
+:where(.ti-home.tr-live) .via:not(.is-on){background:var(--tr-dim)}
+:where(.ti) .via::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1.5px var(--tr-ink);opacity:0;pointer-events:none}
+:where(.ti-home.tr-live) .via.is-on::after{animation:via-ping 700ms var(--ease) both}
+@keyframes via-ping{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3.2)}}
+/* Escritorio: la vía sale al margen, sobre la espina (por media query, sin salto de layout) */
+@media(min-width:1101px){
+  :where(.ti) .eyebrow{position:relative}
+  :where(.ti) .via{position:absolute;left:-40.5px;top:50%;width:9px;height:9px;margin:-4.5px 0 0}
+  :where(.ti-home.tr-live) .via:not(.is-on){transform:scale(.78)}
+}
+/* Espina */
+:where(.ti) .tr-seg,:where(.ti-home) .tr-head,:where(.ti) .tr-elbow,:where(.ti) .tr-arrive{display:none;--tr-track:rgba(17,21,28,.10);--tr-ink:var(--blue);--tr-glow:rgba(37,72,232,.45)}
+:where(.ti-home) [data-theme=blue]{--tr-track:rgba(255,255,255,.22);--tr-ink:#fff;--tr-glow:rgba(255,255,255,.55)}
+:where(.ti-home) [data-theme=dark],:where(.ti).closing .tr-elbow,:where(.ti).closing .tr-arrive{--tr-track:rgba(255,255,255,.14);--tr-ink:#8FA6FF;--tr-glow:rgba(143,166,255,.5);--tr-dim:rgba(255,255,255,.32)}
+:where(.ti-home.trace-on) .tr-seg{display:block;position:absolute;top:0;bottom:0;left:var(--tr-x);width:1px;z-index:0;pointer-events:none;background:var(--tr-track)}
+:where(.ti) .tr-seg b{position:absolute;top:0;left:-.5px;width:2px;height:100%;background:var(--tr-ink);transform-origin:50% 0;transform:scaleY(0)}
+:where(.ti-home.tr-enter) .tr-seg b{transition:transform 700ms var(--ease)}
+:where(.ti) .tr-seg.is-origin::before{content:'';position:absolute;top:-4.5px;left:-4px;width:9px;height:9px;border-radius:50%;background:var(--tr-ink)}
+/* Cabeza: fija a la altura de lectura */
+:where(.ti-home.trace-on) .tr-head{display:block;position:fixed;left:var(--tr-x);top:62vh;width:0;height:0;z-index:39;pointer-events:none;opacity:0;transition:opacity 200ms var(--ease)}
+:where(.ti-home) .tr-head.is-on{opacity:1}
+:where(.ti-home.tr-enter) .tr-head{opacity:0}
+:where(.ti-home) .tr-head::before{content:'';position:absolute;left:-2px;bottom:0;width:4px;height:120px;border-radius:2px;background:linear-gradient(to bottom,transparent,var(--tr-glow))}
+:where(.ti-home) .tr-head::after{content:'';position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--tr-ink);box-shadow:0 0 0 3px var(--tr-glow),0 0 18px 4px var(--tr-glow)}
+/* Llegada */
+:where(.ti-home.trace-on) .tr-elbow{display:block;position:absolute;left:calc(var(--tr-x) - 1px);top:calc(var(--tr-yb) - 12px);z-index:1;overflow:visible;fill:none;pointer-events:none}
+:where(.ti) .tr-elbow .t{stroke:var(--tr-track);stroke-width:1}
+:where(.ti) .tr-elbow .k{stroke:var(--tr-ink);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 120ms linear}
+:where(.ti).is-arrived .tr-elbow .k{stroke-dashoffset:0;transition:stroke-dashoffset 160ms linear}
+:where(.ti-home.trace-on) .tr-arrive{display:block;position:absolute;left:0;top:calc(var(--tr-ab) - .5px);width:var(--tr-aw);height:1px;z-index:1;pointer-events:none;background:var(--tr-track)}
+:where(.ti) .tr-arrive::after{content:'';position:absolute;left:0;right:0;top:-.5px;height:2px;background:var(--tr-ink);transform-origin:0 50%;transform:scaleX(0);transition:transform 200ms var(--ease)}
+:where(.ti) .tr-arrive::before{content:'';position:absolute;right:-4.5px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--tr-dim);transition:background-color 200ms var(--ease)}
+:where(.ti).is-arrived .tr-arrive::after{transform:scaleX(1);transition:transform 520ms var(--ease-io) 160ms}
+:where(.ti).is-arrived .tr-arrive::before{background:var(--tr-ink);transition:background-color 240ms var(--ease) 680ms}
+:where(.ti) .assembly{isolation:isolate}
+:where(.ti) .assembly::after{content:'';position:absolute;left:8%;right:8%;top:28%;bottom:-8%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(91,124,242,.55),transparent 72%);opacity:0;transition:opacity 200ms var(--ease)}
+:where(.ti).is-arrived .assembly::after{opacity:1;transition:opacity 600ms var(--ease) 680ms}
+@media (prefers-reduced-motion:reduce){
+  :where(.ti) .via,:where(.ti) .via::after,:where(.ti) .tr-seg b,:where(.ti) .tr-elbow .k,:where(.ti) .tr-arrive::before,:where(.ti) .tr-arrive::after,:where(.ti) .assembly::after{transition:none!important;animation:none!important}
+}
+:where(.ti) :where(.ti){--ease-io:cubic-bezier(.77,0,.175,1)}
+/* Proceso (prod): la parada simple de su bloque */
+:where(.ti).tr-host{position:relative}
+:where(.ti).tr-host>.via{display:none}
+:where(.ti-home.trace-on) .tr-host>.via{display:block;position:absolute;left:calc(var(--tr-x) - 4.5px);top:72px;margin:0;width:9px;height:9px;z-index:2}
+/* el zoom de Proyectos no cruza la espina */
+:where(.ti-home.trace-on.scrub-on) .work-pin{margin-inline:calc(-1*(var(--tr-x) + 36px));padding-inline:calc(var(--tr-x) + 36px);
+  -webkit-mask-image:linear-gradient(90deg,transparent calc(var(--tr-x) + 6px),#000 calc(var(--tr-x) + 110px));mask-image:linear-gradient(90deg,transparent calc(var(--tr-x) + 6px),#000 calc(var(--tr-x) + 110px))}
+@keyframes ti-intro-gone{to{visibility:hidden}}
+:where(.ti).ti-intro[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){:where(.ti).ti-intro{display:none}}
+:root:has(:target) .ti-intro{display:none}
+@media(max-width:900px){:where(.ti).ti-intro{animation-delay:1200ms}}
