@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
 import { homeImages } from '@/assets/home/locale-images'
 import orbits from '@/assets/home/orn-orbits.svg'
 import { Section } from './primitives'
@@ -7,7 +7,7 @@ import { Section } from './primitives'
 // Las cifras son de ejemplo y fijas (panel «datos ficticios»); no vienen de i18n salvo el
 // separador decimal. `data-count`/`data-from` son para la animación por scroll (F3).
 export default async function Observability() {
-  const [t, locale] = await Promise.all([getTranslations('home.observability'), getLocale()])
+  const t = await getTranslations('home.observability')
   const points = t.raw('points') as string[]
 
   return (
@@ -15,7 +15,7 @@ export default async function Observability() {
       <div className="wrap split split-r">
         <div className="obs-stage reveal">
           <Image className="obs-orbits" data-s3d="spin" src={orbits} alt="" aria-hidden="true" />
-          <Image className="main" data-s3d="y-" src={homeImages(locale).observability} alt={t('alt')} sizes="(max-width: 900px) 100vw, 58vw" />
+          <Image className="main" data-s3d="y-" src={homeImages.observability.src} alt={t('alt')} sizes="(max-width: 900px) 100vw, 58vw" />
           <div className="obs-live" data-s3d="live">
             <p className="obs-live-h">{t('liveTitle')}</p>
             <div className="obs-live-m">

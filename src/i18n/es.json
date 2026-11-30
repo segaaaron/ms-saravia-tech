@@ -1421,11 +1421,6 @@
         }
       ],
       "cubesAria": "Tres módulos de vidrio, Diseño, Ingeniería y Lanzamiento, que encajan en una plataforma de titanio",
-      "cubes": {
-        "design": "Diseño",
-        "engineering": "Ingeniería",
-        "launch": "Lanzamiento"
-      },
       "form": {
         "aria": "Formulario de contacto",
         "name": "Nombre completo",
@@ -1461,6 +1456,71 @@
         "body": "Nos pondremos en contacto en 24 horas. Te escribiremos a <b>{email}</b>.",
         "again": "Enviar otro mensaje"
       }
+    },
+    "labels": {
+      "hero": [
+        "SaaS",
+        "Apps iOS y Android",
+        "Agentes de IA",
+        "Arquitectura"
+      ],
+      "agents": [
+        "Disparador",
+        "Modelo",
+        "Herramientas",
+        "Resultado"
+      ],
+      "cubeDesign": [
+        "Diseño"
+      ],
+      "cubeEngineering": [
+        "Ingeniería"
+      ],
+      "cubeLaunch": [
+        "Lanzamiento"
+      ],
+      "story1": [
+        "Usuarios",
+        "Objetivo",
+        "Alcance"
+      ],
+      "story2": [
+        "Diseño del sistema de gestión",
+        "Cuentas, roles, suscripciones y agenda",
+        "Configurar",
+        "Cuentas",
+        "Roles",
+        "Suscripciones",
+        "Agenda",
+        "Flujo",
+        "Pantallas",
+        "Arquitectura"
+      ],
+      "story3": [
+        "Panel de productos SaaS",
+        "Operación, equipos y agenda en un solo lugar",
+        "Gestión",
+        "Equipos",
+        "Analítica",
+        "Roles del equipo",
+        "Progreso por área",
+        "Agenda",
+        "API + «Node.js»",
+        "Base de datos + «PostgreSQL»",
+        "Pagos + «Stripe»"
+      ],
+      "story4": [
+        "Gestión de agenda",
+        "Organiza tus reservas",
+        "Gestiona cuentas, agenda y publicaciones en un solo lugar.",
+        "Centro de bienestar",
+        "Salón de estética",
+        "Estudio de entrenamiento",
+        "Agenda de reservas",
+        "Web",
+        "iOS",
+        "Android"
+      ]
     }
   }
 }

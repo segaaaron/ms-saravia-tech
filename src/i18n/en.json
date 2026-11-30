@@ -1421,11 +1421,6 @@
         }
       ],
       "cubesAria": "Three glass modules, Design, Engineering and Launch, that snap onto a titanium platform",
-      "cubes": {
-        "design": "Design",
-        "engineering": "Engineering",
-        "launch": "Launch"
-      },
       "form": {
         "aria": "Contact form",
         "name": "Full name",
@@ -1461,6 +1456,71 @@
         "body": "We'll be in touch within 24 hours. We'll write to <b>{email}</b>.",
         "again": "Send another message"
       }
+    },
+    "labels": {
+      "hero": [
+        "SaaS",
+        "iOS & Android apps",
+        "AI agents",
+        "Architecture"
+      ],
+      "agents": [
+        "Trigger",
+        "Model",
+        "Tools",
+        "Result"
+      ],
+      "cubeDesign": [
+        "Design"
+      ],
+      "cubeEngineering": [
+        "Engineering"
+      ],
+      "cubeLaunch": [
+        "Launch"
+      ],
+      "story1": [
+        "Users",
+        "Goal",
+        "Scope"
+      ],
+      "story2": [
+        "Management system design",
+        "Accounts, roles, subscriptions & schedule",
+        "Configure",
+        "Accounts",
+        "Roles",
+        "Subscriptions",
+        "Schedule",
+        "Flow",
+        "Screens",
+        "Architecture"
+      ],
+      "story3": [
+        "SaaS product dashboard",
+        "Operations, teams & schedule in one place",
+        "Management",
+        "Teams",
+        "Analytics",
+        "Team roles",
+        "Progress by area",
+        "Schedule",
+        "API + «Node.js»",
+        "Database + «PostgreSQL»",
+        "Payments + «Stripe»"
+      ],
+      "story4": [
+        "Schedule management",
+        "Organize your bookings",
+        "Manage accounts, schedule & publishing in one place",
+        "Wellness center",
+        "Beauty salon",
+        "Training studio",
+        "Booking schedule",
+        "Web",
+        "iOS",
+        "Android"
+      ]
     }
   }
 }

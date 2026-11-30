@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
 import { homeImages } from '@/assets/home/locale-images'
 import angles from '@/assets/home/orn-angles.svg'
 import { Section } from './primitives'
@@ -8,7 +8,7 @@ type Stat = { value: number; label: string; suffix: string }
 
 // Textos de `about.*` (los mismos que las interiores); solo el alt es nuevo.
 export default async function AboutSection() {
-  const [t, th, locale] = await Promise.all([getTranslations('about'), getTranslations('home.about'), getLocale()])
+  const [t, th] = await Promise.all([getTranslations('about'), getTranslations('home.about')])
   const stats = (t.raw('stats') as Stat[]).slice(1, 3) // productos en producción, 100 % seniors
 
   return (
@@ -28,7 +28,7 @@ export default async function AboutSection() {
           <p className="about-hl"><strong>{t('highlightLabel')}</strong>{t('highlight')}</p>
         </div>
         <figure className="figure reveal" style={{ '--d': 1 } as React.CSSProperties}>
-          <Image data-s3d="y-" src={homeImages(locale).about} alt={th('alt')} sizes="(max-width: 900px) 100vw, 40vw" />
+          <Image data-s3d="y-" src={homeImages.about.src} alt={th('alt')} sizes="(max-width: 900px) 100vw, 40vw" />
         </figure>
       </div>
     </Section>

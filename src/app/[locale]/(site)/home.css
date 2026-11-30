@@ -431,19 +431,13 @@
 :where(.ti) .banner-copy p{color:var(--on-dark);font-size:var(--t-2);line-height:1.45;max-width:30ch}
 :where(.ti) .banner-copy h2{text-wrap:balance}
 :where(.ti) .assembly{position:relative;isolation:isolate;width:min(100%,880px);aspect-ratio:2000/800;margin:clamp(28px,4vw,48px) 0 0}
-:where(.ti) .assembly img{position:absolute;max-width:none;height:auto}
+:where(.ti) .assembly>img{position:absolute;max-width:none;height:auto}
 :where(.ti) .assembly .plat{inset:0;width:100%;height:100%}
 /* coordenadas del inventario: lienzo 2000×800, módulos 600×600 en x=180/700/1220, y=-69 */
 :where(.ti) .assembly .cube{top:-8.625%;width:30%;height:75%;filter:drop-shadow(0 18px 22px rgba(0,0,0,.35))}
 :where(.ti) .assembly .c1{left:9%}
 :where(.ti) .assembly .c2{left:35%}
 :where(.ti) .assembly .c3{left:61%}
-/* Rótulos de los módulos en HTML: ocultos mientras la imagen los lleve grabados (TODO(030)) */
-:where(.ti) .cube-label{position:absolute;top:calc(-8.625% + 75% * .72);width:30%;text-align:center;font-size:14px;font-weight:600;color:var(--ink)}
-:where(.ti) .cube-label[hidden]{display:none}
-:where(.ti) .cube-label.c1{left:9%}
-:where(.ti) .cube-label.c2{left:35%}
-:where(.ti) .cube-label.c3{left:61%}
 :where(.ti) .closing-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start;margin-top:56px;position:relative}
 :where(.ti) .closing-copy>p{font-size:var(--t-2);color:var(--on-dark);line-height:1.5;max-width:34ch}
 :where(.ti) .closing-sub{font-family:var(--font-inter),Arial,sans-serif;font-size:var(--t-0);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8FA6FF;margin:32px 0 14px}
@@ -505,3 +499,16 @@
   :where(.ti) .closing-form{padding:22px}
   :where(.ti) .banner-copy p{font-size:var(--t-1)}
 }
+/* Imágenes sin texto + rótulos en HTML (solicitud 030). La caja `lbl-box` mide lo que la imagen y es el
+   contenedor de las unidades cqw con que se dimensiona cada rótulo. */
+:where(.ti) .lbl-stage{position:relative;z-index:1}
+:where(.ti) .card-art .lbl-stage{width:100%}
+:where(.ti) .lbl-box{position:relative;width:100%;container-type:inline-size}
+:where(.ti) .lbl-box>img{display:block;width:100%;height:auto}
+:where(.ti) .lbl-layer{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-user-select:none;user-select:none}
+:where(.ti) .lbl{position:absolute;display:flex;align-items:center;white-space:nowrap;line-height:1;font-family:var(--font-inter),Arial,sans-serif;transform-origin:left center}
+:where(.ti) .lbl-c{justify-content:center;transform-origin:center}
+:where(.ti) .lbl-wrap{white-space:normal;line-height:1.1}
+:where(.ti) .lbl:has(small){flex-direction:column;align-items:flex-start;justify-content:center}
+:where(.ti) .lbl small{font-size:inherit;font-weight:400;opacity:.8}
+:where(.ti) .lbl b{font-weight:inherit}
