@@ -129,7 +129,6 @@
 }
 .footer.ft { display: grid; gap: 32px; padding-block: 48px 32px; font-size: var(--t-0); color: var(--muted); }
 .ft-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
-.ft-top .brand { color: var(--ink); }
 .ft-tag { font-size: var(--t-1); color: var(--ink); }
 .ft-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
 .ft-cols p { line-height: 1.5; max-width: 34ch; }
