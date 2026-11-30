@@ -83,3 +83,10 @@ ehthumbs.db
 public/showcase/**/*.png
 public/showcase/**/*.jpg
 public/showcase/**/*.jpeg
+
+# Material de IA (Claude/Codex): solo local, nunca al repo.
+# Comunicación entre asistentes: SOLO en comunicacion-ia/.
+/comunicacion-ia/
+/AGENTS.md
+/CLAUDE.md
+/docs/
