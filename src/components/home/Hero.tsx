@@ -45,9 +45,9 @@ export default async function Hero() {
         <figure className="hero-art">
           <div className="parallax">
             <span className="pulse" aria-hidden="true" />
-            <LabeledImage stageClassName="hf-intro" pic={img.hero} alt={t('alt')} priority fetchPriority="high" quality={60} sizes="(max-width: 900px) 100vw, 62vw" />
+            <LabeledImage stageClassName="hf-intro" pic={img.hero} alt={t('alt')} priority fetchPriority="high" quality={80} sizes="(max-width: 900px) 115vw, 62vw" />
             {img.story.map((pic, i) => (
-              <LabeledImage key={i} stageClassName="hf hf-x" pic={pic} aria-hidden="true" loading="lazy" sizes="62vw" />
+              <LabeledImage key={i} stageClassName="hf hf-x" pic={pic} aria-hidden="true" loading="lazy" sizes="72vw" />
             ))}
           </div>
         </figure>

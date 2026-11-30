@@ -52,8 +52,8 @@ export default async function WorkShowcase() {
                   <div key={p.title} className="deck reveal" style={{ '--d': i } as React.CSSProperties}>
                     <GlassCard light tilt className="project">
                       <figure className="project-stage">
-                        <Image className="shot layer" style={{ '--z': m.z } as React.CSSProperties} src={m.shot} alt={p.alt} sizes="(max-width: 900px) 90vw, (max-width: 1100px) 45vw, 400px" />
-                        {i === 0 && <Image className="float layer" src={valhallaTablet} alt={p.altTablet ?? ''} sizes="200px" />}
+                        <Image className="shot layer" style={{ '--z': m.z } as React.CSSProperties} src={m.shot} alt={p.alt} quality={85} sizes="(max-width: 900px) 90vw, (max-width: 1100px) 45vw, 400px" />
+                        {i === 0 && <Image className="float layer" src={valhallaTablet} alt={p.altTablet ?? ''} quality={85} sizes="200px" />}
                       </figure>
                       <div className="project-body">
                         <span className="tag">{p.tag}</span>
