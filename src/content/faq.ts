@@ -1,6 +1,7 @@
 export type Locale = 'en' | 'es'
 
-export type FaqItem = { q: string; a: string }
+// `link`: subcadena de `a` que se muestra como enlace. El JSON-LD usa `a` tal cual.
+export type FaqItem = { q: string; a: string; link?: { text: string; href: string } }
 
 // Shared FAQ source of truth: rendered visibly by <Faq /> AND emitted as
 // FAQPage JSON-LD by <FaqJsonLd /> — both ONLY on the home page (schema must match visible FAQ).
@@ -51,7 +52,8 @@ export const FAQ: Record<Locale, FaqItem[]> = {
     },
     {
       q: '¿Cuánto cuesta construir una app o un SaaS?',
-      a: 'El costo depende del alcance. Los MVPs suelen empezar en cifras bajas de cinco dígitos; las plataformas grandes escalan desde ahí. Escríbenos para una estimación gratis.',
+      a: 'El costo depende del alcance. Usa el cotizador para un rango orientativo en USD, ajustado a tu región, o escríbenos para una estimación gratis.',
+      link: { text: 'Usa el cotizador', href: '#estimate' },
     },
     {
       q: '¿Dónde están ubicados?',

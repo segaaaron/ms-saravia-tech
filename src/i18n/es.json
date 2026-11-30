@@ -200,7 +200,7 @@
         "suffix": "+"
       },
       {
-        "value": 2,
+        "value": 3,
         "label": "Productos en producción",
         "suffix": ""
       },
@@ -1291,6 +1291,101 @@
       "latency": "Latencia p95",
       "uptime": "Disponibilidad",
       "uptimeValue": "99,95"
+    },
+    "work": {
+      "eyebrow": "Trabajo seleccionado",
+      "title": "Productos publicados, no maquetas.",
+      "lead": "Diseño y desarrollo con mirada de producto, experiencia y tecnología.",
+      "visit": "Visitar web",
+      "caseSr": " de {name}",
+      "visitSr": " de {name} (se abre en una pestaña nueva)",
+      "soon": {
+        "tag": "Próximamente",
+        "title": "NOVA Nutrition",
+        "desc": "App de seguimiento nutricional con IA, planes personalizados y hábitos, para iOS y Android."
+      },
+      "projects": [
+        {
+          "tag": "Proyecto publicado · Web + IA",
+          "title": "Valhalla Resume",
+          "res": "Creador de currículums con IA",
+          "desc": "Creador de currículums con IA, plantillas profesionales y herramientas de optimización.",
+          "alt": "Captura real del catálogo de plantillas de Valhalla Resume",
+          "altTablet": "Ilustración: Valhalla Resume en una tablet"
+        },
+        {
+          "tag": "Proyecto publicado · Diseño web",
+          "title": "Yasmin Medrano",
+          "res": "Agenda de citas integrada",
+          "desc": "Sitio web para medicina estética, con recorrido claro para solicitar consulta.",
+          "alt": "Captura real del inicio del sitio de la Dra. Yasmin Medrano"
+        },
+        {
+          "tag": "Proyecto publicado · Web",
+          "title": "Luxury Atelier",
+          "res": "Invitaciones digitales para bodas y XV años",
+          "desc": "Llegan por WhatsApp con el nombre de cada invitado, con música y confirmación en vivo.",
+          "alt": "Captura real del inicio de luxuryatelier.net: la invitación digital que sus invitados no van a olvidar",
+          "url": "https://luxuryatelier.net/es"
+        }
+      ]
+    },
+    "demos": {
+      "eyebrow": "Demos propias",
+      "title": "Explora lo que podemos construir.",
+      "lead": "Seis productos y once pantallas que puedes abrir ahora: flujos reales con datos ficticios, construidos de punta a punta. Todas las imágenes son capturas reales de los demos en vivo.",
+      "groupSystems": "Sistemas con panel y app",
+      "groupBrands": "Sitios de marca",
+      "view": "Ver demo",
+      "viewSr": " de {name}",
+      "screensAria": "Otras pantallas de {name}",
+      "screensCount": "{n} pantallas",
+      "items": {
+        "pulse": {
+          "type": "Gym · SaaS",
+          "desc": "Software de gimnasio conectado: check-in, pago y reserva actualizan el panel en vivo.",
+          "alt": "Captura real de Pulse: landing «Todo tu gimnasio, en una sola pantalla»"
+        },
+        "vesper": {
+          "type": "E-commerce",
+          "desc": "Tienda online con lista de deseos, catálogo y envío gratis desde $80.",
+          "alt": "Captura real de Vesper: tienda con oferta flash de calzado"
+        },
+        "brasa": {
+          "type": "Restaurante",
+          "desc": "Brasería boliviana: reserva de mesas, historial y pago con QR sin filas.",
+          "alt": "Captura real de Brasa: web del comensal con buscador de mesa"
+        },
+        "savera-gt": {
+          "type": "Automotriz",
+          "desc": "Landing de superdeportivo de lujo con scroll cinematográfico: fotografía real que encadena cabina, motor V12 y aerodinámica.",
+          "alt": "Captura real de Savera GT: portada cinematográfica del superdeportivo"
+        },
+        "aura": {
+          "type": "Estética",
+          "desc": "Landing de clínica dermoestética con escena 3D, resultados, doctora y agenda por WhatsApp.",
+          "alt": "Captura real de Aura: recepción de la clínica"
+        },
+        "roman-ashford": {
+          "type": "Legal",
+          "desc": "Landing de bufete: ocho áreas de práctica cubiertas por socios especializados.",
+          "alt": "Captura real de Roman Ashford: vestíbulo con columnas del bufete"
+        }
+      },
+      "screens": {
+        "pulse-dashboard": "Panel",
+        "pulse-socio": "App del socio",
+        "pulse-login": "Acceso",
+        "vesper-dashboard": "Dashboard",
+        "brasa-panel": "Panel operativo"
+      }
+    },
+    "about": {
+      "alt": "Escritorio de titanio con laptop, cuaderno de arquitectura y teléfono: el espacio de trabajo de un estudio liderado por su fundador"
+    },
+    "faq": {
+      "eyebrow": "Preguntas frecuentes",
+      "title": "Respuestas claras."
     }
   }
 }

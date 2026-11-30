@@ -10,6 +10,7 @@ import serviceAiAgents from './service-ai-agents.webp'
 import serviceConsulting from './service-consulting.webp'
 import nearshoreCall from './nearshore-call.webp'
 import observabilityMonitor from './observability-monitor.webp'
+import aboutFounderDesk from './about-founder-desk.webp'
 
 // Único punto donde una imagen cambia por idioma: las que llevan texto grabado en el dibujo.
 // Las demás (capturas de proyectos y demos, ornamentos) se importan directo en su componente.
@@ -21,6 +22,7 @@ const es = {
   services: [serviceSaas, serviceApps, serviceAiAgents, serviceConsulting],
   nearshore: nearshoreCall,
   observability: observabilityMonitor,
+  about: aboutFounderDesk,
 }
 
 // TODO(029): las `-en` fueron rechazadas por el director; mientras tanto /en usa las españolas.
