@@ -12,7 +12,10 @@
     "menu": "Menú de navegación",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
-    "aria": "Navegación principal"
+    "aria": "Navegación principal",
+    "skip": "Ir al contenido",
+    "switchLocaleSr": " · English version",
+    "menuButton": "Menú"
   },
   "showcase": {
     "label": "Demos en vivo",
@@ -270,7 +273,10 @@
       "work": "Trabajos",
       "about": "Nosotros",
       "contact": "Contacto"
-    }
+    },
+    "get_in_touch": "Escríbenos",
+    "email_link": "Enviar un correo",
+    "explore": "Explora"
   },
   "breadcrumb": {
     "home": "Inicio",

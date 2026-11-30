@@ -1,148 +1,89 @@
-'use client'
-import { m } from 'framer-motion'
-import { useTranslations, useLocale } from 'next-intl'
+import { getTranslations, getLocale } from 'next-intl/server'
 import Link from 'next/link'
-import { Github, Linkedin, Mail, MapPin } from 'lucide-react'
-import { fadeInUp, staggerContainer } from '@/lib/motion'
-import { SOCIALS, type SocialKey } from '@/content/socials'
+import Image from 'next/image'
+import TrackLink from '@/components/nav/TrackLink'
+import brandMark from '@/assets/home/brand-mark.webp'
+import { SOCIALS } from '@/content/socials'
 import { umamiAttrs } from '@/lib/analytics'
 
-const NAV_LINKS = [
-  { href: '#services', labelKey: 'services' },
-  { href: '#work',     labelKey: 'work' },
-  { href: '#about',    labelKey: 'about' },
-  { href: '#contact',  labelKey: 'contact' },
-]
+const QUICK = [
+  { href: '#services', key: 'services' },
+  { href: '#work', key: 'work' },
+  { href: '#about', key: 'about' },
+  { href: '#contact', key: 'contact' },
+] as const
+const EXPLORE = [
+  { href: '/demos', key: 'demos' },
+  { href: '/nearshore', key: 'nearshore' },
+  { href: '/blog', key: 'blog' },
+  { href: '/estimate', key: 'estimate' },
+] as const
 
-const SOCIAL_ICONS: Record<SocialKey, typeof Mail> = {
-  email: Mail,
-  github: Github,
-  linkedin: Linkedin,
-}
+const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false } as const
 
-// Hide entries without a real URL (github/linkedin until valid links provided).
-const VISIBLE_SOCIALS = SOCIALS.filter(
-  (s): s is typeof s & { href: string } => s.href !== null,
-)
-
-// Pie índigo sólido a sangre, el tono más oscuro del sitio (direccion-visual.md § 3: "El pie de
-// página es un bloque de índigo vivo"). Es un componente compartido (se renderiza en TODAS las
-// páginas desde (site)/layout.tsx), así que este cambio de color se ve también en las páginas
-// interiores que todavía no pasaron por el rediseño — es una transición de banda acotada, no
-// una mezcla de temas a media página.
-export default function Footer() {
-  const t = useTranslations('footer')
-  const tNav = useTranslations('nav')
-  const locale = useLocale()
+// Pie server. El correo se ofrece como enlace SIN mostrar la dirección (decisión del dueño).
+// Redes sin URL real (SOCIALS.href === null) no se pintan.
+export default async function Footer() {
+  const [t, tNav, locale] = await Promise.all([getTranslations('footer'), getTranslations('nav'), getLocale()])
   const prefix = locale === 'es' ? '/es' : ''
+  const email = SOCIALS.find((s) => s.key === 'email')?.href
+  const others = SOCIALS.filter((s) => s.key !== 'email' && s.href)
 
   return (
-    <footer className="relative pt-16 pb-10" style={{ background: 'var(--color-indigo-600)', color: '#FFFFFF' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <m.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-50px' }}
-          className="pb-12 border-b border-white/15"
-        >
-          <m.div variants={fadeInUp} className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <div className="flex items-center gap-2.5">
-              <span className="font-display font-extrabold text-xl tracking-tight">
-                {t('company')}
-              </span>
-              <span className="w-2.5 h-2.5 rounded-full" style={{ background: 'var(--color-lime-400)' }} />
-            </div>
-            <p className="text-white/85 text-base max-w-xs leading-relaxed">{t('tagline')}</p>
-          </m.div>
-        </m.div>
-
-        <m.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-50px' }}
-          className="py-12 grid grid-cols-1 sm:grid-cols-3 gap-10 border-b border-white/15"
-        >
-          <m.div variants={fadeInUp} className="space-y-4">
-            <h3 className="text-white/85 text-xs font-semibold tracking-wide">{t('company')}</h3>
-            <p className="text-white/85 text-sm leading-relaxed max-w-xs">{t('description')}</p>
-            <div className="flex items-center gap-2 text-white/85 text-xs">
-              <MapPin size={12} />
-              <span>{t('location')}</span>
-            </div>
-          </m.div>
-
-          <m.div variants={fadeInUp} className="space-y-4">
-            <h3 className="text-white/85 text-xs font-semibold tracking-wide">{t('quick_links')}</h3>
-            <ul className="space-y-2.5">
-              {NAV_LINKS.map(({ href, labelKey }) => (
-                <li key={labelKey}>
-                  <Link
-                    href={`${prefix}/${href}`}
-                    className="text-white/85 text-sm hover:text-white transition-colors duration-200 inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-lime-400)] rounded"
-                    {...umamiAttrs('nav-click', { item: labelKey, placement: 'footer' })}
-                  >
-                    {tNav(labelKey as 'services' | 'work' | 'about' | 'contact')}
-                  </Link>
+    <footer className="ti footer-wrap">
+      <div className="wrap footer ft">
+        <div className="ft-top">
+          <Link className="brand" href={prefix || '/'} aria-label="MS Tech Stack">
+            <Image className="brand-mark" src={brandMark} width={22} height={24} alt="" aria-hidden="true" />
+            MS Tech Stack
+          </Link>
+          <p className="ft-tag">{t('tagline')}</p>
+        </div>
+        <div className="ft-cols">
+          <div>
+            <p className="ft-h">{t('company')}</p>
+            <p>{t('description')}</p>
+            <p className="ft-loc">
+              <svg {...icon} width={14} height={14}><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+              {t('location')}
+            </p>
+          </div>
+          <nav aria-label={t('quick_links')}>
+            <p className="ft-h">{t('quick_links')}</p>
+            <ul>
+              {QUICK.map(({ href, key }) => (
+                <li key={key}>
+                  <TrackLink href={`${prefix}/${href}`} event="nav-click" data={{ item: key, placement: 'footer' }}>{t(`links.${key}`)}</TrackLink>
                 </li>
               ))}
             </ul>
-          </m.div>
-
-          <m.div variants={fadeInUp} className="space-y-4">
-            <h3 className="text-white/85 text-xs font-semibold tracking-wide">Get in touch</h3>
-
-            <a
-              href="mailto:techstackmssaravia@gmail.com"
-              aria-label="Email techstackmssaravia@gmail.com"
-              className="group inline-flex items-center gap-3 text-white/85 text-sm hover:text-white transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-lime-400)] rounded"
-              {...umamiAttrs('email-click', { placement: 'footer' })}
-            >
-              <span className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center shrink-0 group-hover:border-white/60 transition-colors duration-200">
-                <Mail size={15} strokeWidth={1.5} />
-              </span>
-              <span className="break-all">techstackmssaravia@gmail.com</span>
-            </a>
-
-            {(() => {
-              const others = VISIBLE_SOCIALS.filter((s) => s.key !== 'email')
-              if (others.length === 0) return null
-              return (
-                <div className="flex items-center gap-3 pt-1">
-                  {others.map(({ href, label, key }) => {
-                    const Icon = SOCIAL_ICONS[key]
-                    return (
-                      <a
-                        key={label}
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={label}
-                        className="w-11 h-11 rounded-full border border-white/25 flex items-center justify-center text-white/85 hover:text-white hover:border-white/60 transition-[color,border-color] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-lime-400)]"
-                        {...umamiAttrs('social-click', { network: key })}
-                      >
-                        <Icon size={15} strokeWidth={1.5} />
-                      </a>
-                    )
-                  })}
-                </div>
-              )
-            })()}
-          </m.div>
-        </m.div>
-
-        <m.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-30px' }}
-          className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3"
-        >
-          <p className="text-white/85 text-xs text-center sm:text-left">
-            © {new Date().getFullYear()} {t('company')}. {t('rights')}
-          </p>
-        </m.div>
+          </nav>
+          <nav aria-label={t('explore')}>
+            <p className="ft-h">{t('explore')}</p>
+            <ul>
+              {EXPLORE.map(({ href, key }) => (
+                <li key={key}>
+                  <TrackLink href={`${prefix}${href}`} event="nav-click" data={{ item: key, placement: 'footer' }}>{tNav(key)}</TrackLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div>
+            <p className="ft-h">{t('get_in_touch')}</p>
+            {email && (
+              <a className="ft-mail" href={email} {...umamiAttrs('email-click', { placement: 'footer' })}>
+                <svg {...icon} width={16} height={16}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+                {t('email_link')}
+              </a>
+            )}
+            {others.map((s) => (
+              <a key={s.key} className="ft-mail" href={s.href!} target="_blank" rel="noopener noreferrer" {...umamiAttrs('social-click', { network: s.key })}>
+                {s.label}<span className="sr-only"> ↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <p className="ft-legal">© {new Date().getFullYear()} {t('company')}. {t('rights')}</p>
       </div>
     </footer>
   )

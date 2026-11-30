@@ -12,7 +12,10 @@
     "menu": "Navigation menu",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "aria": "Main navigation"
+    "aria": "Main navigation",
+    "skip": "Skip to content",
+    "switchLocaleSr": " · versión en español",
+    "menuButton": "Menu"
   },
   "showcase": {
     "label": "Live demos",
@@ -270,7 +273,10 @@
       "work": "Work",
       "about": "About",
       "contact": "Contact"
-    }
+    },
+    "get_in_touch": "Get in touch",
+    "email_link": "Send an email",
+    "explore": "Explore"
   },
   "breadcrumb": {
     "home": "Home",

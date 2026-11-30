@@ -1,19 +1,18 @@
+import { Space_Grotesk, Inter } from 'next/font/google'
+import { getTranslations } from 'next-intl/server'
 import { Toaster } from 'sonner'
-// Navbar and Footer are imported from components (written by other agents)
 import Navbar from '@/components/nav/Navbar'
 import Footer from '@/components/sections/Footer'
 import JsonLd from '@/components/seo/JsonLd'
+import './chrome.css'
 
 // Chrome del SITIO de marketing. Es un layout de segmento (NO renderiza <html>/<body>: eso vive
 // en el root [locale]/layout.tsx, que además ya monta el NextIntlClientProvider compartido por
-// (site) y (demos)). Vive en el grupo (site) para NO envolver a las demos, que tienen su propio
-// chrome en (demos). El <html>/<body> es compartido con (demos) → soft-nav site↔demo.
-
-// InteractiveParticles (WebGL decorativo) quitado: el brief del rediseño lo prohíbe
-// explícitamente y este layout envuelve TODAS las páginas de (site), home incluida — no hay
-// forma de sacarlo solo de home sin leer la ruta aquí. Las páginas interiores (nearshore/
-// services/solutions/work/blog) quedan sin partículas también; si alguna las necesitara de
-// vuelta sería una decisión de producto nueva, no una omisión.
+// (site) y (demos)). Las demos tienen su propio chrome en (demos).
+// Fuentes del diseño Titanio (Space Grotesk + Inter) solo para (site); Mona Sans sigue en el
+// root para las interiores.
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-space', display: 'swap', preload: false })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap', preload: false })
 
 export default async function SiteLayout({
   children,
@@ -23,11 +22,13 @@ export default async function SiteLayout({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'nav' })
   return (
-    <>
+    <div className={`${spaceGrotesk.variable} ${inter.variable}`}>
       <JsonLd locale={locale} />
+      <a className="ti-skip" href="#main">{t('skip')}</a>
       <Navbar />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Footer />
       <Toaster
         position="bottom-right"
@@ -39,6 +40,6 @@ export default async function SiteLayout({
           },
         }}
       />
-    </>
+    </div>
   )
 }
