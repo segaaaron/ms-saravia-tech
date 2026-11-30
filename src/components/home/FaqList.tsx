@@ -1,15 +1,13 @@
-'use client'
-import { track } from '@/lib/analytics'
 import type { FaqItem } from '@/content/faq'
 
-// `<details>` nativos. Único JS: el evento faq-open, solo al abrir.
+// `<details>` nativos, sin JS propio: el evento faq-open lo emite `fx/faq-track` (listener delegado).
 export default function FaqList({ items }: { items: FaqItem[] }) {
   return (
     <div className="faq-list reveal" style={{ '--d': 1 } as React.CSSProperties}>
-      {items.map((it, i) => {
+      {items.map((it) => {
         const at = it.link ? it.a.indexOf(it.link.text) : -1
         return (
-          <details key={it.q} onToggle={(e) => { if (e.currentTarget.open) track('faq-open', { index: i }) }}>
+          <details key={it.q}>
             <summary>{it.q}</summary>
             <p>
               {it.link && at >= 0 ? (
