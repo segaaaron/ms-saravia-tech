@@ -97,24 +97,17 @@ body {
 .font-display-xl { font-family: var(--font-display); font-variation-settings: "wdth" 120, "wght" 640; letter-spacing: -0.035em; line-height: 1; }
 .font-display-l { font-family: var(--font-display); font-variation-settings: "wdth" 120, "wght" 600; letter-spacing: -0.03em; line-height: 1.05; }
 .font-display-m { font-family: var(--font-display); font-variation-settings: "wdth" 118, "wght" 600; letter-spacing: -0.02em; line-height: 1.1; }
-.font-title { font-family: var(--font-display); font-variation-settings: "wdth" 100, "wght" 600; letter-spacing: -0.01em; line-height: 1.3; }
 
 /* Capa de microinteracción (auditoría P4 § 14): curva y duraciones medidas en Stripe
    (cubic-bezier(.25,1,.5,1), 300ms) — docs/diseno/auditoria-premium-2026-11-23.md fila "Capa de
    interacción". Tokens, no valores sueltos; nunca `transition-all` (interpola `transform` que
-   algunos componentes reescriben por frame — ver la nota de MagneticButton.tsx). */
+   algunos componentes reescriben por frame — ver nota de rendimiento). */
 :root {
   --ease-out: cubic-bezier(.25, 1, .5, 1);
   --dur-fast: 160ms;
   --dur-base: 240ms;
   --dur-slow: 320ms;
 }
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.animate-marquee { animation: marquee 20s linear infinite; }
 
 /* Entrada del hero SIN framer-motion: arranca al parsear el CSS, sin esperar JS/hidratación
    (ver nota de rendimiento conservada del lote anterior — medido 1716ms con fade vs 760ms sin
@@ -128,8 +121,6 @@ body {
 }
 .hero-rise-1 { animation-delay: 0.10s; }
 .hero-rise-2 { animation-delay: 0.22s; }
-.hero-rise-3 { animation-delay: 0.34s; }
-.hero-rise-4 { animation-delay: 0.46s; }
 
 /* Accesibilidad: si el usuario pide menos movimiento, neutraliza animaciones CSS decorativas y
    vuelve instantáneas las transiciones. El pin GSAP de Process y las animaciones scroll-driven
@@ -151,107 +142,6 @@ body {
   }
 }
 
-/* ===========================================================================
-   Agent Runtime — primero de los DOS elementos con preserve-3d del sitio (direccion-visual.md
-   v2 § 14.3 fijaba "único"; el dueño lo reabrió 2026-11-23 pidiendo explícitamente "3D si
-   gusta" tras ver Work.tsx en vivo — ver `.work-frame-3d` más abajo para el segundo. El panel de
-   /services/ai-agents SIGUE siendo la versión PLANA, 2×2, sin perspective/preserve-3d — ver ese
-   componente: la regla que no cambió es "no reusar el 3D del hero fuera del hero por comodidad",
-   no "solo uno en todo el sitio"). Pose de reposo visible sin JS y con movimiento
-   reducido: el HTML del servidor ya pinta las 4 capas en su sitio final (ver
-   AgentRuntimeStack.tsx), estas reglas solo añaden la SECUENCIA de entrada.
-
-   FIX (hallazgo de equipo:revisor-ui, 2026-11-22): con los delays anteriores (capas con
-   backwards hasta 240ms, líneas de registro con opacity:0 base + delays de 1.1s/1.5s/1.9s) el
-   panel se veía vacío durante ~2.3s en cada carga para todo visitante — no solo en captura
-   headless. Causa: las líneas de registro partían de opacity:0 (sin texto) hasta que vencía su
-   propio delay individual, y ese delay encadenado (1.1s → 1.9s + 0.4s de duración = 2.3s) era
-   más largo que el tiempo en que las 3 capas de color ya habían asentado (~1.14s). Fix: las
-   líneas de registro ya NO parten de opacity:0 — el marcado del servidor las pinta visibles
-   (pose de reposo real, sin JS) y la animación de entrada solo agrega una traslación/opacidad
-   parcial con delays cortos (0/90/180ms, 300ms de duración, total 480ms), nunca una caja en
-   blanco. Las capas de color bajan su duración de 900ms a 500ms con delays 0/80/160ms por la
-   misma razón: el primer frame visible ya debe leerse como una pila reconocible, no colapsada. */
-.agent-stack { perspective: 1400px; }
-.agent-stack-3d {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transform: rotateX(16deg) rotateY(-14deg);
-}
-.agent-layer {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-xl);
-}
-.agent-layer-output { transform: translateZ(0); }
-.agent-layer-tools { transform: translateZ(-48px) translate(10px, -10px); }
-.agent-layer-model { transform: translateZ(-96px) translate(20px, -20px); }
-.agent-layer-trigger { transform: translateZ(-144px) translate(30px, -30px); }
-
-.agent-stack.is-playing .agent-layer-trigger,
-.agent-stack.is-playing .agent-layer-model,
-.agent-stack.is-playing .agent-layer-tools {
-  animation: agentLayerIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-.agent-stack.is-playing .agent-layer-trigger { animation-delay: 0ms; }
-.agent-stack.is-playing .agent-layer-model { animation-delay: 80ms; }
-.agent-stack.is-playing .agent-layer-tools { animation-delay: 160ms; }
-@keyframes agentLayerIn {
-  from { opacity: 0.6; transform: translateZ(0) translate(0, 0); }
-}
-.agent-dot { display: inline-block; }
-/* R5 prohíbe animación infinita (v2 § 14.3: "no hay bucle"). 2 iteraciones (3.2s) terminan
-   después de que las líneas de registro ya asentaron (≤480ms) y el punto se queda quieto. */
-.agent-stack.is-playing .agent-dot { animation: agentPulse 1.6s ease-in-out 2; }
-@keyframes agentPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-
-/* Visibles por defecto (pose de reposo real, sin JS): nunca una línea de registro en blanco. */
-.agent-log-line { opacity: 1; }
-.agent-stack.is-playing .agent-log-1 { animation: agentLogIn 0.3s ease-out 0ms backwards; }
-.agent-stack.is-playing .agent-log-2 { animation: agentLogIn 0.3s ease-out 90ms backwards; }
-.agent-stack.is-playing .agent-log-3 { animation: agentLogIn 0.3s ease-out 180ms backwards; }
-@keyframes agentLogIn { from { opacity: 0.6; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
-
-@media (max-width: 639px) {
-  .agent-stack-3d { transform: rotateX(10deg) rotateY(0deg); }
-  .agent-layer-output { transform: translateZ(0); }
-  .agent-layer-tools { transform: translateZ(-24px) translate(6px, -6px); }
-  .agent-layer-model { transform: translateZ(-48px) translate(12px, -12px); }
-  .agent-layer-trigger { transform: translateZ(-72px) translate(18px, -18px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Pose final terminada, sin secuencia: las capas ya están en su sitio por el `transform`
-     base de arriba, así que basta con no animar. */
-  .agent-stack.is-playing .agent-layer-trigger,
-  .agent-stack.is-playing .agent-layer-model,
-  .agent-stack.is-playing .agent-layer-tools,
-  .agent-stack.is-playing .agent-dot {
-    animation: none !important;
-  }
-  .agent-log-line { opacity: 1 !important; transform: none !important; }
-}
-
-/* ===========================================================================
-   Work — segundo y último elemento con preserve-3d del sitio (ver la nota junto a
-   `.agent-stack` arriba). Marco en el que se enmarca el entregable real de cada caso (Work.tsx:
-   ShotSkeleton/PhoneSkeleton): una inclinación fija que se endereza al pasar el ratón, igual
-   mecanismo que Agent Runtime (perspective + transform 3D, sin three.js, sin bucle infinito).
-   Sin `prefers-reduced-motion` no hay secuencia que desactivar porque la inclinación es una
-   POSE, no una animación — igual que la pose de reposo del Agent Runtime, se desactiva solo la
-   transición de enderezado para quien pide menos movimiento. */
-.work-frame { perspective: 1200px; }
-.work-frame-3d {
-  transform: rotateY(-7deg) rotateX(3deg);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.group:hover .work-frame-3d { transform: rotateY(0deg) rotateX(0deg) scale(1.02); }
-
-@media (prefers-reduced-motion: reduce) {
-  .work-frame-3d { transition: none; }
-}
 
 /* El fallback sin JS para las secciones `whileInView` de framer-motion vive en un <noscript>
    dentro de src/app/[locale]/layout.tsx (el <head>), no aquí: `<noscript>` es una etiqueta
