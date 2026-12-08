@@ -209,7 +209,8 @@
     "services": "Servicios",
     "work": "Proyectos",
     "nearshore": "Nearshore",
-    "aria": "Ruta de navegación"
+    "aria": "Ruta de navegación",
+    "estimate": "Cotizador"
   },
   "servicePages": {
     "stackLabel": "Tecnología que usamos",
@@ -746,67 +747,17 @@
     "faqLabel": "Preguntas frecuentes"
   },
   "estimator": {
-    "label": "Calculadora de costo de apps",
-    "title": "¿Cuánto costaría tu app?",
-    "subtitle": "Un estimado rápido y honesto en USD — ajustado a tu región. No es una cotización, pero sí un punto de partida real.",
-    "regionLabel": "Región de precios",
-    "region": {
-      "local": "Región andina y Centroamérica",
-      "latam": "Latinoamérica",
-      "us": "EE.UU. y Canadá"
-    },
-    "platformLabel": "Plataforma",
-    "platform": {
-      "hybrid": "Híbrida (un solo código)",
-      "ios": "Solo iOS",
-      "android": "Solo Android",
-      "native": "Nativa iOS + Android",
-      "webapp": "Web app / PWA",
-      "landing": "Landing / sitio web",
-      "aiagent": "Agente IA / asistente"
-    },
-    "platformHint": {
-      "hybrid": "React Native / Flutter — iOS + Android desde un solo código. Mejor relación costo-valor.",
-      "ios": "Swift / SwiftUI nativo para iPhone y iPad.",
-      "android": "Kotlin nativo para dispositivos Android.",
-      "native": "Dos códigos nativos separados — máximo rendimiento, mayor costo.",
-      "webapp": "Una web app progresiva — corre en el navegador, instalable, sin tiendas. Rápida de lanzar.",
-      "landing": "Un sitio o landing de marketing — pocas pantallas, rápido, sin tiendas.",
-      "aiagent": "Un asistente o agente IA a medida (chatbot, RAG, automatizaciones) conectado a tus datos."
-    },
+    "title": "¿Cuánto costaría tu proyecto?",
+    "subtitle": "Un estimado rápido y honesto en USD. No es una cotización, pero sí un punto de partida real.",
     "tierLabel": "Alcance",
-    "tier": {
-      "mvp": "MVP",
-      "standard": "Estándar",
-      "complex": "Complejo"
-    },
-    "tierHint": {
-      "mvp": "La idea central, pocas pantallas — validar rápido.",
-      "standard": "Producto completo: varios flujos, UI pulida, usuarios reales.",
-      "complex": "Muchos módulos, integraciones, escala desde el día uno."
-    },
-    "featuresLabel": "Funcionalidades",
-    "features": {
-      "auth": "Cuentas y login",
-      "payments": "Pagos / suscripciones",
-      "realtime": "Chat / tiempo real",
-      "maps": "Mapas y ubicación",
-      "push": "Notificaciones push",
-      "backend": "Backend y panel admin",
-      "ai": "IA / funciones inteligentes",
-      "offline": "Modo offline y sync",
-      "social": "Login social",
-      "media": "Subida de archivos/media",
-      "analytics": "Analytics y métricas",
-      "iot": "IoT y wearables"
-    },
+    "featuresLabel": "Funciones",
     "resultLabel": "Costo estimado",
     "resultRange": "en USD",
     "timelineLabel": "Tiempo aproximado",
     "weeks": "semanas",
     "effortLabel": "Esfuerzo estimado",
     "hours": "horas",
-    "disclaimer": "Solo referencial — el precio final depende del alcance, diseño e integraciones. El mantenimiento ronda el 15-20% del build al año.",
+    "disclaimer": "Solo referencial: el precio final depende del alcance, el diseño y las integraciones. No incluye los costos mensuales de plataformas.",
     "ctaTitle": "¿Quieres una cotización real, sin compromiso?",
     "ctaButton": "Pide un estimado exacto",
     "designLabel": "Diseño",
@@ -821,7 +772,6 @@
       "premium": "Identidad visual, motion y micro-interacciones a medida."
     },
     "maintenanceLabel": "Mantenimiento",
-    "perYear": "/ año",
     "complianceLabel": "Seguridad y cumplimiento",
     "compliance": {
       "none": "Ninguno / estándar",
@@ -834,11 +784,9 @@
       "regulated": "Salud, finanzas o datos sensibles — auditorías, cifrado, PCI/HIPAA. Suma alcance importante."
     },
     "includedNote": "Incluye diseño, desarrollo, QA y gestión de proyecto.",
-    "regionAuto": "Detectada por tu ubicación — los precios se ajustan solos.",
-    "categoryLabel": "Categoría de la app",
+    "categoryLabel": "Categoría del producto",
     "categoryHint": "El tipo de app define el alcance base y el precio.",
     "category": {
-      "saas": "SaaS / productividad",
       "other": "General / a medida",
       "booking": "Reservas / citas",
       "fitness": "Fitness / gimnasio",
@@ -849,11 +797,147 @@
       "fintech": "Fintech / pagos",
       "marketplace": "Marketplace",
       "ondemand": "On-demand / delivery"
-    }
+    },
+    "serviceLabel": "¿Qué necesitas?",
+    "service": {
+      "landing": "Landing page",
+      "website": "Sitio web",
+      "ecommerce": "Tienda online",
+      "webapp": "SaaS / web app",
+      "mobile": "App móvil",
+      "agent": "Agente de IA",
+      "automation": "Automatización n8n"
+    },
+    "serviceHint": {
+      "landing": "Una página para vender una sola cosa o captar contactos.",
+      "website": "Varias páginas para tu empresa, con contenido que tú editas.",
+      "ecommerce": "Vende en línea con pagos, envíos y catálogo.",
+      "webapp": "Software en el navegador para tus clientes o tu equipo.",
+      "mobile": "App para iPhone y Android, publicada en las tiendas.",
+      "agent": "Un asistente que responde y trabaja con tus datos.",
+      "automation": "Conecta tus herramientas y quita el trabajo repetitivo."
+    },
+    "variantLabel": {
+      "ecommerce": "Tipo de tienda",
+      "mobile": "Plataforma",
+      "agent": "Tipo de agente",
+      "automation": "Tipo de automatización"
+    },
+    "variant": {
+      "shopify": "Shopify",
+      "custom": "A medida",
+      "hybrid": "Híbrida (un solo código)",
+      "ios": "Solo iOS",
+      "android": "Solo Android",
+      "native": "Nativa iOS + Android",
+      "faq": "Preguntas frecuentes",
+      "rag": "Con tus documentos (RAG)",
+      "actions": "Con acciones",
+      "rules": "Con reglas",
+      "withAi": "Con IA"
+    },
+    "variantHint": {
+      "shopify": "Rápida de lanzar. Tú pagas el plan de Shopify.",
+      "custom": "Tienda propia con Next.js y Stripe, sin plan de plataforma.",
+      "hybrid": "Flutter o React Native: iOS y Android con un solo código.",
+      "ios": "Swift nativo para iPhone y iPad.",
+      "android": "Kotlin nativo para Android.",
+      "native": "Dos apps nativas: máximo rendimiento, mayor costo.",
+      "faq": "Responde lo frecuente con respuestas que tú apruebas.",
+      "rag": "Responde con tus documentos y cita la fuente.",
+      "actions": "Además de responder, agenda, crea pedidos o actualiza tu CRM.",
+      "rules": "Flujos con reglas fijas entre tus herramientas.",
+      "withAi": "Flujos que leen, clasifican o redactan con IA."
+    },
+    "tier": {
+      "basic": "Básico",
+      "standard": "Estándar",
+      "advanced": "Avanzado"
+    },
+    "tierHint": {
+      "landing": {
+        "basic": "Una página, hasta 5 secciones y formulario.",
+        "standard": "Hasta 10 secciones, SEO, analítica y conexión a tu CRM.",
+        "advanced": "Varias versiones, pruebas A/B y animaciones a medida."
+      },
+      "website": {
+        "basic": "Hasta 5 páginas con contenido editable.",
+        "standard": "6 a 12 páginas, formularios y SEO por página.",
+        "advanced": "15 a 30 páginas, contenido a medida e integraciones."
+      },
+      "ecommerce": {
+        "basic": "Hasta 50 productos, pagos y envíos listos.",
+        "standard": "Catálogo grande, secciones a medida y filtros.",
+        "advanced": "Diseño propio, reglas de precios e integraciones."
+      },
+      "webapp": {
+        "basic": "MVP: login, 1 o 2 módulos y panel básico.",
+        "standard": "Producto completo: varios módulos, roles y reportes.",
+        "advanced": "Plataforma grande: muchos módulos, API y escala."
+      },
+      "mobile": {
+        "basic": "MVP: hasta 8 pantallas, login, backend y tiendas.",
+        "standard": "Producto completo: 15 a 25 pantallas, varios flujos.",
+        "advanced": "Muchos módulos e integraciones, escala desde el inicio."
+      },
+      "agent": {
+        "basic": "Un canal, hasta 50 preguntas o documentos, un idioma.",
+        "standard": "Base de conocimiento grande, pruebas de calidad y panel.",
+        "advanced": "Varios agentes coordinados, controles y monitoreo."
+      },
+      "automation": {
+        "basic": "1 o 2 flujos, hasta 3 sistemas conectados.",
+        "standard": "3 a 5 flujos, hasta 6 sistemas, manejo de errores.",
+        "advanced": "6 a 10 flujos, APIs a medida, reintentos y registros."
+      }
+    },
+    "features": {
+      "payments": "Pagos y suscripciones",
+      "socialLogin": "Login con Google o Apple",
+      "teams": "Equipos, roles y permisos",
+      "realtime": "Chat o tiempo real",
+      "maps": "Mapas y ubicación",
+      "push": "Notificaciones push",
+      "media": "Subida de archivos",
+      "admin": "Panel de administración",
+      "analytics": "Métricas y reportes",
+      "ai": "Funciones con IA",
+      "iot": "IoT y wearables",
+      "offline": "Modo sin conexión",
+      "integration": "Integración con otro sistema",
+      "i18n": "Otro idioma",
+      "cms": "Contenido editable",
+      "blog": "Blog",
+      "booking": "Reservas y agenda",
+      "members": "Área de miembros",
+      "migration": "Migración de contenido",
+      "whatsapp": "Canal de WhatsApp",
+      "voice": "Llamadas de voz",
+      "handoff": "Paso a una persona",
+      "selfHost": "n8n en tu servidor",
+      "monitoring": "Alertas y registro de errores"
+    },
+    "stackLabel": "Con qué lo hacemos",
+    "recurringLabel": "Costos mensuales que pagas tú (no incluidos)",
+    "recurring": {
+      "hosting": "Servidor: desde ~$6/mes.",
+      "domain": "Dominio: aparte, a tu nombre.",
+      "shopify": "Shopify: $19-65/mes según el plan.",
+      "stripe": "Stripe: 2,9 % + $0,30 por cobro.",
+      "stores": "Tiendas: Apple $99/año y Google Play $25 una vez.",
+      "aiApi": "API de IA: ~$1-50 por cada 1.000 conversaciones, según el modelo.",
+      "whatsapp": "WhatsApp: Meta cobra por mensaje según el tipo y el país.",
+      "voice": "Voz: $0,05-0,31 por minuto, más el modelo y la línea.",
+      "n8n": "n8n: ~$6/mes en tu servidor o $22-54/mes en n8n Cloud."
+    },
+    "perMonth": "/ mes",
+    "phasedNote": "Proyecto largo: lo entregamos por fases, con una primera versión usable.",
+    "moreLabel": "Más ajustes",
+    "countOf": "{n} de {total}"
   },
   "estimatePage": {
-    "metaTitle": "Calculadora de Costo de Apps — Estimado en USD | MS Tech Stack",
-    "metaDesc": "Estima cuánto costaría tu app móvil o web en USD — ajustado a tu región. Plataforma, alcance, diseño, compliance y funciones. Gratis, al instante, sin registro."
+    "metaTitle": "Calculadora de costos de proyectos de software en USD | MS Tech Stack",
+    "metaDesc": "Estima en USD cuánto costaría tu landing, sitio web, tienda, SaaS, app móvil, agente de IA o automatización n8n. Gratis, al instante y sin registro."
   },
   "nearshore": {
     "metaTitle": "Desarrollo de software nearshore para EE. UU. y Canadá | MS Tech Stack",
@@ -1337,16 +1421,15 @@
       "eyebrow": "Cotizador",
       "formAria": "Opciones del cotizador",
       "noscript": "Activa JavaScript para usar el cotizador, o cuéntanos tu proyecto en el formulario de contacto.",
-      "detecting": "Detectando tu región…",
-      "pricesFor": "Precios para",
       "barLabel": "Estimado",
       "barLink": "Ver detalle",
       "live": "Costo estimado: {range} USD, unas {weeks} semanas.",
       "summary": {
-        "text": "Hola, usé el cotizador del sitio.\nCategoría: {category}\nPlataforma: {platform}\nAlcance: {tier} · Diseño: {design} · Seguridad: {compliance}\nFuncionalidades: {features}\nEstimado: {range} USD (~{weeks} semanas, región {region}).",
+        "text": "Hola, usé el cotizador del sitio.\nServicio: {service}{variant}\nAlcance: {tier}{details}\nFuncionalidades: {features}\nEstimado: {range} USD (~{weeks} semanas) · Mantenimiento ~{maintenance}/mes.",
         "none": "ninguna"
       },
-      "prefilled": "Trajimos tu estimado al mensaje. Revísalo y completa tus datos."
+      "prefilled": "Trajimos tu estimado al mensaje. Revísalo y completa tus datos.",
+      "livePhased": "Entrega por fases."
     },
     "contact": {
       "intro": "Hablemos de tu idea y veámosla funcionar con el equipo adecuado. Primero entendemos tu objetivo y definimos juntos el alcance.",
@@ -1408,7 +1491,8 @@
         "SaaS",
         "Apps iOS y Android",
         "Agentes de IA",
-        "Arquitectura", "IA"
+        "Arquitectura",
+        "IA"
       ],
       "agents": [
         "Disparador",

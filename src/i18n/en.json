@@ -209,7 +209,8 @@
     "services": "Services",
     "work": "Work",
     "nearshore": "Nearshore",
-    "aria": "Breadcrumb"
+    "aria": "Breadcrumb",
+    "estimate": "Estimator"
   },
   "servicePages": {
     "stackLabel": "Tech we use",
@@ -746,67 +747,17 @@
     "faqLabel": "Frequently asked"
   },
   "estimator": {
-    "label": "App cost estimator",
-    "title": "What would your app cost?",
-    "subtitle": "A quick, honest ballpark in USD — adjusted to your region. Not a quote, but a real starting point.",
-    "regionLabel": "Pricing region",
-    "region": {
-      "local": "Andean & Central America",
-      "latam": "Latin America",
-      "us": "USA & Canada"
-    },
-    "platformLabel": "Platform",
-    "platform": {
-      "hybrid": "Hybrid (one codebase)",
-      "ios": "iOS only",
-      "android": "Android only",
-      "native": "Native iOS + Android",
-      "webapp": "Web app / PWA",
-      "landing": "Landing / website",
-      "aiagent": "AI agent / assistant"
-    },
-    "platformHint": {
-      "hybrid": "React Native / Flutter — iOS + Android from a single codebase. Best value.",
-      "ios": "Native Swift / SwiftUI for iPhone & iPad.",
-      "android": "Native Kotlin for Android devices.",
-      "native": "Two separate native codebases — maximum performance, higher cost.",
-      "webapp": "A progressive web app — runs in the browser, installable, no app stores. Fast to ship.",
-      "landing": "A marketing site or landing page — few screens, fast, no app store.",
-      "aiagent": "A custom AI assistant or agent (chatbot, RAG, automations) wired to your data & tools."
-    },
+    "title": "What would your project cost?",
+    "subtitle": "A quick, honest ballpark in USD. Not a quote, but a real starting point.",
     "tierLabel": "Scope",
-    "tier": {
-      "mvp": "MVP",
-      "standard": "Standard",
-      "complex": "Complex"
-    },
-    "tierHint": {
-      "mvp": "Core idea, a handful of screens — validate fast.",
-      "standard": "Full product: several flows, polished UI, real users.",
-      "complex": "Many modules, integrations, scale from day one."
-    },
     "featuresLabel": "Features",
-    "features": {
-      "auth": "User accounts & login",
-      "payments": "Payments / subscriptions",
-      "realtime": "Chat / real-time",
-      "maps": "Maps & location",
-      "push": "Push notifications",
-      "backend": "Backend & admin panel",
-      "ai": "AI / smart features",
-      "offline": "Offline mode & sync",
-      "social": "Social login",
-      "media": "File & media upload",
-      "analytics": "Analytics & tracking",
-      "iot": "IoT & wearables"
-    },
     "resultLabel": "Estimated cost",
     "resultRange": "in USD",
     "timelineLabel": "Rough timeline",
     "weeks": "weeks",
     "effortLabel": "Estimated effort",
     "hours": "hours",
-    "disclaimer": "Ballpark only — final price depends on scope, design and integrations. Maintenance runs ~15-20% of the build per year.",
+    "disclaimer": "Ballpark only: final price depends on scope, design and integrations. Platform monthly costs are not included.",
     "ctaTitle": "Want a real, no-obligation quote?",
     "ctaButton": "Get an exact estimate",
     "designLabel": "Design",
@@ -821,7 +772,6 @@
       "premium": "Bespoke visual identity, motion and micro-interactions."
     },
     "maintenanceLabel": "Maintenance",
-    "perYear": "/ year",
     "complianceLabel": "Security & compliance",
     "compliance": {
       "none": "None / standard",
@@ -834,11 +784,9 @@
       "regulated": "Health, finance or sensitive data — audits, encryption, PCI/HIPAA. Adds significant scope."
     },
     "includedNote": "Includes design, development, QA and project management.",
-    "regionAuto": "Detected from your location — pricing is set automatically.",
-    "categoryLabel": "App category",
+    "categoryLabel": "Product category",
     "categoryHint": "The type of app shapes the baseline scope and price.",
     "category": {
-      "saas": "SaaS / productivity",
       "other": "General / custom",
       "booking": "Booking / reservations",
       "fitness": "Fitness / gym",
@@ -849,11 +797,147 @@
       "fintech": "Fintech / payments",
       "marketplace": "Marketplace",
       "ondemand": "On-demand / delivery"
-    }
+    },
+    "serviceLabel": "What do you need?",
+    "service": {
+      "landing": "Landing page",
+      "website": "Website",
+      "ecommerce": "Online store",
+      "webapp": "SaaS / web app",
+      "mobile": "Mobile app",
+      "agent": "AI agent",
+      "automation": "n8n automation"
+    },
+    "serviceHint": {
+      "landing": "One page to sell one thing or capture leads.",
+      "website": "A multi-page company site with content you edit.",
+      "ecommerce": "Sell online with payments, shipping and a catalog.",
+      "webapp": "Browser software for your customers or your team.",
+      "mobile": "An iPhone and Android app, published in the stores.",
+      "agent": "An assistant that answers and works with your data.",
+      "automation": "Connect your tools and remove repetitive work."
+    },
+    "variantLabel": {
+      "ecommerce": "Store type",
+      "mobile": "Platform",
+      "agent": "Agent type",
+      "automation": "Automation type"
+    },
+    "variant": {
+      "shopify": "Shopify",
+      "custom": "Custom",
+      "hybrid": "Hybrid (one codebase)",
+      "ios": "iOS only",
+      "android": "Android only",
+      "native": "Native iOS + Android",
+      "faq": "FAQ",
+      "rag": "Your documents (RAG)",
+      "actions": "With actions",
+      "rules": "Rule-based",
+      "withAi": "With AI"
+    },
+    "variantHint": {
+      "shopify": "Fast to launch. You pay the Shopify plan.",
+      "custom": "Your own store on Next.js and Stripe, no platform plan.",
+      "hybrid": "Flutter or React Native: iOS and Android from one codebase.",
+      "ios": "Native Swift for iPhone and iPad.",
+      "android": "Native Kotlin for Android.",
+      "native": "Two native apps: top performance, higher cost.",
+      "faq": "Answers common questions with replies you approve.",
+      "rag": "Answers from your documents and cites the source.",
+      "actions": "Also books, creates orders or updates your CRM.",
+      "rules": "Fixed-rule workflows between your tools.",
+      "withAi": "Workflows that read, sort or write with AI."
+    },
+    "tier": {
+      "basic": "Basic",
+      "standard": "Standard",
+      "advanced": "Advanced"
+    },
+    "tierHint": {
+      "landing": {
+        "basic": "One page, up to 5 sections and a form.",
+        "standard": "Up to 10 sections, SEO, analytics and CRM hookup.",
+        "advanced": "Several versions, A/B tests and custom motion."
+      },
+      "website": {
+        "basic": "Up to 5 pages with editable content.",
+        "standard": "6 to 12 pages, forms and per-page SEO.",
+        "advanced": "15 to 30 pages, custom content and integrations."
+      },
+      "ecommerce": {
+        "basic": "Up to 50 products, payments and shipping set up.",
+        "standard": "Large catalog, custom sections and filters.",
+        "advanced": "Bespoke design, pricing rules and integrations."
+      },
+      "webapp": {
+        "basic": "MVP: login, 1 or 2 modules and a basic dashboard.",
+        "standard": "Full product: several modules, roles and reports.",
+        "advanced": "Large platform: many modules, API and scale."
+      },
+      "mobile": {
+        "basic": "MVP: up to 8 screens, login, backend and stores.",
+        "standard": "Full product: 15 to 25 screens, several flows.",
+        "advanced": "Many modules and integrations, scale from day one."
+      },
+      "agent": {
+        "basic": "One channel, up to 50 questions or documents, one language.",
+        "standard": "Large knowledge base, quality tests and a dashboard.",
+        "advanced": "Several coordinated agents, guardrails and monitoring."
+      },
+      "automation": {
+        "basic": "1 or 2 workflows, up to 3 connected systems.",
+        "standard": "3 to 5 workflows, up to 6 systems, error handling.",
+        "advanced": "6 to 10 workflows, custom APIs, retries and logs."
+      }
+    },
+    "features": {
+      "payments": "Payments & subscriptions",
+      "socialLogin": "Google or Apple sign-in",
+      "teams": "Teams, roles & permissions",
+      "realtime": "Chat / real-time",
+      "maps": "Maps & location",
+      "push": "Push notifications",
+      "media": "File uploads",
+      "admin": "Admin panel",
+      "analytics": "Metrics & reports",
+      "ai": "AI features",
+      "iot": "IoT & wearables",
+      "offline": "Offline mode",
+      "integration": "Integration with another system",
+      "i18n": "Another language",
+      "cms": "Editable content",
+      "blog": "Blog",
+      "booking": "Booking & scheduling",
+      "members": "Members area",
+      "migration": "Content migration",
+      "whatsapp": "WhatsApp channel",
+      "voice": "Voice calls",
+      "handoff": "Hand-off to a person",
+      "selfHost": "n8n on your server",
+      "monitoring": "Alerts & error logs"
+    },
+    "stackLabel": "Built with",
+    "recurringLabel": "Monthly costs you pay directly (not included)",
+    "recurring": {
+      "hosting": "Server: from ~$6/mo.",
+      "domain": "Domain: separate, in your name.",
+      "shopify": "Shopify: $19-65/mo depending on plan.",
+      "stripe": "Stripe: 2.9% + $0.30 per charge.",
+      "stores": "Stores: Apple $99/yr and Google Play $25 one-time.",
+      "aiApi": "AI API: ~$1-50 per 1,000 conversations, depending on the model.",
+      "whatsapp": "WhatsApp: Meta charges per message by type and country.",
+      "voice": "Voice: $0.05-0.31 per minute, plus model and phone line.",
+      "n8n": "n8n: ~$6/mo on your server or $22-54/mo on n8n Cloud."
+    },
+    "perMonth": "/ month",
+    "phasedNote": "Long project: we deliver it in phases, starting with a usable release.",
+    "moreLabel": "More options",
+    "countOf": "{n} of {total}"
   },
   "estimatePage": {
-    "metaTitle": "App Cost Estimator — Get a Ballpark in USD | MS Tech Stack",
-    "metaDesc": "Estimate what your mobile or web app would cost in USD — adjusted to your region. Platform, scope, design, compliance and features. Free, instant, no signup."
+    "metaTitle": "Software project cost calculator in USD | MS Tech Stack",
+    "metaDesc": "Estimate in USD what your landing page, website, online store, SaaS, mobile app, AI agent or n8n automation would cost. Free, instant, no sign-up."
   },
   "nearshore": {
     "metaTitle": "Nearshore Software Development for US & Canada | MS Tech Stack",
@@ -1337,16 +1421,15 @@
       "eyebrow": "Estimator",
       "formAria": "Estimator options",
       "noscript": "Turn on JavaScript to use the estimator, or tell us about your project in the contact form.",
-      "detecting": "Detecting your region…",
-      "pricesFor": "Prices for",
       "barLabel": "Estimate",
       "barLink": "See details",
       "live": "Estimated cost: {range} USD, about {weeks} weeks.",
       "summary": {
-        "text": "Hi, I used the cost estimator on your site.\nCategory: {category}\nPlatform: {platform}\nScope: {tier} · Design: {design} · Security: {compliance}\nFeatures: {features}\nEstimate: {range} USD (~{weeks} weeks, region {region}).",
+        "text": "Hi, I used the cost estimator on your site.\nService: {service}{variant}\nScope: {tier}{details}\nFeatures: {features}\nEstimate: {range} USD (~{weeks} weeks) · Maintenance ~{maintenance}/month.",
         "none": "none"
       },
-      "prefilled": "We brought your estimate into the message. Review it and fill in your details."
+      "prefilled": "We brought your estimate into the message. Review it and fill in your details.",
+      "livePhased": "Delivered in phases."
     },
     "contact": {
       "intro": "Let's talk about your idea and see it run with the right team. First we understand your goal, then we define the scope together.",
@@ -1408,7 +1491,8 @@
         "SaaS",
         "iOS & Android apps",
         "AI agents",
-        "Architecture", "AI"
+        "Architecture",
+        "AI"
       ],
       "agents": [
         "Trigger",

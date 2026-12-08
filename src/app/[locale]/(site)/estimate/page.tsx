@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { headers } from 'next/headers'
-import { ArrowLeft } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { buildAlternates, buildOpenGraph } from '@/lib/seo'
-import { regionFromCountry } from '@/lib/estimate'
 import { clientIpFromHeaders, countryFromHeaders, countryFromIp } from '@/lib/geo'
-import AppCostEstimator from '@/components/sections/AppCostEstimator'
+import Breadcrumbs from '@/components/seo/Breadcrumbs'
+import { Section } from '@/components/home/primitives'
+import EstimatorSection from '@/components/home/EstimatorSection'
+import ContactSection from '@/components/home/ContactSection'
+import WorkEffects from '@/components/home/WorkEffects'
+import '../home.css'
+import '../work/work.css' // .wk-hero / .wk-crumbs: cabecera interior compartida con /work
 
 export async function generateMetadata({
   params,
@@ -26,45 +29,43 @@ export async function generateMetadata({
   }
 }
 
+// /estimate con el mismo cotizador de la portada. Spec: comunicacion-ia/entregas/2026-12-07-038-precios/diseno-cotizador.md §6
 export default async function EstimatePage({
   params,
 }: {
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
-  const tCrumb = await getTranslations({ locale, namespace: 'breadcrumb' })
-  const home = locale === 'es' ? '/es' : '/'
+  const [tCrumb, tHome, tEst] = await Promise.all([
+    getTranslations({ locale, namespace: 'breadcrumb' }),
+    getTranslations({ locale, namespace: 'home.estimator' }),
+    getTranslations({ locale, namespace: 'estimator' }),
+  ])
 
   // Región FIJA por geolocalización — USA/Canadá no ven precios LATAM.
   // 1) Header de país del proxy/CDN si existe (Cloudflare/nginx GeoIP) — sin llamada externa.
   // 2) Si no, lookup por IP del cliente vía country.is (0 RAM, gratis, HTTPS, cacheado 1h).
-  // 3) Si nada resuelve (IP local/privada), fallback por idioma.
+  // 3) Si nada resuelve (IP local/privada), el panel cae por idioma.
   const h = await headers()
   const get = (k: string) => h.get(k)
   let country = countryFromHeaders(get)
   if (!country) country = await countryFromIp(clientIpFromHeaders(get))
-  const region = regionFromCountry(country, locale)
-  // Nombre del país localizado (Bolivia, México, Estados Unidos…) para mostrar en solo lectura.
-  let countryLabel: string | null = null
-  try {
-    if (country) countryLabel = new Intl.DisplayNames([locale], { type: 'region' }).of(country) ?? null
-  } catch {
-    countryLabel = null
-  }
 
   return (
-    <>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24" style={{ background: 'var(--color-porcelain)' }}>
-        <Link
-          href={home}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm text-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          style={{ color: 'var(--color-ink-600)' }}
-        >
-          <ArrowLeft size={15} />
-          {tCrumb('home')}
-        </Link>
-      </div>
-      <AppCostEstimator region={region} countryLabel={countryLabel} />
-    </>
+    <div className="ti-home">
+      <WorkEffects />
+      <Section tone="light" spine={false} labelledBy="estimate-title" className="wk-hero">
+        <div className="wrap">
+          <div className="wk-crumbs">
+            <Breadcrumbs locale={locale} ariaLabel={tCrumb('aria')} items={[{ name: tCrumb('home'), path: '' }, { name: tCrumb('estimate') }]} />
+          </div>
+          <p className="eyebrow"><span className="via" aria-hidden="true" />{tHome('eyebrow')}</p>
+          <h1 id="estimate-title">{tEst('title')}</h1>
+          <p className="lead">{tEst('subtitle')}</p>
+        </div>
+      </Section>
+      <EstimatorSection standalone initialCountry={country} />
+      <ContactSection />
+    </div>
   )
 }
