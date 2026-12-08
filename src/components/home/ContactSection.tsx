@@ -30,7 +30,7 @@ export default async function ContactSection() {
             <p>{tc('subtitle')}</p>
           </div>
           <figure className="assembly" data-s3d="assemble" data-end=".45" role="img" aria-label={t('cubesAria')}>
-            <Image className="plat" src={platform.src} alt="" quality={85} sizes="(max-width: 900px) 90vw, 880px" loading="lazy" />
+            <Image className="plat" src={platform.src} alt="" quality={90} sizes="(max-width: 900px) 90vw, 880px" loading="lazy" />
             {cubes.map((pic, i) => (
               <LabeledImage key={i} stageClassName={`cube c${i + 1}`} pic={pic} sizes="270px" loading="lazy" />
             ))}

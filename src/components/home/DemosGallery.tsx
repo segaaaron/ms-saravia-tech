@@ -12,6 +12,17 @@ import brasaPanel from '@/assets/home/demo-brasa-panel.webp'
 import saveraGt from '@/assets/home/demo-savera-gt.webp'
 import aura from '@/assets/home/demo-aura.webp'
 import romanAshford from '@/assets/home/demo-roman-ashford.webp'
+import pulseLandingEn from '@/assets/home/demo-pulse-landing-en.webp'
+import pulseDashboardEn from '@/assets/home/demo-pulse-dashboard-en.webp'
+import pulseSocioEn from '@/assets/home/demo-pulse-socio-en.webp'
+import pulseLoginEn from '@/assets/home/demo-pulse-login-en.webp'
+import vesperStoreEn from '@/assets/home/demo-vesper-store-en.webp'
+import vesperDashboardEn from '@/assets/home/demo-vesper-dashboard-en.webp'
+import brasaEn from '@/assets/home/demo-brasa-en.webp'
+import brasaPanelEn from '@/assets/home/demo-brasa-panel-en.webp'
+import saveraGtEn from '@/assets/home/demo-savera-gt-en.webp'
+import auraEn from '@/assets/home/demo-aura-en.webp'
+import romanAshfordEn from '@/assets/home/demo-roman-ashford-en.webp'
 import TrackLink from '@/components/nav/TrackLink'
 import { ArrowLink, GlassCard, Section, SectionHead, pathFor } from './primitives'
 
@@ -30,11 +41,28 @@ const BRANDS: Demo[] = [
   { slug: 'aura', name: 'Aura', cls: 'demo-third', img: aura, screens: [], tilt: true },
   { slug: 'roman-ashford', name: 'Roman Ashford', cls: 'demo-third', img: romanAshford, screens: [], tilt: true },
 ]
+// Capturas en inglés de las mismas pantallas (cada demo tiene su versión en inglés en /demos/*), para que
+// la portada en `/` no muestre texto en español.
+const EN = new Map<StaticImageData, StaticImageData>([
+  [pulseLanding, pulseLandingEn],
+  [pulseDashboard, pulseDashboardEn],
+  [pulseSocio, pulseSocioEn],
+  [pulseLogin, pulseLoginEn],
+  [vesperStore, vesperStoreEn],
+  [vesperDashboard, vesperDashboardEn],
+  [brasa, brasaEn],
+  [brasaPanel, brasaPanelEn],
+  [saveraGt, saveraGtEn],
+  [aura, auraEn],
+  [romanAshford, romanAshfordEn],
+])
+
 // La ruta de la demo principal: pulse y vesper abren su landing/tienda.
 const MAIN: Record<string, string> = { pulse: 'pulse-landing', vesper: 'vesper-store' }
 
 export default async function DemosGallery() {
   const [t, tShow, locale] = await Promise.all([getTranslations('home.demos'), getTranslations('showcase'), getLocale()])
+  const shot = (img: StaticImageData) => (locale === 'en' ? EN.get(img) ?? img : img)
 
   const group = (title: string, demos: Demo[]) => (
     <div className="demo-group">
@@ -47,7 +75,7 @@ export default async function DemosGallery() {
             <li key={d.slug} className={`deck reveal ${d.cls}`} style={{ '--d': i } as React.CSSProperties}>
               <GlassCard tilt={d.tilt} className="demo">
                 <figure className="demo-stage">
-                  <Image className={`shot${d.tilt ? ' layer' : ''}`} src={d.img} alt={t(`items.${d.slug}.alt`)} quality={85} sizes="(max-width: 900px) 90vw, 50vw" />
+                  <Image className={`shot${d.tilt ? ' layer' : ''}`} src={shot(d.img)} alt={t(`items.${d.slug}.alt`)} quality={90} sizes="(max-width: 900px) 90vw, 50vw" />
                 </figure>
                 <div className="demo-body">
                   <p className="demo-type">
@@ -61,7 +89,7 @@ export default async function DemosGallery() {
                       {d.screens.map((s) => (
                         <li key={s.slug}>
                           <TrackLink href={pathFor(locale, `/demos/${s.slug}`)} event="demo-open" data={{ demo: s.slug, placement: 'home-screen' }}>
-                            <span className="mini"><Image src={s.img} alt="" quality={85} sizes="180px" /></span>
+                            <span className="mini"><Image src={shot(s.img)} alt="" quality={90} sizes="180px" /></span>
                             <span>{t(`screens.${s.slug}`)}</span>
                             <span className="sr-only">{sr}</span>
                           </TrackLink>

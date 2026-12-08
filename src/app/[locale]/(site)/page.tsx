@@ -1,4 +1,3 @@
-import dynamic from 'next/dynamic'
 import Hero from '@/components/home/Hero'
 import ServicesBand from '@/components/home/ServicesBand'
 import Facts from '@/components/home/Facts'
@@ -7,19 +6,15 @@ import NearshoreBand from '@/components/home/NearshoreBand'
 import Observability from '@/components/home/Observability'
 import WorkShowcase from '@/components/home/WorkShowcase'
 import DemosGallery from '@/components/home/DemosGallery'
+import ProcessTrack from '@/components/home/ProcessTrack'
 import AboutSection from '@/components/home/AboutSection'
 import FaqSection from '@/components/home/FaqSection'
 import EstimatorSection from '@/components/home/EstimatorSection'
 import ContactSection from '@/components/home/ContactSection'
 import IntroSeal from '@/components/home/IntroSeal'
-import { Spine } from '@/components/home/primitives'
 import HomeEffects from '@/components/home/HomeEffects'
 import FaqJsonLd from '@/components/seo/FaqJsonLd'
 import './home.css'
-
-// INTERINO: todo es Titanio v15 salvo Proceso (espera las imágenes de Codex, solicitud 028): de
-// esa sección sigue la actual de producción.
-const Process = dynamic(() => import('@/components/sections/Process'))
 
 export default async function HomePage({
   params,
@@ -47,13 +42,7 @@ export default async function HomePage({
       <WorkShowcase />
       <DemosGallery />
       <EstimatorSection />
-      {/* TODO(028): Proceso sigue siendo el de producción. Sin empalme: la espina lo atraviesa con una
-          parada simple. Al llegar ProcessTrack, pasar a <Section> y añadir la vía de empalme. */}
-      <div className="ti tr-host">
-        <Spine theme="light" />
-        <span className="via" data-sec="process" aria-hidden="true" />
-        <Process />
-      </div>
+      <ProcessTrack />
       <AboutSection />
       <ContactSection />
       <FaqSection />

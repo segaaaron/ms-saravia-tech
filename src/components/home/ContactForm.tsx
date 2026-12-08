@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { SOCIALS } from '@/content/socials'
 import { track } from '@/lib/analytics'
+import { EMAIL_RE } from '@/lib/contact-email'
 import { onEstimate } from './estimate-bridge'
 
 // Mismos enums que BUDGET_VALUES / PROJECT_TYPE_VALUES de /api/contact (zod).
@@ -11,7 +12,7 @@ const PROJECT_TYPES = ['saas', 'mobile', 'ai_agent', 'nearshore', 'other'] as co
 const FIELDS = ['name', 'email', 'projectType', 'budget', 'message'] as const
 type Field = (typeof FIELDS)[number]
 type Values = Record<Field | 'company', string>
-type Status = 'idle' | 'sending' | 'sent' | 'error' | 'offline' | 'prefilled'
+type Status = 'idle' | 'sending' | 'sent' | 'error' | 'limited' | 'offline' | 'prefilled'
 
 const EMPTY: Values = { name: '', email: '', company: '', projectType: '', budget: '', message: '' }
 const MAX_MESSAGE = 2000
@@ -22,7 +23,7 @@ const invalid = (f: Field, v: Values): boolean => {
   const s = v[f].trim()
   switch (f) {
     case 'name': return s.length < 2 || s.length > 100
-    case 'email': return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)
+    case 'email': return !EMAIL_RE.test(s)
     case 'projectType': return !(PROJECT_TYPES as readonly string[]).includes(s)
     case 'budget': return !(BUDGETS as readonly string[]).includes(s)
     case 'message': return s.length < 10 || s.length > MAX_MESSAGE
@@ -97,6 +98,13 @@ export default function ContactForm() {
           budget: values.budget, projectType: values.projectType, message: values.message.trim(), locale, source,
         }),
       })
+      if (res.status === 400) {
+        // El servidor rechazó campos concretos: se marcan igual que la validación local.
+        const issues = ((await res.json().catch(() => null)) as { details?: { path?: unknown[] }[] } | null)?.details
+        const bad = FIELDS.filter((f) => issues?.some((i) => i.path?.[0] === f))
+        if (bad.length) { setErrors(Object.fromEntries(bad.map((f) => [f, true]))); setStatus('idle'); focusField(bad[0]); return }
+      }
+      if (res.status === 429) { setStatus('limited'); return }
       if (!res.ok) throw new Error(String(res.status))
       track('lead', { locale, has_company: hasCompany, source: source ?? 'direct', budget: values.budget, project_type: values.projectType })
       setKeepH(formRef.current?.offsetHeight)
@@ -149,11 +157,12 @@ export default function ContactForm() {
         </label>
         <button className="button closing-submit" type="submit" aria-disabled={sending || undefined}>{sending ? t('form.sending') : t('form.submit')}</button>
         <p className="form-note">{t('form.note')}</p>
-        <p id="form-status" role="status" aria-live="polite" className={status === 'error' ? 'is-err' : undefined}>
+        <p id="form-status" role="status" aria-live="polite" className={status === 'error' || status === 'limited' ? 'is-err' : undefined}>
           {status === 'sending' && t('status.sending')}
           {status === 'offline' && t('status.offline')}
           {status === 'prefilled' && te('prefilled')}
           {status === 'error' && <>{t('status.error')} {MAIL && <a href={MAIL}>{t('status.mailto')}</a>}</>}
+          {status === 'limited' && <>{t('status.limited')} {MAIL && <a href={MAIL}>{t('status.mailto')}</a>}</>}
         </p>
       </div>
       {sent && (

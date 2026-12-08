@@ -41,7 +41,7 @@ const servicePages: ServicePage[] = [
     slug: 'mobile-apps',
     itemIndex: 1,
     relatedDemos: [],
-    relatedCaseStudies: ['nova-nutrition'],
+    relatedCaseStudies: [],
     techStack: [
       { en: 'iOS · languages & UI', es: 'iOS · lenguajes y UI', items: ['Swift', 'Objective-C', 'SwiftUI', 'UIKit', 'Swift Concurrency', 'async/await', 'GCD', 'Combine', 'RxSwift'] },
       { en: 'Apple frameworks', es: 'Frameworks de Apple', items: ['Core Data', 'SwiftData', 'Core ML', 'ARKit', 'MapKit', 'AVFoundation', 'StoreKit', 'Keychain', 'Core Animation'] },
@@ -58,7 +58,7 @@ const servicePages: ServicePage[] = [
     slug: 'ai-agents',
     itemIndex: 2,
     relatedDemos: [],
-    relatedCaseStudies: ['valhalla-resume', 'nova-nutrition'],
+    relatedCaseStudies: ['valhalla-resume'],
     techStack: [
       { en: 'Models', es: 'Modelos', items: ['OpenAI', 'Claude', 'Gemini', 'Llama', 'Mistral', 'DeepSeek'] },
       { en: 'Orchestration', es: 'Orquestación', items: ['LangChain', 'LangGraph', 'LlamaIndex', 'MCP', 'Function calling', 'Multi-agent'] },
@@ -142,13 +142,8 @@ export const caseStudyPages: CaseStudyPage[] = [
     scope: { en: 'Product · Web + AI', es: 'Producto · Web + IA' },
     year: '2025',
   },
-  {
-    slug: 'nova-nutrition',
-    projectId: 'nova',
-    projectIndex: 2,
-    scope: { en: 'Product · Mobile', es: 'Producto · Móvil' },
-    year: '2026',
-  },
+  // NOVA Nutrition no tiene caso hasta que exista el producto (regla del dueño 2026-12-07: sin enlaces
+  // a lo que aún no existe). Su texto sigue en i18n `caseStudies.nova-nutrition` para cuando se publique.
 ]
 
 export const caseStudySlugs = caseStudyPages.map((c) => c.slug)

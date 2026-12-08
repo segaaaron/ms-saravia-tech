@@ -13,8 +13,8 @@ export default function IntroSeal() {
       <div className="ia">
         <div className="ia-rot"><div className="leaf l" /><div className="leaf r" /><i className="seam" /></div>
         <div className="seal">
-          <Image className="b1" src={seal} alt="" width={320} height={320} sizes="136px" loading="eager" />
-          <Image className="b2" src={seal} alt="" width={320} height={320} sizes="136px" loading="eager" />
+          <Image className="b1" src={seal} alt="" width={320} height={320} sizes="136px" quality={90} loading="eager" />
+          <Image className="b2" src={seal} alt="" width={320} height={320} sizes="136px" quality={90} loading="eager" />
         </div>
         <p className="ia-name">MS Tech Stack</p>
       </div>

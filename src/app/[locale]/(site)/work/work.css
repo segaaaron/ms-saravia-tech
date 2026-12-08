@@ -1,0 +1,64 @@
+/* /work · Titanio v15. Spec: comunicacion-ia/entregas/2026-12-07-035-work-hub/diseno.md */
+/* Hero */
+:where(.ti).wk-hero{position:relative;isolation:isolate;overflow:clip;padding-top:calc(var(--header-h) + 28px);padding-bottom:clamp(32px,4vw,56px);
+  background:radial-gradient(60% 80% at 0% 0%,var(--blue-tint),transparent 70%),linear-gradient(180deg,var(--bg),#EEF2FA)}
+:where(.ti).wk-hero>.wrap{position:relative;z-index:1}
+:where(.ti).wk-hero h1{max-width:18ch}
+:where(.ti).wk-hero .lead{margin-top:20px}
+
+/* Lista de casos */
+:where(.ti).wk-cases{padding-top:clamp(32px,4vw,56px)}
+:where(.ti) .wk-list{display:grid;gap:clamp(28px,3vw,40px)}
+:where(.ti) .case .project-body h2{font-size:var(--t-4)}
+:where(.ti) .case .link{scroll-margin-top:calc(var(--header-h) + 24px)}
+
+@media(min-width:901px){
+  :where(.ti) .case{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;padding:0}
+  :where(.ti) .case .project-stage{align-self:stretch;border-radius:22px 0 0 22px}
+  :where(.ti) .case .project-body{padding:40px clamp(28px,4vw,56px)}
+  :where(.ti) .wk-list>li:nth-child(even) .case{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  :where(.ti) .wk-list>li:nth-child(even) .project-stage{order:2;border-radius:0 22px 22px 0}
+}
+
+/* NOVA: la píldora blanca no se ve sobre la tarjeta clara (B3 de la auditoría 036) */
+:where(.ti) .wk-soon .tag{background:var(--blue-tint)}
+/* NOVA */
+:where(.ti) .wk-soon{margin-top:clamp(28px,3vw,40px);padding:28px clamp(22px,3vw,36px);align-items:center;flex-wrap:wrap;gap:16px 48px}
+:where(.ti) .wk-soon>div:first-child{flex:5 1 280px}
+:where(.ti) .wk-soon>div:last-child{flex:7 1 320px}
+:where(.ti) .wk-soon h2{font-size:var(--t-3);margin-top:10px}
+
+/* Cierre */
+:where(.ti).wk-cta{padding-block:clamp(56px,7vw,96px);text-align:center}
+:where(.ti).wk-cta .wrap{display:grid;justify-items:center;gap:28px}
+:where(.ti).wk-cta h2{max-width:20ch}
+:where(.ti).wk-cta .button{background:#fff;color:var(--blue-dark);box-shadow:0 12px 24px -12px rgba(5,12,60,.6)}
+
+/* Movimiento (solo transform/opacity) */
+@media (prefers-reduced-motion:no-preference){
+  :where(.ti) .case .shot,:where(.ti) .case .float{transition:transform 500ms var(--ease)}
+  :where(.ti) .case .link span[aria-hidden]{transition:transform 160ms var(--ease)}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :where(.ti) .case:hover .shot{transform:scale(1.025);transform-origin:50% 100%}
+  :where(.ti) .case:hover .float{transform:translate(-6px,-8px)}
+  :where(.ti) .case .link:hover span[aria-hidden]{transform:translateX(3px)}
+  :where(.ti).wk-cta .button:hover{background:var(--blue-tint);color:var(--blue-dark)}
+}
+@supports (animation-timeline:view()){
+  @media (min-width:901px) and (prefers-reduced-motion:no-preference){
+    @keyframes wk-drift{from{translate:0 18px}to{translate:0 -18px}}
+    :where(.ti) .case .float{animation:wk-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  }
+}
+
+/* Rastro: el componente trae padding y ancho del sistema antiguo; aquí va dentro del .wrap */
+.wk-crumbs>nav{padding:0;margin:0 0 28px;max-width:none}
+
+/* Revisión UI 035 */
+/* V1: sin espina en /work, el punto vuelve junto al texto (home.css lo saca al margen desde 1101 px) */
+:where(.ti).wk-hero .via{position:relative;left:auto;top:auto;margin:0 10px 1px 0}
+/* V6: los cubos empiezan bajo el header */
+:where(.ti).wk-hero .orn-cubes-r{top:calc(var(--header-h) + 8px)}
+/* V7: la etiqueta en español puede partirse en móvil: radio menor para que dos líneas se vean bien */
+@media(max-width:620px){:where(.ti) .case .tag{font-size:12px;letter-spacing:.03em;border-radius:10px}}

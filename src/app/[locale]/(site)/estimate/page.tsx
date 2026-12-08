@@ -57,7 +57,7 @@ export default async function EstimatePage({
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24" style={{ background: 'var(--color-porcelain)' }}>
         <Link
           href={home}
-          className="inline-flex items-center gap-1.5 rounded-sm text-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm text-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ color: 'var(--color-ink-600)' }}
         >
           <ArrowLeft size={15} />

@@ -1,21 +1,19 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
-import { Hourglass } from 'lucide-react'
 import { caseStudyPages } from '@/content/seo'
 import { buildAlternates, buildOpenGraph, localizedUrl } from '@/lib/seo'
 import Breadcrumbs from '@/components/seo/Breadcrumbs'
 import JsonLdScript from '@/components/seo/JsonLdScript'
+import TrackLink from '@/components/nav/TrackLink'
+import { ArrowLink, ExternalLink, GlassCard, Section, pathFor } from '@/components/home/primitives'
+import { WORK_META, type WorkProject } from '@/components/home/work-meta'
+import WorkEffects from '@/components/home/WorkEffects'
+import cubes from '@/assets/home/orn-cubes.svg'
+import '../home.css'
+import './work.css'
 
-type Project = { title: string; category: string; desc: string; status: string }
-
-// Auditoría premium 2026-11-23 (docs/diseno/auditoria-premium-2026-11-23.md P0 § 1): el color de
-// cada banda venía de `p.color`, un campo que NUNCA existió en en.json/es.json `work.projects`
-// (solo en src/content/projects.ts, que esta página no importa) — `background: undefined` daba
-// ~300px vacíos por caso. Fix: mismo mapa fijo por índice que usa Work.tsx (comentario de ese
-// archivo: Yasmin Medrano → sky/web, Valhalla Resume → lime/IA, NOVA → coral/móvil), nunca desde
-// i18n (un color es decisión de diseño, no de copy).
-const CASE_COLORS = ['var(--color-sky-400)', 'var(--color-lime-400)', 'var(--color-coral-500)'] as const
+type CaseProject = { title: string }
 
 export async function generateMetadata({
   params,
@@ -35,17 +33,24 @@ export async function generateMetadata({
   }
 }
 
+// /work con el sistema de la portada (Titanio v15). Spec: comunicacion-ia/entregas/2026-12-07-035-work-hub/diseno.md
 export default async function WorkHubPage({
   params,
 }: {
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
-  const tWork = await getTranslations({ locale, namespace: 'work' })
-  const tPage = await getTranslations({ locale, namespace: 'workPage' })
-  const tCrumb = await getTranslations({ locale, namespace: 'breadcrumb' })
-  const projects = tWork.raw('projects') as Project[]
-  const workBase = locale === 'es' ? '/es/work' : '/work'
+  const [tWork, tPage, tCrumb, tHome, tShow, tCase] = await Promise.all([
+    getTranslations({ locale, namespace: 'work' }),
+    getTranslations({ locale, namespace: 'workPage' }),
+    getTranslations({ locale, namespace: 'breadcrumb' }),
+    getTranslations({ locale, namespace: 'home.work' }),
+    getTranslations({ locale, namespace: 'showcase' }),
+    getTranslations({ locale, namespace: 'caseStudy' }),
+  ])
+  const caseProjects = tWork.raw('projects') as CaseProject[]
+  const projects = tHome.raw('projects') as WorkProject[]
+  const en = locale === 'en'
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -55,69 +60,91 @@ export default async function WorkHubPage({
     url: localizedUrl(locale, '/work'),
     hasPart: caseStudyPages.map((c) => ({
       '@type': 'CreativeWork',
-      name: projects[c.projectIndex].title,
+      name: caseProjects[c.projectIndex].title,
       url: localizedUrl(locale, `/work/${c.slug}`),
     })),
   }
 
   return (
-    <>
+    <div className="ti-home">
+      <WorkEffects />
       <JsonLdScript data={jsonLd} />
-      <Breadcrumbs
-        locale={locale}
-        ariaLabel={tCrumb('aria')}
-        items={[{ name: tCrumb('home'), path: '' }, { name: tCrumb('work') }]}
-      />
 
-      <div style={{ background: 'var(--color-porcelain)' }}>
-        <header className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-10 pt-10 max-w-2xl space-y-4">
-          <h1 className="font-display-l text-4xl sm:text-5xl" style={{ color: 'var(--color-ink-900)' }}>
-            {tWork('title')}
-          </h1>
-          <p className="text-lg" style={{ color: 'var(--color-ink-600)' }}>{tPage('intro')}</p>
-        </header>
-
-        {/* 3 bandas a sangre, color del caso (v3 § 4 "/work"): el color cubre TODO el ancho del
-            viewport (antes vivía dentro de `max-w-6xl`, así que no era "a sangre" — era un
-            rectángulo flotando en medio de la página). El contenido de texto se alinea al MISMO
-            borde izquierdo que la cabecera (`max-w-6xl` + el mismo `px-4 sm:px-6 lg:px-8`), vía un
-            envoltorio interno — así hay un único "wrap" en toda la plantilla, no 3 (auditoría
-            § 3 "composición": "/work tiene 3 bordes izquierdos distintos"). ink-900 sobre los 3
-            colores de caso: todos ≥5.86:1 (sky 8.28, lime 12.81, coral 5.86 — v2 § 4.4; nunca
-            texto blanco sobre coral, mide 2.85:1). */}
-        <div className="flex flex-col">
-          {caseStudyPages.map((c) => {
-            const p = projects[c.projectIndex]
-            return (
-              <Link
-                key={c.slug}
-                href={`${workBase}/${c.slug}`}
-                className="group relative block transition-[filter] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:brightness-[0.97] active:brightness-[0.94]"
-                style={{ background: CASE_COLORS[c.projectIndex] }}
-              >
-                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 flex flex-col justify-center gap-3 min-h-[auto] lg:min-h-[55vh]">
-                  <span className="text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>
-                    {p.category}
-                  </span>
-                  <h2 className="font-display-xl text-4xl sm:text-5xl" style={{ color: 'var(--color-ink-900)' }}>{p.title}</h2>
-                  <p className="max-w-xl text-base leading-[1.6]" style={{ color: 'var(--color-ink-900)' }}>{p.desc}</p>
-                  {p.status === 'live' ? (
-                    <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold group-hover:underline" style={{ color: 'var(--color-ink-900)' }}>
-                      {tWork('view')}
-                    </span>
-                  ) : (
-                    <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>
-                      {tWork('soon')}
-                      <Hourglass size={14} />
-                    </span>
-                  )}
-                </div>
-              </Link>
-            )
-          })}
+      <Section tone="light" spine={false} labelledBy="work-title" className="wk-hero">
+        <Image className="orn orn-cubes-r" src={cubes} alt="" aria-hidden="true" />
+        <div className="wrap">
+          <div className="wk-crumbs">
+            <Breadcrumbs locale={locale} ariaLabel={tCrumb('aria')} items={[{ name: tCrumb('home'), path: '' }, { name: tCrumb('work') }]} />
+          </div>
+          <p className="eyebrow"><span className="via" aria-hidden="true" />{tWork('label')}</p>
+          <h1 id="work-title">{tWork('title')}</h1>
+          <p className="lead">{tPage('intro')}</p>
         </div>
-        <div className="pb-16 lg:pb-20" aria-hidden />
-      </div>
-    </>
+      </Section>
+
+      <Section id="cases" spine={false} labelledBy="cases-title" className="work wk-cases">
+        <div className="wrap">
+          <h2 id="cases-title" className="sr-only">{tHome('title')}</h2>
+          <ul className="wk-list">
+            {projects.map((p, i) => {
+              const m = WORK_META[i]
+              const site = m.site ?? p.url!
+              return (
+                <li key={p.title} className="reveal">
+                  <GlassCard light className="project case">
+                    <figure className="project-stage">
+                      <Image
+                        className="shot"
+                        src={en ? m.shotEn : m.shot}
+                        alt={en && m.esOnly ? p.alt + '.' + tPage('esSiteNote') : p.alt}
+                        quality={85}
+                        priority={i === 0}
+                        sizes="(max-width: 900px) calc(100vw - 104px), (max-width: 1100px) 45vw, 640px"
+                      />
+                      {m.tablet && <Image className="float" src={en ? m.tabletEn! : m.tablet} alt={p.altTablet ?? ''} quality={85} sizes="(max-width: 900px) 45vw, 300px" />}
+                    </figure>
+                    <div className="project-body">
+                      <span className="tag">{p.tag}</span>
+                      <h2>{p.title}</h2>
+                      <p className="res">{p.res}</p>
+                      <p>{p.desc}</p>
+                      <div className="project-links">
+                        {m.slug && (
+                          <ArrowLink href={pathFor(locale, `/work/${m.slug}`)} event="work-open" data={{ project: p.title, kind: 'case' }} sr={tHome('caseSr', { name: p.title })}>
+                            {tShow('viewCase')}
+                          </ArrowLink>
+                        )}
+                        <ExternalLink href={site} event="work-open" data={{ project: p.title, kind: 'site' }} sr={tHome('visitSr', { name: p.title })}>
+                          {tHome('visit')}
+                        </ExternalLink>
+                      </div>
+                    </div>
+                  </GlassCard>
+                </li>
+              )
+            })}
+          </ul>
+
+          <div className="soon wk-soon reveal">
+            <div>
+              <span className="tag">{tHome('soon.tag')}</span>
+              <h2>{tHome('soon.title')}</h2>
+            </div>
+            <div>
+              <p>{tHome('soon.desc')}</p>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section tone="blue" spine={false} labelledBy="work-cta-title" className="wk-cta">
+        <div className="wrap reveal">
+          <h2 id="work-cta-title">{tCase('ctaTitle')}</h2>
+          <TrackLink className="button" href={pathFor(locale, '/') + '#contact'} event="cta-click" data={{ placement: 'work', target: 'contact' }}>
+            {tCase('ctaButton')}
+          </TrackLink>
+        </div>
+      </Section>
+    </div>
   )
 }

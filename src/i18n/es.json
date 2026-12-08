@@ -252,7 +252,7 @@
         "process": [
           {
             "title": "Descubrimiento",
-            "desc": "Mapeamos usuarios, jobs-to-be-done y el modelo de cobro, y recortamos el alcance a un MVP que pruebe el loop central. Te llevás una lista de features fija, un boceto del modelo de datos y un cronograma que podés exigirnos."
+            "desc": "Mapeamos usuarios, jobs-to-be-done y el modelo de cobro, y recortamos el alcance a un MVP que pruebe el loop central. Te llevas una lista de features fija, un boceto del modelo de datos y un cronograma que puedes exigirnos."
           },
           {
             "title": "Arquitectura",
@@ -282,15 +282,15 @@
           },
           {
             "q": "¿El código y la IP son nuestros?",
-            "a": "Totalmente. Todo vive en tu organización de Git desde el día uno y conservás la IP completa — sin runtime propietario, sin cargo por asiento, nada que retenga tu producto como rehén si lo llevás in-house."
+            "a": "Totalmente. Todo vive en tu organización de Git desde el día uno y conservas la IP completa — sin runtime propietario, sin cargo por asiento, nada que retenga tu producto como rehén si lo llevas in-house."
           },
           {
             "q": "¿Cómo se mantiene tras la entrega?",
-            "a": "Entregamos ADRs, un runbook y tests para que el bus factor no sea la memoria de una sola persona. Los contratos tipados y los gates de CI permiten que un ingeniero nuevo cambie el código con seguridad, y podemos quedarnos en un retainer de soporte si querés continuidad."
+            "a": "Entregamos ADRs, un runbook y tests para que el bus factor no sea la memoria de una sola persona. Los contratos tipados y los gates de CI permiten que un ingeniero nuevo cambie el código con seguridad, y podemos quedarnos en un retainer de soporte si quieres continuidad."
           },
           {
             "q": "¿Escala de verdad o solo se ve bien en demo?",
-            "a": "El modelo multi-tenant, el pooling de conexiones y las rutas de lectura indexadas se load-testean contra objetivos de P95 antes del lanzamiento, no se agregan después. Cuando superás una sola instancia, la arquitectura ya está lista para réplicas de lectura y escalado horizontal."
+            "a": "El modelo multi-tenant, el pooling de conexiones y las rutas de lectura indexadas se load-testean contra objetivos de P95 antes del lanzamiento, no se agregan después. Cuando superas una sola instancia, la arquitectura ya está lista para réplicas de lectura y escalado horizontal."
           }
         ]
       },
@@ -327,11 +327,11 @@
         "process": [
           {
             "title": "Descubrimiento",
-            "desc": "Definimos los flujos centrales, los dispositivos objetivo y los pisos de OS, más los requisitos de tienda que moldean el alcance en silencio (permisos, etiquetas de privacidad, modos en background). Te llevás un mapa de pantallas y un plan de build antes de que empiece el diseño."
+            "desc": "Definimos los flujos centrales, los dispositivos objetivo y los pisos de OS, más los requisitos de tienda que moldean el alcance en silencio (permisos, etiquetas de privacidad, modos en background). Te llevas un mapa de pantallas y un plan de build antes de que empiece el diseño."
           },
           {
             "title": "Diseño y prototipado",
-            "desc": "Prototipos interactivos validan navegación y sensación en hardware real desde temprano, porque un flujo que se lee bien en Figma puede sentirse mal a 60fps en la mano. Cerramos gestos, transiciones y estados vacíos acá, no en QA."
+            "desc": "Prototipos interactivos validan navegación y sensación en hardware real desde temprano, porque un flujo que se lee bien en Figma puede sentirse mal a 60fps en la mano. Cerramos gestos, transiciones y estados vacíos aquí, no en QA."
           },
           {
             "title": "Construcción",
@@ -353,7 +353,7 @@
         "faq": [
           {
             "q": "¿React Native o nativo puro?",
-            "a": "React Native para la mayoría de los productos — un solo código, sensación casi nativa y updates OTA que no tenés con nativo puro. Escribimos módulos nativos en Swift/Kotlin exactamente donde el profiling muestra que el puente te cuesta, así tenés rendimiento nativo sin mantener dos apps."
+            "a": "React Native para la mayoría de los productos — un solo código, sensación casi nativa y updates OTA que no tienes con nativo puro. Escribimos módulos nativos en Swift/Kotlin exactamente donde el profiling muestra que el puente te cuesta, así tienes rendimiento nativo sin mantener dos apps."
           },
           {
             "q": "¿Publican en las tiendas por nosotros?",
@@ -406,7 +406,7 @@
           },
           {
             "title": "Datos y diseño de prompts",
-            "desc": "Preparamos y chunkeamos tu base de conocimiento, diseñamos la estrategia de recuperación y escribimos prompts con reglas explícitas de rechazo y escalamiento. El manejo de datos sensibles y la redacción de PII se deciden acá, no se parchan después."
+            "desc": "Preparamos y chunkeamos tu base de conocimiento, diseñamos la estrategia de recuperación y escribimos prompts con reglas explícitas de rechazo y escalamiento. El manejo de datos sensibles y la redacción de PII se deciden aquí, no se parchan después."
           },
           {
             "title": "Construcción y evaluación",
@@ -423,12 +423,12 @@
           "Suite de evals versionada con un reporte de precisión/costo por cambio de prompt",
           "Endpoint de API o widget embebible para tu sitio o producto",
           "Dashboard de costo de tokens y calidad con trazas por request",
-          "Documentación de prompts, tools y configuración que podés mantener in-house"
+          "Documentación de prompts, tools y configuración que puedes mantener in-house"
         ],
         "faq": [
           {
             "q": "¿Qué modelo usan — y quedamos atados?",
-            "a": "Elegimos según el caso de uso entre OpenAI y Claude, y mantenemos el modelo detrás de una interfaz para que cambiar de proveedor sea un cambio de config, no una reescritura. A medida que cambian precio y capacidad, podés rutear a lo que convenga sin tocar el código de producto."
+            "a": "Elegimos según el caso de uso entre OpenAI y Claude, y mantenemos el modelo detrás de una interfaz para que cambiar de proveedor sea un cambio de config, no una reescritura. A medida que cambian precio y capacidad, puedes rutear a lo que convenga sin tocar el código de producto."
           },
           {
             "q": "¿Cómo evitan que invente cosas?",
@@ -459,11 +459,11 @@
           },
           {
             "title": "Auditorías de performance y CWV",
-            "desc": "Análisis de bundle, Core Web Vitals (LCP/INP/CLS) y trazas de server-timing con una lista de acciones priorizada y cuantificada. Nombramos a los culpables concretos — el costo de hidratación, el tercero que bloquea, la query sin límite — no un genérico \"optimizá las imágenes\"."
+            "desc": "Análisis de bundle, Core Web Vitals (LCP/INP/CLS) y trazas de server-timing con una lista de acciones priorizada y cuantificada. Nombramos a los culpables concretos — el costo de hidratación, el tercero que bloquea, la query sin límite — no un genérico \"optimiza las imágenes\"."
           },
           {
             "title": "CTO fraccional",
-            "desc": "Liderazgo técnico embebido y a tiempo parcial: decisiones de arquitectura, hiring, elección de proveedores y tradeoffs de roadmap con alguien que ya lanzó antes. Tenés criterio senior en las decisiones caras de revertir sin el sueldo de un ejecutivo full-time."
+            "desc": "Liderazgo técnico embebido y a tiempo parcial: decisiones de arquitectura, hiring, elección de proveedores y tradeoffs de roadmap con alguien que ya lanzó antes. Tienes criterio senior en las decisiones caras de revertir sin el sueldo de un ejecutivo full-time."
           },
           {
             "title": "Habilitación del equipo",
@@ -471,7 +471,7 @@
           },
           {
             "title": "Due diligence técnica",
-            "desc": "Evaluaciones de grado inversor o comprador en lenguaje claro: arquitectura, seguridad, escalabilidad y riesgo de persona clave, con cada hallazgo marcado por severidad. Tenés una visión defendible de lo que estás comprando o contra lo que levantás capital, no una impresión."
+            "desc": "Evaluaciones de grado inversor o comprador en lenguaje claro: arquitectura, seguridad, escalabilidad y riesgo de persona clave, con cada hallazgo marcado por severidad. Tienes una visión defendible de lo que estás comprando o contra lo que levantas capital, no una impresión."
           }
         ],
         "process": [
@@ -511,7 +511,7 @@
           },
           {
             "q": "¿Qué tan rápido vemos valor?",
-            "a": "La primera auditoría entrega una lista de acciones priorizada y cuantificada en unas dos semanas, con quick wins que podés lanzar de inmediato. No esperás un trimestre para saber qué está mal ni qué hacer primero."
+            "a": "La primera auditoría entrega una lista de acciones priorizada y cuantificada en unas dos semanas, con quick wins que puedes lanzar de inmediato. No esperas un trimestre para saber qué está mal ni qué hacer primero."
           },
           {
             "q": "¿Trabajan con nuestro equipo actual?",
@@ -527,6 +527,7 @@
     "faqLabel": "Preguntas frecuentes"
   },
   "workPage": {
+    "esSiteNote": " El sitio está en español.",
     "metaTitle": "Nuestro Trabajo — Casos de Éxito | MS Tech Stack",
     "metaDesc": "Productos reales que diseñamos y lanzamos: plataformas SaaS, herramientas de IA y apps móviles. Explora nuestros casos.",
     "intro": "Productos reales, en producción. Una mirada de cerca a lo que hemos construido y cómo."
@@ -750,6 +751,7 @@
     "subtitle": "Un estimado rápido y honesto en USD — ajustado a tu región. No es una cotización, pero sí un punto de partida real.",
     "regionLabel": "Región de precios",
     "region": {
+      "local": "Región andina y Centroamérica",
       "latam": "Latinoamérica",
       "us": "EE.UU. y Canadá"
     },
@@ -865,12 +867,12 @@
     },
     "whatTitle": "Nearshore, en concreto",
     "whatBody": [
-      "El desarrollo de software nearshore consiste en delegar la ingeniería a un país con un horario similar o solapado. Para una empresa de EE. UU. o Canadá, eso es Latinoamérica: obtenés la ventaja de costo de tercerizar sin la fricción de un desfase de 10 a 12 horas.",
+      "El desarrollo de software nearshore consiste en delegar la ingeniería a un país con un horario similar o solapado. Para una empresa de EE. UU. o Canadá, eso es Latinoamérica: obtienes la ventaja de costo de tercerizar sin la fricción de un desfase de 10 a 12 horas.",
       "La diferencia es práctica, no teórica. Con nearshore, las reuniones diarias son en vivo, la revisión de código es el mismo día y un incidente en producción a las 2 de la tarde es un problema de las 2 de la tarde para quien escribió ese código — no algo que espera hasta mañana.",
       "MS Tech Stack está armado exactamente para esto: una LLC registrada en EE. UU. para contratar y facturar, con ingenieros senior latinoamericanos que trabajan en tu horario comercial."
     ],
     "compareTitle": "Cómo se comparan los tres modelos, de verdad",
-    "compareIntro": "El modelo correcto depende del presupuesto, de cuánto desfase de horario tolerás y de qué tan senior es el trabajo. Este es el trade-off honesto.",
+    "compareIntro": "El modelo correcto depende del presupuesto, de cuánto desfase de horario toleras y de qué tan senior es el trabajo. Este es el trade-off honesto.",
     "compare": {
       "columns": {
         "model": "",
@@ -917,17 +919,17 @@
         },
         {
           "label": "Riesgo de contratación",
-          "nearshore": "Bajo — escalás hacia arriba o abajo",
+          "nearshore": "Bajo — escalas hacia arriba o abajo",
           "offshore": "Medio",
           "inhouse": "Alto — plantilla fija"
         }
       ]
     },
-    "whyTitle": "Pensado para cómo ya trabajás",
+    "whyTitle": "Pensado para cómo ya trabajas",
     "why": [
       {
         "title": "Una LLC registrada en EE. UU.",
-        "desc": "Contratás y pagás a una entidad estadounidense — sin transferencias internacionales ni jurisdicciones desconocidas. La facturación, los MSA y los pagos funcionan como tu equipo de finanzas espera."
+        "desc": "Contratas y pagas a una entidad estadounidense — sin transferencias internacionales ni jurisdicciones desconocidas. La facturación, los MSA y los pagos funcionan como tu equipo de finanzas espera."
       },
       {
         "title": "Solapamiento de horario real",
@@ -953,7 +955,7 @@
     "trustTitle": "Cómo funciona en la práctica",
     "trust": [
       {
-        "title": "Con quién contratás",
+        "title": "Con quién contratas",
         "desc": "Con MS Tech Stack LLC — una sociedad de responsabilidad limitada de Estados Unidos. Contratos, facturas y pagos son todos del lado de EE. UU. La ingeniería ocurre en Latinoamérica."
       },
       {
@@ -965,8 +967,8 @@
         "desc": "NDA antes de arrancar, a pedido. Accesos con privilegio mínimo, sin credenciales compartidas y la propiedad intelectual asignada a tu nombre por escrito. Trabajamos contra tu VPN y tus controles de revisión."
       },
       {
-        "title": "Cómo escalás",
-        "desc": "Empezás con un ingeniero o un equipo pequeño. Escalás hacia arriba para un empujón y hacia abajo cuando no lo necesitás — sin las indemnizaciones ni el costo de contratar plantilla fija."
+        "title": "Cómo escalas",
+        "desc": "Empiezas con un ingeniero o un equipo pequeño. Escalas hacia arriba para un empujón y hacia abajo cuando no lo necesitas — sin las indemnizaciones ni el costo de contratar plantilla fija."
       }
     ],
     "faqLabel": "Preguntas frecuentes",
@@ -981,7 +983,7 @@
       },
       {
         "q": "¿Cómo funcionan los contratos con una LLC de EE. UU.?",
-        "a": "Contratás directamente con MS Tech Stack LLC, una sociedad de responsabilidad limitada registrada en Estados Unidos. Eso significa MSA y SOW al estilo estadounidense, facturación de EE. UU. y pago a una entidad estadounidense — sin transferencias internacionales ni jurisdicciones legales desconocidas. Hay un NDA disponible a pedido antes de cualquier conversación sensible."
+        "a": "Contratas directamente con MS Tech Stack LLC, una sociedad de responsabilidad limitada registrada en Estados Unidos. Eso significa MSA y SOW al estilo estadounidense, facturación de EE. UU. y pago a una entidad estadounidense — sin transferencias internacionales ni jurisdicciones legales desconocidas. Hay un NDA disponible a pedido antes de cualquier conversación sensible."
       },
       {
         "q": "¿Qué tan senior es el equipo?",
@@ -989,15 +991,15 @@
       },
       {
         "q": "¿Cuánto ahorro frente a una agencia de EE. UU.?",
-        "a": "Normalmente entre un 40% y un 60% en trabajo senior comparable. El ahorro viene de una base de costos latinoamericana, no de recortar en calidad. Podés modelar tu propio proyecto en nuestro estimador para ver un rango concreto."
+        "a": "Normalmente entre un 40% y un 60% en trabajo senior comparable. El ahorro viene de una base de costos latinoamericana, no de recortar en calidad. Puedes modelar tu propio proyecto en nuestro estimador para ver un rango concreto."
       },
       {
         "q": "¿Pueden trabajar dentro de nuestro equipo y herramientas actuales?",
         "a": "Sí. Nos integramos en tu Slack, tu gestor de tareas, tus repositorios y tu CI/CD, seguimos tus controles de revisión y seguridad y asignamos un único punto de contacto responsable. El nearshore está pensado para sentirse como una extensión de tu equipo, no como una caja negra."
       }
     ],
-    "ctaTitle": "Descubrí cuánto cuesta el nearshore senior para tu proyecto",
-    "ctaSubtitle": "Modelá tu desarrollo en el estimador o contanos qué necesitás y te respondemos en 24 horas.",
+    "ctaTitle": "Descubre cuánto cuesta el nearshore senior para tu proyecto",
+    "ctaSubtitle": "Modela tu desarrollo en el estimador o cuéntanos qué necesitas y te respondemos en 24 horas.",
     "ctaButton": "Calcular presupuesto",
     "ctaSecondary": "Hablemos"
   },
@@ -1222,7 +1224,7 @@
           "title": "Valhalla Resume",
           "res": "Creador de currículums con IA",
           "desc": "Creador de currículums con IA, plantillas profesionales y herramientas de optimización.",
-          "alt": "Captura real del catálogo de plantillas de Valhalla Resume",
+          "alt": "Captura real del inicio de Valhalla Resume",
           "altTablet": "Ilustración: Valhalla Resume en una tablet"
         },
         {
@@ -1292,6 +1294,38 @@
         "brasa-panel": "Panel operativo"
       }
     },
+    "process": {
+      "eyebrow": "Nuestro proceso",
+      "title": "Qué recibes en cada etapa.",
+      "lead": "Cada etapa termina en algo concreto que puedes ver y revisar.",
+      "steps": [
+        {
+          "title": "Descubrimiento",
+          "res": "Alcance cerrado y cronograma",
+          "desc": "La lista fija de funcionalidades, el mapa de pantallas y un cronograma que puedes exigirnos. Tú apruebas el alcance."
+        },
+        {
+          "title": "Diseño",
+          "res": "Un prototipo que puedes recorrer",
+          "desc": "Ves y pruebas la experiencia antes de que escribamos código, con la arquitectura y cada decisión técnica por escrito."
+        },
+        {
+          "title": "Construcción",
+          "res": "Una versión nueva cada semana",
+          "desc": "La abres en el navegador o la instalas en tu teléfono para probarla. Tú revisas cada entrega."
+        },
+        {
+          "title": "Lanzamiento",
+          "res": "Tu producto en producción",
+          "desc": "Publicado en la web o en las tiendas, con monitoreo desde el primer día. El código y la documentación quedan en tu repositorio."
+        },
+        {
+          "title": "Escalar",
+          "res": "Métricas y la siguiente versión",
+          "desc": "Paneles y alertas muestran cómo se usa, y esos datos deciden qué sigue. Soporte mensual si quieres continuidad."
+        }
+      ]
+    },
     "about": {
       "alt": "Escritorio de titanio con laptop, cuaderno de arquitectura y teléfono: el espacio de trabajo de un estudio liderado por su fundador"
     },
@@ -1360,7 +1394,8 @@
         "sending": "Enviando tu mensaje…",
         "offline": "Sin conexión. Tu mensaje sigue aquí; envíalo cuando vuelvas a tener internet.",
         "error": "No pudimos enviar tu mensaje. Tus datos siguen aquí: inténtalo de nuevo.",
-        "mailto": "o escríbenos por correo"
+        "limited": "Demasiados intentos en poco tiempo. Tus datos siguen aquí: espera un minuto y vuelve a intentarlo.",
+        "mailto": "O escríbenos por correo."
       },
       "done": {
         "title": "¡Mensaje enviado!",
@@ -1373,7 +1408,7 @@
         "SaaS",
         "Apps iOS y Android",
         "Agentes de IA",
-        "Arquitectura"
+        "Arquitectura", "IA"
       ],
       "agents": [
         "Disparador",
@@ -1431,6 +1466,69 @@
         "Web",
         "iOS",
         "Android"
+      ],
+      "saas": [
+        "Cuentas y roles",
+        "Suscripciones",
+        "Paneles",
+        "Administrador",
+        "Equipo",
+        "Colaborador",
+        "Solo lectura",
+        "Básico",
+        "Profesional",
+        "Empresarial",
+        "Renovación automática"
+      ],
+      "apps": [
+        "iOS",
+        "Android",
+        "Diseño",
+        "Publicación"
+      ],
+      "consulting": [
+        "Escalabilidad",
+        "Calidad",
+        "Arquitectura",
+        "Producto",
+        "Calidad",
+        "Escalabilidad"
+      ],
+      "nearshore": [
+        "EE. UU.",
+        "LATAM",
+        "Mismo horario"
+      ],
+      "observability": [
+        "Panel de operaciones",
+        "Datos de ejemplo",
+        "Latencia",
+        "Despliegues",
+        "Alertas",
+        "Rendimiento del servicio",
+        "Estado de servicios",
+        "Inicio",
+        "Servicios",
+        "Despliegues",
+        "Monitoreo",
+        "Análisis",
+        "Configuración"
+      ],
+      "about": [
+        "Ingeniería senior",
+        "De punta a punta"
+      ],
+      "story5": [
+        "Tu SaaS con Agente IA",
+        "Automatiza procesos, gestiona citas y mejora resultados",
+        "Agente IA",
+        "Entrada",
+        "Revisión",
+        "Respuesta",
+        "Agenda",
+        "Agente IA + «Python · OpenAI · Claude»",
+        "Métricas",
+        "Mejoras"
       ]
     }
   }

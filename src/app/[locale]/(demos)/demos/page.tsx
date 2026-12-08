@@ -193,6 +193,7 @@ export default async function DemosGallery({ params }: { params: Promise<{ local
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
+            minHeight: 44,
             marginBottom: 'clamp(28px,4vw,44px)',
             color: '#8FA0B4',
             fontSize: 14,

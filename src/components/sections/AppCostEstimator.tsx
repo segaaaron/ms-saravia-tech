@@ -233,7 +233,7 @@ export default function AppCostEstimator({
                         toggleFeature(f.key)
                         track('estimate-feature', { feature: f.key, on: !on })
                       }}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xs px-3.5 py-1.5 text-[13px] transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xs px-3.5 py-1.5 text-[13px] transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                       style={{
                         border: on ? '1px solid var(--color-indigo-600)' : '1px solid var(--color-line)',
                         background: on ? 'rgba(79,70,229,0.08)' : 'var(--color-white)',
@@ -287,17 +287,17 @@ export default function AppCostEstimator({
 
                 <div className="mt-6 grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-[11px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('timelineLabel')}</p>
+                    <p className="text-[12px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('timelineLabel')}</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums" style={{ color: 'var(--color-ink-900)' }}>~{result.weeks} {t('weeks')}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('effortLabel')}</p>
+                    <p className="text-[12px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('effortLabel')}</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums" style={{ color: 'var(--color-ink-900)' }}>~{result.hours.toLocaleString('en-US')} {t('hours')}</p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex items-baseline justify-between rounded-md px-4 py-3 border" style={{ background: 'var(--color-porcelain)', borderColor: 'var(--color-line)' }}>
-                  <span className="text-[11px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('maintenanceLabel')}</span>
+                  <span className="text-[12px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{t('maintenanceLabel')}</span>
                   <span className="text-sm font-semibold tabular-nums" style={{ color: 'var(--color-ink-900)' }}>{formatUsd(result.maintenance)} <span className="font-normal" style={{ color: 'var(--color-ink-600)' }}>{t('perYear')}</span></span>
                 </div>
 

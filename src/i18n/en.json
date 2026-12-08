@@ -527,6 +527,7 @@
     "faqLabel": "Frequently asked"
   },
   "workPage": {
+    "esSiteNote": " The site itself is in Spanish.",
     "metaTitle": "Our Work — Case Studies | MS Tech Stack",
     "metaDesc": "Real products we've designed and shipped: SaaS platforms, AI tools and mobile apps. Explore our case studies.",
     "intro": "Real products, live in production. A closer look at what we've built and how."
@@ -750,6 +751,7 @@
     "subtitle": "A quick, honest ballpark in USD — adjusted to your region. Not a quote, but a real starting point.",
     "regionLabel": "Pricing region",
     "region": {
+      "local": "Andean & Central America",
       "latam": "Latin America",
       "us": "USA & Canada"
     },
@@ -1222,7 +1224,7 @@
           "title": "Valhalla Resume",
           "res": "AI resume builder",
           "desc": "AI resume builder with professional templates and optimization tools.",
-          "alt": "Real screenshot of the Valhalla Resume template catalog",
+          "alt": "Real screenshot of the Valhalla Resume home page",
           "altTablet": "Illustration: Valhalla Resume on a tablet"
         },
         {
@@ -1292,6 +1294,38 @@
         "brasa-panel": "Operations panel"
       }
     },
+    "process": {
+      "eyebrow": "Our process",
+      "title": "What you get at every stage.",
+      "lead": "Every stage ends with something concrete you can see and review.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "res": "Locked scope and timeline",
+          "desc": "The fixed feature list, the screen map and a timeline you can hold us to. You approve the scope."
+        },
+        {
+          "title": "Design",
+          "res": "A prototype you can click through",
+          "desc": "You see and try the experience before we write any code, with the architecture and every technical decision in writing."
+        },
+        {
+          "title": "Build",
+          "res": "A new build every week",
+          "desc": "You open it in the browser or install it on your phone to try it. You review every delivery."
+        },
+        {
+          "title": "Launch",
+          "res": "Your product in production",
+          "desc": "Published on the web or in the stores, with monitoring from day one. The code and the documentation stay in your repository."
+        },
+        {
+          "title": "Scale",
+          "res": "Metrics and the next release",
+          "desc": "Dashboards and alerts show how it is used, and that data decides what comes next. Monthly support if you want continuity."
+        }
+      ]
+    },
     "about": {
       "alt": "A titanium desk with a laptop, an architecture notebook and a phone: the workspace of a founder-led studio"
     },
@@ -1360,7 +1394,8 @@
         "sending": "Sending your message…",
         "offline": "You're offline. Your message is still here; send it when you're back online.",
         "error": "We couldn't send your message. Your details are still here: please try again.",
-        "mailto": "or email us instead"
+        "limited": "Too many attempts in a short time. Your details are still here: wait a minute and try again.",
+        "mailto": "Or email us instead."
       },
       "done": {
         "title": "Message sent!",
@@ -1373,7 +1408,7 @@
         "SaaS",
         "iOS & Android apps",
         "AI agents",
-        "Architecture"
+        "Architecture", "AI"
       ],
       "agents": [
         "Trigger",
@@ -1431,6 +1466,69 @@
         "Web",
         "iOS",
         "Android"
+      ],
+      "saas": [
+        "Accounts & roles",
+        "Subscriptions",
+        "Dashboards",
+        "Admin",
+        "Team",
+        "Collaborator",
+        "Read-only",
+        "Basic",
+        "Professional",
+        "Enterprise",
+        "Auto-renewal"
+      ],
+      "apps": [
+        "iOS",
+        "Android",
+        "Design",
+        "Publishing"
+      ],
+      "consulting": [
+        "Scalability",
+        "Quality",
+        "Architecture",
+        "Product",
+        "Quality",
+        "Scalability"
+      ],
+      "nearshore": [
+        "US",
+        "LATAM",
+        "Same time zone"
+      ],
+      "observability": [
+        "Operations dashboard",
+        "Sample data",
+        "Latency",
+        "Deployments",
+        "Alerts",
+        "Service performance",
+        "Service status",
+        "Home",
+        "Services",
+        "Deployments",
+        "Monitoring",
+        "Analytics",
+        "Settings"
+      ],
+      "about": [
+        "Senior engineering",
+        "End to end"
+      ],
+      "story5": [
+        "Your SaaS with an AI agent",
+        "Automate processes, manage bookings & improve results",
+        "AI agent",
+        "Input",
+        "Review",
+        "Response",
+        "Schedule",
+        "AI agent + «Python · OpenAI · Claude»",
+        "Metrics",
+        "Improvements"
       ]
     }
   }
