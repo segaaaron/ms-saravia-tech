@@ -52,13 +52,13 @@ export default function Breadcrumbs({
               {href && !last ? (
                 <Link
                   href={href}
-                  className="rounded-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="inline-flex min-h-[44px] items-center rounded-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ color: 'var(--color-ink-600)' }}
                 >
                   {c.name}
                 </Link>
               ) : (
-                <span aria-current={last ? 'page' : undefined} style={last ? { color: 'var(--color-ink-900)' } : undefined}>
+                <span className="inline-flex min-h-[44px] items-center" aria-current={last ? 'page' : undefined} style={last ? { color: 'var(--color-ink-900)' } : undefined}>
                   {c.name}
                 </span>
               )}

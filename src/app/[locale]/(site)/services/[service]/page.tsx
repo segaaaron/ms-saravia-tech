@@ -58,10 +58,10 @@ function ServiceVisual({ service }: { service: string }) {
           { label: 'Output', bg: 'var(--color-white)' },
         ].map((l) => (
           <div key={l.label} className="rounded-lg border p-3 h-20 flex items-start" style={{ background: l.bg, borderColor: 'var(--color-line)' }}>
-            <span className="text-[11px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{l.label}</span>
+            <span className="text-[12px] font-semibold" style={{ color: 'var(--color-ink-600)' }}>{l.label}</span>
           </div>
         ))}
-        <p className="col-span-2 text-[11px] font-mono leading-relaxed p-2.5 rounded-lg" style={{ color: 'var(--color-ink-600)', background: 'var(--color-white)' }}>
+        <p className="col-span-2 text-[12px] font-mono leading-relaxed p-2.5 rounded-lg" style={{ color: 'var(--color-ink-600)', background: 'var(--color-white)' }}>
           &gt; Claude executing pipeline...<br />
           <span style={{ color: 'var(--color-success-800)' }}>✓ Tool call resolved</span><br />
           <span style={{ color: 'var(--color-indigo-700)' }}>→ Workflow routed autonomously</span>
@@ -360,7 +360,7 @@ export default async function ServicePage({
           <div className="mt-6" style={{ borderTop: '1px solid var(--color-line)' }}>
             {faq.map((f) => (
               <details key={f.q} className="group px-1 py-5" style={{ borderBottom: '1px solid var(--color-line)' }}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                   <h3 className="font-display-m text-base transition-colors" style={{ color: 'var(--color-ink-900)' }}>
                     {f.q}
                   </h3>

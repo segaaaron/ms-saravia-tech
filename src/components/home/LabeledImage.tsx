@@ -8,15 +8,16 @@ import { LABELS } from '@/assets/home/labels'
 // expresado en cqw del escenario (`container-type:inline-size`), así escala con la imagen.
 // Los rótulos son `aria-hidden`: ilustran una interfaz dibujada, la imagen ya tiene `alt` (o está
 // oculta a las ayudas técnicas) y repetirlos duplicaría la lectura. Sin `labels`, imagen normal.
-type Props = Omit<ImageProps, 'src' | 'alt'> & { pic: Pic; alt?: string; stageClassName?: string }
+// `data-s3d` (movimiento ligado al scroll) va en el escenario cuando hay rótulos, para que se muevan con la imagen.
+type Props = Omit<ImageProps, 'src' | 'alt'> & { pic: Pic; alt?: string; stageClassName?: string; 'data-s3d'?: string }
 
-export default async function LabeledImage({ pic, alt = '', stageClassName, quality = 85, ...img }: Props) {
+export default async function LabeledImage({ pic, alt = '', stageClassName, quality = 90, 'data-s3d': s3d, ...img }: Props) {
   const items = pic.labels ? LABELS[pic.labels] : undefined
-  if (!pic.labels || !items) return <Image className={stageClassName} src={pic.src} alt={alt} quality={quality} {...img} />
+  if (!pic.labels || !items) return <Image className={stageClassName} data-s3d={s3d} src={pic.src} alt={alt} quality={quality} {...img} />
   const texts = (await getTranslations('home.labels')).raw(pic.labels) as string[]
   const { width: W, height: H } = pic.src
   return (
-    <div className={`lbl-stage${stageClassName ? ` ${stageClassName}` : ''}`}>
+    <div className={`lbl-stage${stageClassName ? ` ${stageClassName}` : ''}`} data-s3d={s3d}>
       <div className="lbl-box">
       <Image src={pic.src} alt={alt} quality={quality} {...img} />
       <span className="lbl-layer" aria-hidden="true">

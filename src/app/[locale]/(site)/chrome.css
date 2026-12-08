@@ -66,10 +66,10 @@
   transition: background 250ms var(--ease), color 250ms var(--ease), border-color 250ms var(--ease);
 }
 .ti-header.is-dark { background: rgba(12, 19, 48, 0.78); color: #fff; border-bottom-color: rgba(255, 255, 255, 0.12); box-shadow: 0 10px 30px -20px rgba(0, 0, 0, 0.6); }
-.ti-header.is-open { background: rgba(245, 247, 251, 0.96); }
-.ti-header.is-open.is-dark { background: rgba(12, 19, 48, 0.96); }
+.ti-header.is-open { background: rgb(245, 247, 251); }
+.ti-header.is-open.is-dark { background: rgb(12, 19, 48); }
 .ti-header .nav { height: var(--header-h); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; text-decoration: none; font-family: var(--font-space), Arial, sans-serif; font-size: var(--t-2); font-weight: 700; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; white-space: nowrap; text-decoration: none; font-family: var(--font-space), Arial, sans-serif; font-size: var(--t-2); font-weight: 700; }
 .brand img { filter: drop-shadow(0 4px 6px rgba(17, 32, 90, 0.25)); transition: transform 300ms var(--ease); }
 .brand:hover img { transform: rotate(-6deg) scale(1.06); }
 .desktop-nav { display: flex; gap: 32px; }

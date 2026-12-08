@@ -20,22 +20,18 @@ import contactCubeLaunch from './contact-module-launch.webp'
 // Una sola imagen para los dos idiomas (solicitud 030): sin texto grabado; los rótulos van en HTML
 // sobre la imagen (`LabeledImage`), con la geometría de `labels.ts` y el texto de `home.labels.*`.
 //
-// `labels` = clave en `labels.ts` / `home.labels`. Sin `labels`, la imagen aún lleva el texto grabado
-// (en español) y se pinta tal cual.
-// TODO(v2): rehechas pendientes de Codex: service-saas, service-apps, service-consulting, nearshore,
-// observability, about y hero-story-5. Cuando lleguen, el cambio es solo de datos: reemplazar el
-// archivo (mismo nombre) y añadir aquí `labels: '<clave>'` + su geometría en `labels.ts` y los
-// textos en `home.labels.<clave>`.
+// `labels` = clave en `labels.ts` / `home.labels`. Sin `labels` (solo `contact.platform`, que no lleva
+// texto), la imagen se pinta tal cual.
 export type Pic = { src: StaticImageData; labels?: string }
 const pic = (src: StaticImageData, labels?: string): Pic => ({ src, labels })
 
 export const homeImages = {
   hero: pic(heroPlatform, 'hero'),
-  story: [pic(heroStory1, 'story1'), pic(heroStory2, 'story2'), pic(heroStory3, 'story3'), pic(heroStory4, 'story4'), pic(heroStory5)],
-  services: [pic(serviceSaas), pic(serviceApps), pic(serviceAiAgents, 'agents'), pic(serviceConsulting)],
-  nearshore: pic(nearshoreCall),
-  observability: pic(observabilityMonitor),
-  about: pic(aboutFounderDesk),
+  story: [pic(heroStory1, 'story1'), pic(heroStory2, 'story2'), pic(heroStory3, 'story3'), pic(heroStory4, 'story4'), pic(heroStory5, 'story5')],
+  services: [pic(serviceSaas, 'saas'), pic(serviceApps, 'apps'), pic(serviceAiAgents, 'agents'), pic(serviceConsulting, 'consulting')],
+  nearshore: pic(nearshoreCall, 'nearshore'),
+  observability: pic(observabilityMonitor, 'observability'),
+  about: pic(aboutFounderDesk, 'about'),
   contact: {
     platform: pic(contactPlatform),
     cubes: [pic(contactCubeDesign, 'cubeDesign'), pic(contactCubeEngineering, 'cubeEngineering'), pic(contactCubeLaunch, 'cubeLaunch')],

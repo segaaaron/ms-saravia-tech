@@ -60,7 +60,11 @@
    document.documentElement.clientWidth` daba 34px a 320px si solo se recorta el body.
    `clip` en vez de `hidden`: no convierte al elemento en scroll-container (por spec, si un eje
    no es `visible` el otro pasa a `auto`). */
-html { scroll-behavior: smooth; overflow-x: clip; }
+html { overflow-x: clip; }
+/* Desplazamiento suave solo cuando el usuario actúa (foco dentro: clic en un enlace ancla). Así la
+   restauración del scroll al volver atrás es instantánea: antes se animaba 1,4 s por toda la portada
+   y caía cientos de px antes de su sitio porque la página crecía durante la animación. */
+html:focus-within { scroll-behavior: smooth; }
 
 body {
   background-color: var(--color-porcelain);
@@ -126,7 +130,7 @@ body {
    vuelve instantáneas las transiciones. El pin GSAP de Process y las animaciones scroll-driven
    se desactivan aparte en su JS (matchMedia). */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html, html:focus-within {
     scroll-behavior: auto;
   }
   *,

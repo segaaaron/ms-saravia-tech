@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import LabeledImage from './LabeledImage'
 import { getTranslations } from 'next-intl/server'
 import { homeImages } from '@/assets/home/locale-images'
 import orbits from '@/assets/home/orn-orbits.svg'
@@ -15,7 +16,7 @@ export default async function Observability() {
       <div className="wrap split split-r">
         <div className="obs-stage reveal">
           <Image className="obs-orbits" data-s3d="spin" src={orbits} alt="" aria-hidden="true" />
-          <Image className="main" data-s3d="y-" src={homeImages.observability.src} alt={t('alt')} quality={85} sizes="(max-width: 900px) 100vw, 58vw" />
+          <LabeledImage className="main" data-s3d="y-" pic={homeImages.observability} alt={t('alt')} quality={90} sizes="(max-width: 900px) 100vw, 58vw" />
           <div className="obs-live" data-s3d="live">
             <p className="obs-live-h">{t('liveTitle')}</p>
             <div className="obs-live-m">

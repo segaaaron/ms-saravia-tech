@@ -102,7 +102,7 @@ export default function GalleryCard({ data }: { data: GalleryCardData }) {
           <span
             style={{
               fontFamily: 'var(--font-manrope), monospace',
-              fontSize: 11,
+              fontSize: 12,
               letterSpacing: '0.16em',
               textTransform: 'uppercase',
               color: '#EAF0F7',
@@ -135,7 +135,7 @@ export default function GalleryCard({ data }: { data: GalleryCardData }) {
                 key={tag}
                 style={{
                   fontFamily: 'var(--font-manrope), monospace',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: '#9fb0c4',
                   border: '1px solid rgba(140,170,210,0.16)',
                   borderRadius: 8,

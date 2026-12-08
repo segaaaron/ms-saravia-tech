@@ -34,7 +34,7 @@ export default async function Footer() {
       <div className="wrap footer ft">
         <div className="ft-top">
           <Link className="brand" href={prefix || '/'} aria-label="MS Tech Stack">
-            <Image className="brand-mark" src={brandMark} width={22} height={24} alt="" aria-hidden="true" />
+            <Image className="brand-mark" src={brandMark} width={22} height={24} unoptimized alt="" aria-hidden="true" />
             MS Tech Stack
           </Link>
           <p className="ft-tag">{t('tagline')}</p>

@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import LabeledImage from './LabeledImage'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { homeImages } from '@/assets/home/locale-images'
 import cubes from '@/assets/home/orn-cubes.svg'
@@ -19,7 +20,7 @@ export default async function NearshoreBand() {
             <ArrowLink href={pathFor(locale, '/nearshore')} event="nearshore-click" data={{ placement: 'home-band' }}>{t('link')}</ArrowLink>
           </div>
           <figure className="figure reveal" style={{ '--d': 1 } as React.CSSProperties}>
-            <Image data-s3d="x" src={homeImages.nearshore.src} alt={t('alt')} quality={85} sizes="(max-width: 900px) 100vw, 58vw" />
+            <LabeledImage data-s3d="x" pic={homeImages.nearshore} alt={t('alt')} quality={90} sizes="(max-width: 900px) 100vw, 58vw" />
           </figure>
         </div>
         <ul className="points3">

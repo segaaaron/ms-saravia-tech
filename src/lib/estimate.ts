@@ -1,14 +1,17 @@
 // Calculadora de costo aproximado de apps. Lógica pura (sin UI, sin i18n).
-// Tarifas alineadas a benchmarks 2026 (Curotec, ProLatamWork, Netguru) pero en el lado
-// ACCESIBLE del rango, para dar un punto de entrada atractivo (es un lead magnet, no una
-// cotización vinculante). Estimación orientativa en USD.
+// Tarifas competitivas frente a estudios pequeños y freelancers senior (investigación 2026-12-07,
+// comunicacion-ia: Lemon.io Q3 2026, Clutch 2026, KOM Perú y Fencode México con precios públicos).
+// Es un lead magnet, no una cotización vinculante. Estimación orientativa en USD.
 
-export type Region = 'latam' | 'us'
+// local = mercados andinos y centroamericanos de menor costo; latam = resto de LATAM; us = EE. UU./Canadá/UK.
+export type Region = 'local' | 'latam' | 'us'
 
-// Tarifa efectiva blended por hora (USD) por región (lado accesible del mercado).
+// Tarifa efectiva blended por hora (USD), por debajo de la mediana de agencias de cada mercado
+// (Clutch: LATAM $25–49/h; EE. UU. small agencies $50–149/h).
 const REGION_RATE: Record<Region, number> = {
-  latam: 30,
-  us: 65,
+  local: 15,
+  latam: 22,
+  us: 45,
 }
 
 // Categoría/tipo de app → multiplicador sobre las horas BASE (refleja el alcance típico del
@@ -31,13 +34,13 @@ export type CategoryKey = (typeof CATEGORIES)[number]['key']
 
 // Plataforma → multiplicador de esfuerzo relativo a híbrida (React Native/Flutter = base).
 export const PLATFORMS = [
-  { key: 'landing', mult: 0.15 }, // landing/website — LATAM ~$700-1200, US ~$1500-2500
+  { key: 'landing', mult: 0.15 }, // landing/website — local ~$400-600, LATAM ~$600-900, US ~$1.3-1.8k
   { key: 'webapp', mult: 0.7 }, // web/PWA ~30% más barato que móvil (sin stores/módulos nativos)
   { key: 'hybrid', mult: 1.0 }, // React Native/Flutter — base
   { key: 'ios', mult: 1.1 },
   { key: 'android', mult: 1.1 },
   { key: 'native', mult: 1.75 },
-  { key: 'aiagent', mult: 0.28 }, // agente IA / asistente — LATAM ~$1.2-2.5k, US ~$3.5-10k (básico→intermedio)
+  { key: 'aiagent', mult: 0.28 }, // agente IA / asistente — local ~$1.2k, LATAM ~$1.8k, US ~$3.6k (básico)
 ] as const
 export type PlatformKey = (typeof PLATFORMS)[number]['key']
 
@@ -140,14 +143,13 @@ export function estimate({ region, category, platform, tier, design, compliance,
 // locale. Así un usuario de USA/Canadá/UK NO puede ver los precios de LATAM (mercados target de
 // alto valor comparten la tarifa US).
 const US_COUNTRIES = new Set(['US', 'CA', 'GB', 'PR', 'GU', 'VI', 'AS', 'MP'])
-const LATAM_COUNTRIES = new Set([
-  'MX', 'GT', 'HN', 'SV', 'NI', 'CR', 'PA', 'CO', 'VE', 'EC',
-  'PE', 'CL', 'AR', 'UY', 'PY', 'DO', 'CU',
-])
+const LOCAL_COUNTRIES = new Set(['BO', 'PE', 'PY', 'EC', 'VE', 'GT', 'HN', 'SV', 'NI', 'CU'])
+const LATAM_COUNTRIES = new Set(['MX', 'CO', 'CL', 'AR', 'UY', 'CR', 'PA', 'DO', 'BR'])
 
 export function regionFromCountry(country?: string | null, locale?: string): Region {
   const c = (country || '').toUpperCase()
   if (US_COUNTRIES.has(c)) return 'us'
+  if (LOCAL_COUNTRIES.has(c)) return 'local'
   if (LATAM_COUNTRIES.has(c)) return 'latam'
   return locale === 'es' ? 'latam' : 'us'
 }

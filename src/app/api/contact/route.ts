@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { Resend } from 'resend'
+import { EMAIL_RE } from '@/lib/contact-email'
 
 // Señales de calificación del lead. Enums cerrados (no string libre) → el valor viaja como
 // clave estable, independiente del idioma; el label legible se resuelve abajo para el email.
@@ -9,7 +10,7 @@ const PROJECT_TYPE_VALUES = ['saas', 'mobile', 'ai_agent', 'nearshore', 'other']
 
 const schema = z.object({
   name: z.string().min(2).max(100),
-  email: z.string().email(),
+  email: z.string().regex(EMAIL_RE), // = z.string().email() de zod 3.25, compartida con el formulario
   company: z.string().max(100).optional(),
   // Obligatorios: califican el lead. Ambos tienen escape ("not_sure" / "other"), así que
   // requerirlos no bloquea a nadie pero garantiza señal de presupuesto y tipo de proyecto.

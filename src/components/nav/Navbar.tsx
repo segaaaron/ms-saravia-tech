@@ -69,11 +69,19 @@ export default function Navbar() {
 
   const close = () => setOpen(false)
 
+  // Menú abierto: la página de debajo no se desplaza (antes seguía haciendo scroll bajo el panel).
+  useEffect(() => {
+    if (!open) return
+    const h = document.documentElement, prev = h.style.overflow
+    h.style.overflow = 'hidden'
+    return () => { h.style.overflow = prev }
+  }, [open])
+
   return (
     <header ref={headerRef} className={`ti ti-header${open ? ' is-open' : ''}`}>
       <div className="wrap nav">
         <Link className="brand" href={prefix || '/'} aria-label="MS Tech Stack">
-          <Image className="brand-mark" src={brandMark} width={29} height={32} alt="" aria-hidden="true" />
+          <Image className="brand-mark" src={brandMark} width={29} height={32} unoptimized alt="" aria-hidden="true" />
           MS Tech Stack
         </Link>
         <nav className="desktop-nav" aria-label={t('aria')}>

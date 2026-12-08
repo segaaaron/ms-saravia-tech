@@ -3,8 +3,7 @@ import { INTRO_END, introActive } from './intro'
 // La traza: una señal recorre la portada desde el h1 hasta Contacto (>= 1101 px). Port 1:1 de
 // interaction.js:149-195. Lecturas y escrituras de draw() separadas; `measure()` solo corre al cambiar
 // el layout (ResizeObserver, fuentes, media queries). Bajo 1101 px solo quedan las paradas en línea.
-// TODO(028): Proceso es el de producción; su bloque (`.tr-host`) trae una parada simple (`data-sec`).
-// Con ProcessTrack, añadir la vía de empalme (`.via-j`) y su medida en `measure()`.
+// Proceso lleva además la vía de empalme (`.via-j`): su `top` se mide en `measure()` sobre la línea de pasos.
 const TIP = 0.62
 const GAP = 36
 
@@ -22,6 +21,8 @@ export function initTrace(root: HTMLElement): () => void {
   const blocks = kids.slice(0, kids.indexOf(end) + 1).filter((k) => k.matches('.ti'))
   const segs = blocks.map((b) => b.querySelector<HTMLElement>('.tr-seg')).filter((s): s is HTMLElement => !!s)
   const vias = [...root.querySelectorAll<HTMLElement>('.via')]
+  const junction = root.querySelector<HTMLElement>('.via-j')
+  const procRow = root.querySelector<HTMLElement>('#process .ptrack-row')
   const links = [...document.querySelectorAll<HTMLElement>('.ti-header a[data-section]')]
   const ks = new Map<HTMLElement, number>()
   let raf = 0, here: string | null = null, entering = true, disposed = false
@@ -45,7 +46,7 @@ export function initTrace(root: HTMLElement): () => void {
     const m = mid as HTMLElement | null
     if (m && live && !arrived) { head.dataset.theme = m.dataset.theme; head.classList.add('is-on') } else head.classList.remove('is-on')
     let cur: string | null = null
-    vias.forEach((v, i) => { if (vs[i]) cur = v.dataset.sec ?? v.closest('section[id]')?.id ?? cur })
+    vias.forEach((v, i) => { if (vs[i] && v !== junction) cur = v.closest('section[id]')?.id ?? cur })
     if (reached) cur = 'contact'
     if (cur !== here) { here = cur; links.forEach((a) => a.classList.toggle('is-here', a.dataset.section === cur)) }
   }
@@ -70,6 +71,11 @@ export function initTrace(root: HTMLElement): () => void {
       end.style.setProperty('--tr-yb', yb.toFixed(1) + 'px')
       end.style.setProperty('--tr-aw', (p.left - b.left + 0.085 * p.width).toFixed(1) + 'px')
       segs[segs.length - 1].style.bottom = (end.offsetHeight - yb + 12).toFixed(1) + 'px'
+      // empalme: centro de la línea de pasos (su `top` calculado, medido sobre la fila; +1 = mitad de sus 2 px)
+      if (junction && procRow && root.classList.contains('scrub-on')) {
+        const sec = junction.parentElement!.getBoundingClientRect(), line = parseFloat(getComputedStyle(procRow, '::before').top) || 0
+        junction.style.top = (procRow.getBoundingClientRect().top - sec.top + line + 1 - 4.5).toFixed(1) + 'px'
+      }
     }
     req()
   }
@@ -78,8 +84,12 @@ export function initTrace(root: HTMLElement): () => void {
   const start = () => {
     if (disposed) return
     measure(); draw()
+    // al volver atrás (HomeEffects repone el scroll) la traza ya estaba dibujada: sin animación de entrada
+    const restored = root.dataset.restored !== undefined
+    delete root.dataset.restored
     requestAnimationFrame(() => requestAnimationFrame(() => {
       entering = false
+      if (restored) { draw(); return }
       root.classList.add('tr-enter'); draw()
       tEnter = window.setTimeout(() => root.classList.remove('tr-enter'), 750)
     }))
@@ -101,6 +111,7 @@ export function initTrace(root: HTMLElement): () => void {
     end.classList.remove('is-arrived'); head.classList.remove('is-on')
     vias.forEach((v) => v.classList.remove('is-on'))
     segs.forEach((s) => { (s.firstElementChild as HTMLElement).style.transform = ''; s.style.top = ''; s.style.bottom = '' })
+    if (junction) junction.style.top = ''
     links.forEach((a) => a.classList.remove('is-here'))
   }
 }

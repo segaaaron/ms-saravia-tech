@@ -1,21 +1,8 @@
 import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
-import valhalla from '@/assets/home/work-valhalla.webp'
-import valhallaTablet from '@/assets/home/work-valhalla-tablet.webp'
-import yasmin from '@/assets/home/work-yasmin.webp'
-import luxury from '@/assets/home/work-luxury-atelier.webp'
+import { WORK_META as META, type WorkProject as Project } from './work-meta'
 import dots from '@/assets/home/orn-dots.svg'
 import { ArrowLink, ExternalLink, GlassCard, Section, pathFor } from './primitives'
-
-type Project = { tag: string; title: string; res: string; desc: string; alt: string; altTablet?: string; url?: string }
-
-// Orden = i18n `home.work.projects`. Luxury Atelier vive solo en i18n (no en projects.ts):
-// no tiene caso de estudio.
-const META = [
-  { slug: 'valhalla-resume', site: 'https://www.valhallaresume.com', shot: valhalla, z: '30px' },
-  { slug: 'yasmin-medrano', site: 'https://yasminmedrano.com', shot: yasmin, z: '50px' },
-  { slug: null, site: null, shot: luxury, z: '50px' },
-] as const
 
 export default async function WorkShowcase() {
   const [t, tShow, tWork, locale] = await Promise.all([getTranslations('home.work'), getTranslations('showcase'), getTranslations('work'), getLocale()])
@@ -36,9 +23,6 @@ export default async function WorkShowcase() {
               <span className="tag">{t('soon.tag')}</span>
               <h3 style={{ marginTop: 10 }}>{t('soon.title')}</h3>
               <p>{t('soon.desc')}</p>
-              <ArrowLink href={pathFor(locale, '/work/nova-nutrition')} event="work-open" data={{ project: 'NOVA Nutrition', kind: 'case' }} sr={t('caseSr', { name: t('soon.title') })}>
-                {tShow('viewCase')}
-              </ArrowLink>
             </div>
           </div>
         </div>
@@ -52,8 +36,8 @@ export default async function WorkShowcase() {
                   <div key={p.title} className="deck reveal" style={{ '--d': i } as React.CSSProperties}>
                     <GlassCard light tilt className="project">
                       <figure className="project-stage">
-                        <Image className="shot layer" style={{ '--z': m.z } as React.CSSProperties} src={m.shot} alt={p.alt} quality={85} sizes="(max-width: 900px) 90vw, (max-width: 1100px) 45vw, 400px" />
-                        {i === 0 && <Image className="float layer" src={valhallaTablet} alt={p.altTablet ?? ''} quality={85} sizes="200px" />}
+                        <Image className="shot layer" style={{ '--z': m.z } as React.CSSProperties} src={locale === 'en' ? m.shotEn : m.shot} alt={p.alt} quality={90} sizes="(max-width: 900px) 90vw, (max-width: 1100px) 45vw, 400px" />
+                        {m.tablet && <Image className="float layer" src={locale === 'en' ? m.tabletEn! : m.tablet} alt={p.altTablet ?? ''} quality={90} sizes="200px" />}
                       </figure>
                       <div className="project-body">
                         <span className="tag">{p.tag}</span>
