@@ -2,6 +2,7 @@ import Image, { type ImageProps } from 'next/image'
 import { getTranslations } from 'next-intl/server'
 import type { Pic } from '@/assets/home/locale-images'
 import { LABELS } from '@/assets/home/labels'
+import LabelFit from './LabelFit'
 
 // Imagen sin texto grabado + rótulos en HTML encima (solicitud 030). Cada rótulo se coloca en % de
 // la imagen con su caja del OCR; `font-size = 0,8 × alto de la caja` (la caja incluye descendentes)
@@ -34,6 +35,7 @@ export default async function LabeledImage({ pic, alt = '', stageClassName, qual
             </span>
           )
         })}
+        <LabelFit />
       </span>
       </div>
     </div>

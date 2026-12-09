@@ -20,7 +20,8 @@ export default async function ProcessTrack() {
 
   return (
     <Section id="process" labelledBy="process-title" className="process">
-      <Image className="reticle" src={reticle} alt="" aria-hidden="true" />
+      {/* eager: SVG ligero de adorno; en lazy, recortado por `overflow:clip` de la sección, el navegador nunca lo pedía */}
+      <Image className="reticle" src={reticle} alt="" aria-hidden="true" loading="eager" />
       <span className="via via-j" aria-hidden="true" />
       <div className="pscroll">
       <div className="ppin">
