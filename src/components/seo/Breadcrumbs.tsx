@@ -52,7 +52,7 @@ export default function Breadcrumbs({
               {href && !last ? (
                 <Link
                   href={href}
-                  className="inline-flex min-h-[44px] items-center rounded-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="inline-flex min-h-[44px] items-center rounded-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue,#2548E8)]"
                   style={{ color: 'var(--color-ink-600)' }}
                 >
                   {c.name}

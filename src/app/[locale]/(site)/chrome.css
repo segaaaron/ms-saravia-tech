@@ -123,9 +123,14 @@
 /* Pie */
 .footer-wrap {
   position: relative; border-top: 1px solid rgba(255, 255, 255, 0.8);
+  /* Sin backdrop-filter: el pie está sobre el fondo liso de la página (no hay nada que desenfocar) y era la
+     superficie desenfocada más grande, justo al final, donde Safari de iPhone dejaba de pintar. */
   background: var(--noise), var(--gl); background-blend-mode: soft-light, normal;
-  -webkit-backdrop-filter: var(--gblur); backdrop-filter: var(--gblur);
   box-shadow: var(--gedge-l), 0 -18px 40px -30px rgba(17, 32, 90, 0.3);
+}
+/* Los botones del header ya están dentro de una superficie desenfocada: en táctil no apilan otra. */
+@media (hover: none), (max-width: 900px) {
+  .nav-link-ghost, .lang, .menu-toggle { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .footer-wrap, .nav-link-ghost, .lang, .menu-toggle { background: #fff; }

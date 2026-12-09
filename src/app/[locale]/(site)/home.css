@@ -136,7 +136,8 @@
 :where(.ti) .tech .tech-g li{font-size:13px;font-weight:600;padding:5px 11px;border-radius:9999px;background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(17,21,28,.08);transition:color 160ms var(--ease),box-shadow 160ms var(--ease)}
 :where(.ti) .tech .tech-g li:hover{color:var(--blue);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(37,72,232,.4)}
 @media(max-width:1100px){
-  :where(.ti) .tech-grid{grid-template-columns:repeat(2,1fr)}
+  /* En 2 columnas los grupos tienen de 3 a 13 etiquetas: estirados a la altura del vecino dejaban media tarjeta vacía */
+  :where(.ti) .tech-grid{grid-template-columns:repeat(2,1fr);align-items:start}
   :where(.ti) .tech-g:last-child{grid-column:1/-1}
 }
 @media(max-width:900px){
@@ -402,7 +403,8 @@
 :where(.ti) .est-bar span:last-child{font-size:13px;color:var(--on-dark)}
 /* Cotizador ampliado (038): servicio con icono, alcance con descripción, más ajustes, stack y costes aparte */
 :where(.ti) .est-svc{grid-template-columns:repeat(4,minmax(0,1fr))}
-:where(.ti) .est-svc .seg span{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;min-height:84px;overflow-wrap:break-word}
+/* min-height para 2 líneas de rótulo («Automatización n8n»): todas las losetas miden igual con 1 o 2 líneas */
+:where(.ti) .est-svc .seg span{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;min-height:88px;overflow-wrap:break-word}
 :where(.ti) .est-svc svg{flex:none;color:var(--blue)}
 :where(.ti) .est-svc input:checked+span svg{color:var(--blue-dark)}
 :where(.ti) .est-tier{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -568,7 +570,10 @@
   :where(.ti-home.reveal-on) .reveal.in{opacity:1;transform:none;transition:opacity 600ms var(--ease) calc(var(--d,0)*70ms),transform 600ms var(--ease) calc(var(--d,0)*70ms)}
 }
 @media (prefers-reduced-motion:no-preference){
-  :where(.ti) [data-s3d]{--q:calc(1 - var(--p,1));will-change:transform;transform-origin:50% 100%}
+  :where(.ti) [data-s3d]{--q:calc(1 - var(--p,1));transform-origin:50% 100%}
+  /* Capa propia solo en escritorio (escenas fijas). En móvil, 19 capas permanentes con imágenes grandes agotaban la
+     memoria de la GPU en Safari de iPhone y las zonas finales de la portada dejaban de pintarse al hacer scroll. */
+  :where(.ti-home.scrub-on) [data-s3d]{will-change:transform}
   :where(.ti) [data-s3d=x]{transform:perspective(1300px) rotateX(calc(var(--q)*24deg)) scale(calc(1 - var(--q)*.08))}
   :where(.ti) [data-s3d=y]{transform:perspective(1300px) rotateY(calc(var(--q)*22deg)) rotateX(calc(var(--q)*8deg)) scale(calc(1 - var(--q)*.04));transform-origin:0 50%}
   :where(.ti) [data-s3d=y-]{transform:perspective(1300px) rotateY(calc(var(--q)*-22deg)) rotateX(calc(var(--q)*8deg)) scale(calc(1 - var(--q)*.04));transform-origin:100% 50%}
@@ -798,3 +803,21 @@
 :where(.ti-home.scrub-on) .ptrack .pt-d{opacity:0;transition:opacity 300ms var(--ease)}
 :where(.ti-home.scrub-on) .ptrack li.is-cur .pt-d{opacity:1}
 @media (prefers-reduced-motion:reduce){:where(.ti) .step-n{transition:none}}
+
+/* ===== Rendimiento de pintado en pantallas táctiles y estrechas =====
+   `backdrop-filter` obliga a cada tarjeta a tener su propia superficie fuera de pantalla. La portada llegaba a 50; en
+   iPhone eso agota la memoria de la GPU y Safari deja de rasterizar las baldosas del final de la página (se ven en
+   blanco al hacer scroll). Aquí el desenfoque no aporta: las tarjetas están sobre fondos lisos o degradados suaves,
+   así que se conserva el mismo relleno translúcido sin desenfoque. El header fijo mantiene el suyo (una sola capa). */
+@media (hover:none),(max-width:900px){
+  :where(.ti) .card,:where(.ti) .gcard,:where(.ti) .card-light,:where(.ti) .soon,:where(.ti) .points3 li,:where(.ti) .obs-points li,
+  :where(.ti) .about-hl,:where(.ti) .stats>div,:where(.ti) .tech-g,:where(.ti) .hero-chips li,:where(.ti).faq details,
+  :where(.ti) .closing-form,:where(.ti) .est-bar,:where(.ti) .hs-chapters{-webkit-backdrop-filter:none;backdrop-filter:none}
+  :where(.ti) .obs-live{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :where(.ti) .hs-chapters{background:#fff}
+}
+/* Tarjetas claras: siempre sobre el fondo casi liso de su sección; el desenfoque no se percibe y cuesta una superficie
+   por tarjeta (≈ 30 en la portada). Mismo relleno translúcido, sin desenfoque, en todos los tamaños. El cristal oscuro
+   (servicios, «Producto completo», formulario) sí se nota y lo conserva en escritorio. */
+:where(.ti) .card-light,:where(.ti) .soon,:where(.ti) .points3 li,:where(.ti) .obs-points li,:where(.ti) .about-hl,
+:where(.ti) .stats>div,:where(.ti) .tech-g,:where(.ti) .hero-chips li,:where(.ti).faq details{-webkit-backdrop-filter:none;backdrop-filter:none}
