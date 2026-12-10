@@ -113,7 +113,7 @@ body {
   --dur-slow: 320ms;
 }
 
-/* Entrada del hero SIN framer-motion: arranca al parsear el CSS, sin esperar JS/hidratación
+/* Entrada del hero sin librería de animación: arranca al parsear el CSS, sin esperar JS/hidratación
    (ver nota de rendimiento conservada del lote anterior — medido 1716ms con fade vs 760ms sin
    él). El texto arranca VISIBLE, solo se desliza: no se anima `opacity` del h1 (es el LCP, R4). */
 @keyframes hero-rise {
@@ -145,10 +145,3 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
-
-
-/* El fallback sin JS para las secciones `whileInView` de framer-motion vive en un <noscript>
-   dentro de src/app/[locale]/layout.tsx (el <head>), no aquí: `<noscript>` es una etiqueta
-   HTML, esta regla solo se evalúa cuando el navegador tiene JS desactivado, y un .css importado
-   no puede expresar eso — necesita estar envuelta en el propio documento. Ver el comentario
-   junto a esa etiqueta para el porqué completo. */

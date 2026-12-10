@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getMessages } from 'next-intl/server'
 import './globals.css'
 import Analytics from '@/components/seo/Analytics'
-import LazyMotionProvider from '@/components/fx/LazyMotionProvider'
+import WebVitals from '@/components/WebVitals'
 
 // ÚNICO root layout con <html>/<body> de toda la app navegable. El site vive en el grupo
 // (site) y las demos en (demos): dos grupos de chrome bajo ESTE mismo <html>/<body>, así que
@@ -124,27 +124,14 @@ export default async function RootLayout({
           demos tenían su propio <Analytics/> en su root layout aparte; al unificar, este único
           montaje registra los pageviews de todo el árbol. */}
       <body suppressHydrationWarning>
-        {/* Sin JS: los `m.div` con `initial="hidden"`/`whileInView="visible"` (lib/motion.ts)
-            renderizan su estado "hidden" como `style="opacity:0;..."` en el HTML servido por
-            Next — eso lo hace React en el servidor, no el navegador, así que ocurre aunque el
-            cliente nunca hidrate. Sin hidratación nadie dispara `whileInView` y el título/
-            párrafo de cada sección (About, Services, Work, Faq, Contact...) queda invisible
-            para siempre. `<noscript>` solo se evalúa cuando el scripting está desactivado:
-            fuerza opacity:1 y anula el transform de entrada sin tocar a quien sí tiene JS (la
-            regla ni se parsea con JS activo). No toca el backdrop/drawer móvil del Navbar —
-            esos usan clases Tailwind (`opacity-0`), no `style=`. */}
-        <noscript>
-          <style>{'[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important;transform:none!important}'}</style>
-        </noscript>
         <Analytics />
+        <WebVitals />
         {/* Provider de next-intl en la RAÍZ compartida: así lo heredan AMBOS grupos, (site) y
             (demos). Los client components de demos (el Link locale-aware de @/i18n/navigation en
             _GalleryCard y pulse-login) llaman useLocale() internamente; sin un provider ancestro
             caían al fallback deprecado (warning de useParams en consola). */}
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {/* LazyMotion aquí (raíz client compartida) cubre (site) y (demos): todo `m.*`
-              del árbol tiene ancestro con features. Migración: motion.* → m.* + strict. */}
-          <LazyMotionProvider>{children}</LazyMotionProvider>
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>
