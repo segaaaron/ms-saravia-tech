@@ -36,6 +36,23 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 307)
   }
 
+  // `localeDetection: false` hace que next-intl ignore la cookie NEXT_LOCALE. La respetamos aquí:
+  // quien eligió español (toggle o sugerencia) vuelve a /es. Sin cookie (Googlebot) `/` sigue 200.
+  const { pathname, search } = request.nextUrl
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    request.cookies.get('NEXT_LOCALE')?.value === 'es' &&
+    !/^\/(es|en)(\/|$)/.test(pathname)
+  ) {
+    const url = request.nextUrl.clone()
+    url.pathname = pathname === '/' ? '/es' : `/es${pathname}`
+    url.search = search
+    const res = NextResponse.redirect(url, 307)
+    res.headers.set('Cache-Control', 'private, no-store')
+    res.headers.set('Vary', 'Cookie')
+    return res
+  }
+
   return intlMiddleware(request)
 }
 
