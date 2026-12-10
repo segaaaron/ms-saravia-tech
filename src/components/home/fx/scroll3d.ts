@@ -1,37 +1,34 @@
-// Parallax suave del hero (puntero + scroll) y 3D ligado al scroll: cada [data-s3d] recibe --p
+// Parallax suave del hero (solo puntero) y 3D ligado al scroll SOLO en escritorio (`scrub-on`): cada [data-s3d] recibe --p
 // (0 al asomar por abajo, 1 al llegar a `data-end` de la altura). Un solo listener de scroll con rAF.
+// Móvil y tablet táctil: ningún listener de scroll ni escritura de estilo (la entrada va en CSS con `view()`; home.css).
 // Lecturas (getBoundingClientRect) y escrituras de estilo van separadas en cada fotograma.
-const fmt = (v: number, d: number) => v.toLocaleString('es', { minimumFractionDigits: d, maximumFractionDigits: d })
+import { has, isFine, isStill } from './caps'
 
 export function initScroll3d(root: HTMLElement): () => void {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  if (reduce.matches) return () => {}
-  const fine = matchMedia('(hover: hover) and (pointer: fine)')
+  if (isStill()) return () => {}
   const offs: (() => void)[] = []
 
   const hero = root.querySelector<HTMLElement>('.hero')
   const art = root.querySelector<HTMLElement>('.hero-art .parallax')
   if (hero && art) {
     const move = (e: PointerEvent) => {
-      if (!fine.matches) return
+      if (!isFine()) return
       const r = hero.getBoundingClientRect()
       art.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * -14).toFixed(1) + 'px')
       art.style.setProperty('--py', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(1) + 'px')
     }
     const leave = () => { art.style.setProperty('--px', '0px'); art.style.setProperty('--py', '0px') }
     hero.addEventListener('pointermove', move); hero.addEventListener('pointerleave', leave)
-    offs.push(() => { hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', leave); for (const v of ['--px', '--py', '--sy']) art.style.removeProperty(v) })
+    offs.push(() => { hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', leave); for (const v of ['--px', '--py']) art.style.removeProperty(v) })
   }
 
+  if (!has(root, 'scrub')) return () => offs.forEach((f) => f())
   const s3 = [...root.querySelectorAll<HTMLElement>('[data-s3d]')]
-  const orig = new Map<HTMLElement, string>()
-  s3.forEach((el) => el.querySelectorAll<HTMLElement>('[data-count]').forEach((c) => orig.set(c, c.textContent ?? '')))
   // Proceso: la fila avanza en X (0 -> ancho sobrante) y cada paso se enciende cuando la punta de la línea pasa por su centro.
   // Solo se desplaza cuando la punta pasa el 60 % del ancho visible y se detiene con un paso alineado al borde del
   // contenedor (nada cortado a media palabra). Con la traza, el paso que cruza la espina se apaga entero (`is-gone`).
   const track = (el: HTMLElement, p: number) => {
     const row = el.firstElementChild as HTMLElement, lis = [...row.children] as HTMLElement[]
-    if (!root.classList.contains('scrub-on')) { row.style.transform = ''; return }
     const pl = parseFloat(getComputedStyle(el).paddingLeft) || 0, vis = el.clientWidth - 2 * pl, tip = p * row.scrollWidth
     const pitch = lis[0].offsetWidth, keep = Math.max(1, Math.min(lis.length, Math.floor(vis / pitch)))
     const sh = lis[lis.length - keep].offsetLeft - lis[0].offsetLeft, dx = Math.min(sh, Math.max(0, tip - 0.6 * vis))
@@ -62,25 +59,17 @@ export function initScroll3d(root: HTMLElement): () => void {
   const upd = () => {
     const vh = innerHeight
     const reads = s3.map((el) => { const r = (el.dataset.s3d === 'track' && el.closest<HTMLElement>('.pscroll')) || el; const b = r.getBoundingClientRect(); return { el, top: b.top, height: b.height } })
-    const sy = Math.min(scrollY, 700) * 0.04
-    if (art && !root.classList.contains('scrub-on')) art.style.setProperty('--sy', sy + 'px')
-    else art?.style.setProperty('--sy', '0px')
     for (const { el, top, height } of reads) {
       const end = +(el.dataset.end || 0.6)
       let p = Math.min(1, Math.max(0, (vh - top) / (vh * (1 - end))))
       // pista de Proceso: con la escena fija, el progreso es el recorrido de `.pscroll` (top 0 → su alto menos la ventana)
       const isTrack = el.dataset.s3d === 'track'
       if (isTrack) {
-        p = root.classList.contains('scrub-on') ? Math.min(1, Math.max(0, -top / Math.max(1, height - vh))) : 0
+        p = Math.min(1, Math.max(0, -top / Math.max(1, height - vh)))
         tgt.set(el, p); if (!glide) glide = requestAnimationFrame(glideStep)
         continue
       }
       el.style.setProperty('--p', p.toFixed(3))
-      // contadores: van de data-from a data-count con el scroll (ease-out)
-      el.querySelectorAll<HTMLElement>('[data-count]').forEach((c) => {
-        const to = +(c.dataset.count ?? 0), from = +(c.dataset.from || 0), e = 1 - (1 - p) ** 3, d = +(c.dataset.dec || 0)
-        c.textContent = fmt(from + (to - from) * e, d)
-      })
     }
     busy = false
   }
@@ -91,7 +80,7 @@ export function initScroll3d(root: HTMLElement): () => void {
     removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); cancelAnimationFrame(raf); cancelAnimationFrame(glide)
     s3.forEach((el) => { el.style.removeProperty('--p')
       if (el.dataset.s3d === 'track') { (el.firstElementChild as HTMLElement).style.transform = ''; el.querySelectorAll('li').forEach((li) => li.classList.remove('is-on', 'is-cur', 'is-gone')) }
-      el.querySelectorAll<HTMLElement>('[data-count]').forEach((c) => { c.textContent = orig.get(c) ?? c.textContent }) })
+    })
   })
   return () => offs.forEach((f) => f())
 }

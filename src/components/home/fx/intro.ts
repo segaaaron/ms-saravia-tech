@@ -9,6 +9,24 @@ const active = (i: HTMLElement | null) => !!i && !i.hidden && i.hasAttribute('da
 /** ¿Hay una intro en marcha? Lo usa la traza para esperar a que acabe. */
 export const introActive = () => active(el())
 
+/** Una vez por sesión (D9). AUTOCONTENIDA: IntroSeal la serializa con toString() en un <script> que corre al parsear,
+ *  antes del primer pintado (la intro es CSS y arranca sola). Marca `data-boot`; si ya salió en esta pestaña, la oculta. */
+export function bootIntro(i: HTMLElement): void {
+  i.setAttribute('data-boot', '')
+  try {
+    if (sessionStorage.getItem('ti-intro')) i.hidden = true
+    else sessionStorage.setItem('ti-intro', '1')
+  } catch { /* almacenamiento bloqueado: la intro sale como siempre */ }
+}
+
+/** Rótulos del hero: salen al terminar la intro (INTRO_END) o, si no hay intro, en el siguiente fotograma. */
+export function initHeroLabels(root: HTMLElement): () => void {
+  const go = () => { root.classList.remove('lbl-wait'); root.classList.add('lbl-ok') }
+  if (!introActive()) { const raf = requestAnimationFrame(go); return () => cancelAnimationFrame(raf) }
+  document.addEventListener(INTRO_END, go, { once: true })
+  return () => document.removeEventListener(INTRO_END, go)
+}
+
 export function gateIntro(): void {
   const i = el()
   if (i && !i.hasAttribute('data-boot')) i.hidden = true

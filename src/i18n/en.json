@@ -1176,7 +1176,9 @@
           ],
           "alt": "Software architecture as layers of glass and titanium for technology consulting"
         }
-      ]
+      ],
+      "railAria": "Services",
+      "trackAria": "Services carousel, swipe sideways"
     },
     "facts": {
       "aria": "Studio facts and technologies",
@@ -1376,7 +1378,8 @@
         "pulse-login": "Sign in",
         "vesper-dashboard": "Dashboard",
         "brasa-panel": "Operations panel"
-      }
+      },
+      "shelfAria": "{group}, swipe sideways"
     },
     "process": {
       "eyebrow": "Our process",
@@ -1437,7 +1440,7 @@
       "steps": [
         {
           "t": "The founder reads it",
-          "d": "Reply within 24 h."
+          "d": "Reply within 24 h."
         },
         {
           "t": "Free consultation",
@@ -1464,7 +1467,7 @@
         "messagePh": "What you want to build, for whom and by when.",
         "submit": "Send message",
         "sending": "Sending...",
-        "note": "It goes straight to the founder. We reply within 24 h."
+        "note": "It goes straight to the founder. We reply within 24 h."
       },
       "errors": {
         "name": "Enter your name (at least 2 letters).",

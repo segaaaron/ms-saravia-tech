@@ -6,7 +6,7 @@ import orbits from '@/assets/home/orn-orbits.svg'
 import { Section } from './primitives'
 
 // Las cifras son de ejemplo y fijas (panel «datos ficticios»); no vienen de i18n salvo el
-// separador decimal. `data-count`/`data-from` son para la animación por scroll (F3).
+// separador decimal. `data-count`/`data-from`/`data-dec` los anima fx/counters.ts (una vez, al verse el panel).
 export default async function Observability() {
   const t = await getTranslations('home.observability')
   const points = t.raw('points') as string[]
