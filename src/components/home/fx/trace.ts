@@ -1,6 +1,7 @@
 import { INTRO_END, introActive } from './intro'
+import { has, isStill } from './caps'
 
-// La traza: una señal recorre la portada desde el h1 hasta Contacto (>= 1101 px). Port 1:1 de
+// La traza: una señal recorre la portada desde el h1 hasta Contacto (`trace-on`: >= 1101 px con puntero fino). Port 1:1 de
 // interaction.js:149-195. Lecturas y escrituras de draw() separadas; `measure()` solo corre al cambiar
 // el layout (ResizeObserver, fuentes, media queries). Bajo 1101 px solo quedan las paradas en línea.
 // Proceso lleva además la vía de empalme (`.via-j`): su `top` se mide en `measure()` sobre la línea de pasos.
@@ -15,8 +16,6 @@ export function initTrace(root: HTMLElement): () => void {
   const banner = end?.querySelector<HTMLElement>('.banner-assembly')
   if (!end || !hero || !head || !plat || !banner) return () => {}
 
-  const wide = matchMedia('(min-width:1101px)')
-  const still = matchMedia('(prefers-reduced-motion: reduce)')
   const kids = [...root.children]
   const blocks = kids.slice(0, kids.indexOf(end) + 1).filter((k) => k.matches('.ti'))
   const segs = blocks.map((b) => b.querySelector<HTMLElement>('.tr-seg')).filter((s): s is HTMLElement => !!s)
@@ -29,7 +28,7 @@ export function initTrace(root: HTMLElement): () => void {
 
   const draw = () => {
     raf = 0
-    const tip = innerHeight * TIP, on = root.classList.contains('trace-on'), live = !still.matches
+    const tip = innerHeight * TIP, on = root.classList.contains('trace-on'), live = !isStill()
     // 1) solo lecturas
     const rs = on ? segs.map((s) => s.getBoundingClientRect()) : []
     const vs = vias.map((v) => v.getBoundingClientRect().top + 4.5 <= tip)
@@ -53,9 +52,7 @@ export function initTrace(root: HTMLElement): () => void {
   const req = () => { if (!raf && !disposed) raf = requestAnimationFrame(draw) }
 
   const measure = () => {
-    const on = wide.matches
-    root.classList.toggle('trace-on', on)
-    root.classList.toggle('tr-live', !still.matches)
+    const on = has(root, 'trace')
     if (on) {
       root.style.setProperty('--tr-x', Math.round(root.querySelector('.hero-grid')!.getBoundingClientRect().left - GAP) + 'px')
       // origen: primera línea del h1 (offsetTop no incluye los transform de la escena)
@@ -72,7 +69,7 @@ export function initTrace(root: HTMLElement): () => void {
       end.style.setProperty('--tr-aw', (p.left - b.left + 0.085 * p.width).toFixed(1) + 'px')
       segs[segs.length - 1].style.bottom = (end.offsetHeight - yb + 12).toFixed(1) + 'px'
       // empalme: centro de la línea de pasos (su `top` calculado, medido sobre la fila; +1 = mitad de sus 2 px)
-      if (junction && procRow && root.classList.contains('scrub-on')) {
+      if (junction && procRow && has(root, 'scrub')) {
         const sec = junction.parentElement!.getBoundingClientRect(), line = parseFloat(getComputedStyle(procRow, '::before').top) || 0
         junction.style.top = (procRow.getBoundingClientRect().top - sec.top + line + 1 - 4.5).toFixed(1) + 'px'
       }
@@ -95,7 +92,6 @@ export function initTrace(root: HTMLElement): () => void {
     }))
     addEventListener('scroll', req, { passive: true })
     ro = new ResizeObserver(measure); ro.observe(root)
-    wide.addEventListener('change', measure); still.addEventListener('change', measure)
     document.fonts?.ready.then(measure)
   }
   // la traza arranca cuando la intro acaba (o se salta)
@@ -105,9 +101,7 @@ export function initTrace(root: HTMLElement): () => void {
     disposed = true
     document.removeEventListener(INTRO_END, start)
     removeEventListener('scroll', req); ro?.disconnect(); cancelAnimationFrame(raf); clearTimeout(tEnter)
-    wide.removeEventListener('change', measure); still.removeEventListener('change', measure)
-    root.classList.remove('trace-on', 'tr-live', 'tr-enter')
-    for (const v of ['--tr-x']) root.style.removeProperty(v)
+    root.classList.remove('tr-enter')
     end.classList.remove('is-arrived'); head.classList.remove('is-on')
     vias.forEach((v) => v.classList.remove('is-on'))
     segs.forEach((s) => { (s.firstElementChild as HTMLElement).style.transform = ''; s.style.top = ''; s.style.bottom = '' })

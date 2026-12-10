@@ -14,6 +14,7 @@ import ContactSection from '@/components/home/ContactSection'
 import IntroSeal from '@/components/home/IntroSeal'
 import HomeEffects from '@/components/home/HomeEffects'
 import FaqJsonLd from '@/components/seo/FaqJsonLd'
+import { applyFlags, QUERIES } from '@/components/home/fx/caps'
 import './home.css'
 
 export default async function HomePage({
@@ -26,11 +27,10 @@ export default async function HomePage({
     <>
     <IntroSeal />
     <div className="ti-home" suppressHydrationWarning>
-      {/* Banderas de geometría, antes del primer pintado y con las mismas media queries que `fx/scrub.ts` y
-          `fx/trace.ts`: `scrub-on` (escenas fijas: alturas, sticky) y `trace-on` + `--tr-x` (la espina
-          mueve paddings). Esperar a la hidratación movía media portada (CLS 0,8). Sin JS no se ponen y
-          queda la maqueta normal. `--tr-x` = margen izquierdo del contenedor menos 36 px (GAP). */}
-      <script dangerouslySetInnerHTML={{ __html: "(function(){var r=document.currentScript.parentElement,c=r.classList,m=matchMedia;if(m('(min-width:901px) and (prefers-reduced-motion:no-preference)').matches)c.add('scrub-on');if(!m('(prefers-reduced-motion: reduce)').matches)c.add('tr-live');if(m('(min-width:1101px)').matches){var w=document.documentElement.clientWidth;r.style.setProperty('--tr-x',Math.round((w-Math.min(1240,w-144))/2-36)+'px');c.add('trace-on')}})()" }} />
+      {/* Banderas de geometría antes del primer pintado: `applyFlags` (fx/caps.ts) serializada con toString(), la misma
+          función que usa HomeEffects. Esperar a la hidratación movía media portada (CLS 0,8). Sin JS no se ponen y
+          queda la maqueta normal. */}
+      <script dangerouslySetInnerHTML={{ __html: `(${applyFlags.toString()})(document.currentScript.parentElement,${JSON.stringify(QUERIES)})` }} />
       <HomeEffects />
       <FaqJsonLd locale={locale} />
       <Hero />

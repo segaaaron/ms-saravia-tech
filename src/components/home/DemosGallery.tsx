@@ -23,6 +23,7 @@ import brasaPanelEn from '@/assets/home/demo-brasa-panel-en.webp'
 import saveraGtEn from '@/assets/home/demo-savera-gt-en.webp'
 import auraEn from '@/assets/home/demo-aura-en.webp'
 import romanAshfordEn from '@/assets/home/demo-roman-ashford-en.webp'
+import ScrollRegion from './ScrollRegion'
 import TrackLink from '@/components/nav/TrackLink'
 import { ArrowLink, GlassCard, Section, SectionHead, pathFor } from './primitives'
 
@@ -67,6 +68,7 @@ export default async function DemosGallery() {
   const group = (title: string, demos: Demo[]) => (
     <div className="demo-group">
       <h3 className="demo-group-h">{title}</h3>
+      <ScrollRegion className="demo-shelf" label={t('shelfAria', { group: title })}>
       <ul className="demo-grid">
         {demos.map((d, i) => {
           const main = MAIN[d.slug] ?? d.slug
@@ -104,6 +106,7 @@ export default async function DemosGallery() {
           )
         })}
       </ul>
+      </ScrollRegion>
     </div>
   )
 

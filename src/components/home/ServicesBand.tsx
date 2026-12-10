@@ -2,6 +2,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { serviceSlugs } from '@/content/seo'
 import { homeImages as img } from '@/assets/home/locale-images'
 import LabeledImage from './LabeledImage'
+import ScrollRegion from './ScrollRegion'
+import ServicesRail from './ServicesRail'
 import { ArrowLink, GlassCard, Section, SectionHead, pathFor } from './primitives'
 
 type Item = { kicker: string; title: string; desc: string; points: string[]; alt: string }
@@ -20,6 +22,8 @@ export default async function ServicesBand() {
             <SectionHead id="serv-title" eyebrow={tServices('label')} title={t('title')}>
               <p>{t('sub')}</p>
             </SectionHead>
+            <ServicesRail trackId="svc-track" label={t('railAria')} names={items.map((it) => it.kicker)} />
+            <ScrollRegion id="svc-track" className="svc-track" label={t('trackAria')}>
             <ul className="service-grid">
               {items.map((it, i) => (
                 <li key={it.title} className="deck reveal" style={{ '--d': i } as React.CSSProperties}>
@@ -44,6 +48,7 @@ export default async function ServicesBand() {
                 </li>
               ))}
             </ul>
+            </ScrollRegion>
             <ol className="svc-rail" aria-hidden="true">
               {items.map((it) => <li key={it.kicker}>{it.kicker}</li>)}
             </ol>

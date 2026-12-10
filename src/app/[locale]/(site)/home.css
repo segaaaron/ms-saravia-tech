@@ -18,7 +18,7 @@
 :where(.ti).on-dark{background:linear-gradient(160deg,#0C1330 0%,#142060 55%,#0A1029 100%);color:#fff}
 :where(.ti).on-dark .sec-head p:not(.eyebrow),:where(.ti).band-blue .sec-head p:not(.eyebrow){color:var(--on-dark)}
 :where(.ti).on-dark .lead{color:var(--on-dark)}
-:where(.ti) .link{font-weight:600;color:var(--blue);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;text-decoration-thickness:2px;transition:text-decoration-color 160ms var(--ease);display:inline-flex;align-items:center;column-gap:.3em;min-height:44px}
+:where(.ti) .link{font-weight:600;color:var(--blue);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;text-decoration-thickness:2px;transition:text-decoration-color 160ms var(--ease),transform 160ms var(--ease);display:inline-flex;align-items:center;column-gap:.3em;min-height:44px}
 :where(.ti) .link:hover{text-decoration-color:currentColor}
 :where(.ti).on-dark .link,:where(.ti).band-blue .link{color:#fff}
 :where(.ti) .hl{color:var(--blue)}
@@ -110,10 +110,6 @@
 }
 @media(max-width:1100px) and (min-width:621px){
   :where(.ti) .card-art{max-width:340px;margin-inline:auto;width:100%}
-}
-@media(max-width:620px){
-  :where(.ti) .service-grid{grid-template-columns:1fr}
-  :where(.ti) .card-art{max-width:280px;margin-inline:auto;width:100%}
 }
 /* Datos y tecnologías */
 :where(.ti).facts{position:relative;isolation:isolate;background:#fff;padding-block:64px;border-bottom:1px solid var(--line)}
@@ -310,6 +306,17 @@
 :where(.ti).faq summary:after{content:'+';font-size:var(--t-3);line-height:1;color:var(--blue);transition:transform 200ms var(--ease)}
 :where(.ti).faq details[open] summary:after{transform:rotate(45deg)}
 :where(.ti).faq details p{margin-top:10px;padding-bottom:14px;color:var(--muted)}
+/* Al abrir, el contenido entra con opacidad + 4 px (200 ms). Con keyframes y no con @starting-style: `<details>` oculta su
+   contenido con `content-visibility` (Chrome 131+), el <p> conserva su estilo calculado y @starting-style no se dispara;
+   la animación sí arranca cuando [open] hace que el <p> se pinte. Cerrar es instantáneo (sin salida). */
+@media (prefers-reduced-motion:no-preference){
+  :where(.ti).faq details[open] p{animation:faq-in 200ms var(--ease) both}
+}
+@media (prefers-reduced-motion:reduce){
+  :where(.ti).faq details[open] p{animation:faq-fade 150ms linear both}
+}
+@keyframes faq-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes faq-fade{from{opacity:0}}
 :where(.ti).faq a{text-decoration-color:currentColor}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :where(.ti).faq details{background:#fff}
@@ -351,6 +358,34 @@
   :where(.ti).work:before{background:radial-gradient(circle 200px at 10% 45%,rgba(37,72,232,.4),transparent 70%),radial-gradient(circle 200px at 92% 75%,rgba(37,72,232,.4),transparent 70%)}
   :where(.ti) .orn-rings-r,:where(.ti) .orn-rings-l{opacity:.25}
 }
+/* Carruseles ≤620 px (decisión del dueño 2026-12-09; excepción a taste-skill: sin autoplay ni bucle, la siguiente tarjeta asoma,
+   nombres visibles). Layout, no capacidad: media query de ancho. Alinea al inicio (start) con scroll-padding = gutter de página
+   (--wrap = 100% - 40px): la primera tarjeta queda a ras del texto y la segunda asoma 57 px; con `center` la primera
+   quedaría sangrada y la última asomaría hueco. Solo transform/opacity animan; sin will-change. */
+:where(.ti) .svc-tabs{display:none}
+:where(.ti) .svc-track{display:contents}
+@media(max-width:620px){
+  :where(.ti) .svc-track,:where(.ti) .demo-shelf{display:block;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin-inline:-20px;padding:6px 20px 14px;scroll-padding-inline:20px;-webkit-overflow-scrolling:touch}
+  :where(.ti) .svc-track::-webkit-scrollbar,:where(.ti) .demo-shelf::-webkit-scrollbar{display:none}
+  :where(.ti) .svc-track:focus-visible,:where(.ti) .demo-shelf:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:22px}
+  :where(.ti) .service-grid,:where(.ti) .demo-grid{display:flex;gap:12px;max-width:none;margin:0}
+  :where(.ti) .service-grid>li,:where(.ti) .demo-grid>li{flex:0 0 86%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex}
+  :where(.ti) .service-grid>li>.card,:where(.ti) .demo-grid>li>.card{width:100%}
+  :where(.ti) .card-art{max-width:220px;margin-inline:auto;width:100%}
+  :where(.ti) .svc-tabs{display:flex;position:relative;z-index:1;margin-bottom:14px;border-bottom:2px solid rgba(255,255,255,.22)}
+  :where(.ti) .svc-tabs button{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;font:600 13px/1.2 var(--font-inter),Arial,sans-serif;color:rgba(255,255,255,.78);background:none;border:0;cursor:pointer;
+    transition:color 240ms var(--ease-io)}
+  :where(.ti) .svc-tabs button[aria-current="true"]{color:#fff}
+  :where(.ti) .svc-tabs button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:8px}
+  :where(.ti) .svc-bar{position:absolute;left:0;bottom:-2px;height:2px;background:#fff;transform-origin:0 50%;transition:transform 240ms var(--ease-io)}
+  :where(.ti) .demo-group-h{max-width:none;margin-inline:0}
+  :where(.ti) .demo-grid .demo-stage{aspect-ratio:auto;padding:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  :where(.ti) .svc-track,:where(.ti) .demo-shelf{scroll-behavior:auto}
+  :where(.ti) .svc-bar,:where(.ti) .svc-tabs button{transition:none}
+}
 /* Cotizador */
 :where(.ti).estimator{background:#fff;position:relative;overflow:clip}
 :where(.ti).estimator>.wrap{position:relative;z-index:1}
@@ -362,7 +397,7 @@
 :where(.ti) .est-chips{display:flex;flex-wrap:wrap;gap:8px}
 :where(.ti) .seg,:where(.ti) .chip{position:relative;display:block}
 :where(.ti) .seg input,:where(.ti) .chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-:where(.ti) .seg span,:where(.ti) .chip span{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500;line-height:1.25;color:var(--ink);background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(17,21,28,.14);transition:background-color 160ms var(--ease),box-shadow 160ms var(--ease)}
+:where(.ti) .seg span,:where(.ti) .chip span{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500;line-height:1.25;color:var(--ink);background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(17,21,28,.14);transition:background-color 160ms var(--ease),box-shadow 160ms var(--ease),transform 160ms var(--ease)}
 :where(.ti) .chip span{border-radius:9999px;padding:10px 16px}
 :where(.ti) .seg input:checked+span,:where(.ti) .chip input:checked+span{background:var(--blue-tint);color:var(--blue-dark);font-weight:600;box-shadow:inset 0 0 0 2px var(--blue)}
 :where(.ti) .chip input:checked+span:before{content:'';width:10px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(-45deg);flex:none}
@@ -491,7 +526,8 @@
 :where(.ti) .closing-trust{display:grid;gap:10px}
 :where(.ti) .closing-trust li{position:relative;padding-left:28px;font-size:15px;color:var(--on-dark)}
 :where(.ti) .closing-trust li:before{content:'';position:absolute;left:2px;top:.45em;width:12px;height:7px;border-left:2px solid #8FA6FF;border-bottom:2px solid #8FA6FF;transform:rotate(-45deg)}
-:where(.ti) .closing-trust .link{min-height:0;display:inline;text-decoration-color:currentColor}
+/* enlace en línea dentro de la frase: el padding vertical de una caja inline agranda el área de toque (≥44 px) sin mover el ritmo */
+:where(.ti) .closing-trust .link{min-height:0;display:inline;padding-block:13px;text-decoration-color:currentColor}
 :where(.ti) .closing-form{position:relative;display:grid;gap:16px;padding:32px;border-radius:20px;color:#fff;background:var(--noise),var(--gd);background-blend-mode:overlay,normal;-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:var(--gedge-d),0 40px 70px -30px rgba(0,0,0,.7)}
 :where(.ti) .form-body{display:grid;gap:16px}
 :where(.ti) .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -555,35 +591,51 @@
 :where(.ti) .lbl b{font-weight:inherit}
 
 /* ===== F3a · Movimiento: reveal, tilt, s3d, escenas fijas (banderas en .ti-home, no en <html>) ===== */
-:where(.ti){--spring:cubic-bezier(.34,1.45,.5,1)}
 /* Tilt 3D: solo puntero fino, sin reduce-motion */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  :where(.ti) [data-tilt]{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 700ms var(--spring),box-shadow 300ms var(--ease)}
-  :where(.ti) [data-tilt].is-tilting{transition:transform 110ms linear,box-shadow 300ms var(--ease)}
+  :where(.ti) [data-tilt]{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 700ms var(--spring),box-shadow 300ms var(--ease),scale 160ms var(--ease)}
+  :where(.ti) [data-tilt].is-tilting{transition:transform 110ms linear,box-shadow 300ms var(--ease),scale 160ms var(--ease)}
   :where(.ti) [data-tilt] .layer{transform:translateZ(var(--z,40px));transition:transform 400ms var(--ease)}
   :where(.ti) [data-tilt].is-tilting .spec{opacity:1}
   :where(.ti) [data-tilt].is-tilting{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 36px 50px -24px rgba(8,16,60,.6)}
   :where(.ti) .card-light[data-tilt].is-tilting{box-shadow:0 0 0 1px rgba(17,21,28,.08),0 36px 54px -26px rgba(17,32,90,.45)}
 }
 @media (prefers-reduced-motion:no-preference){
-  :where(.ti-home.reveal-on) .reveal{opacity:0;transform:translateY(16px)}
+  /* Escritorio: todo `.reveal`. Móvil y tablet táctil (director, fase 4): solo cabecera de sección e imagen principal,
+     nunca tarjetas sueltas (el resto queda visible desde el inicio; el JS igual las marca `.in`). */
+  :where(.ti-home.reveal-on.scrub-on) .reveal,:where(.ti-home.reveal-on:not(.scrub-on)) :is(.sec-head,.figure,.obs-stage,.gstack).reveal{opacity:0;transform:translateY(16px)}
   :where(.ti-home.reveal-on) .reveal.in{opacity:1;transform:none;transition:opacity 600ms var(--ease) calc(var(--d,0)*70ms),transform 600ms var(--ease) calc(var(--d,0)*70ms)}
 }
+/* s3d. Escritorio (`scrub-on`): fx/scroll3d.ts escribe --p por fotograma. Móvil y tablet táctil: sin JS por scroll;
+   la entrada va en CSS con `view()` (más abajo) y, sin soporte o con reduce-motion, queda el estado final estático. */
 @media (prefers-reduced-motion:no-preference){
-  :where(.ti) [data-s3d]{--q:calc(1 - var(--p,1));transform-origin:50% 100%}
+  :where(.ti-home.scrub-on) [data-s3d]{--q:calc(1 - var(--p,1));transform-origin:50% 100%}
   /* Capa propia solo en escritorio (escenas fijas). En móvil, 19 capas permanentes con imágenes grandes agotaban la
      memoria de la GPU en Safari de iPhone y las zonas finales de la portada dejaban de pintarse al hacer scroll. */
   :where(.ti-home.scrub-on) [data-s3d]{will-change:transform}
-  :where(.ti) [data-s3d=x]{transform:perspective(1300px) rotateX(calc(var(--q)*24deg)) scale(calc(1 - var(--q)*.08))}
-  :where(.ti) [data-s3d=y]{transform:perspective(1300px) rotateY(calc(var(--q)*22deg)) rotateX(calc(var(--q)*8deg)) scale(calc(1 - var(--q)*.04));transform-origin:0 50%}
-  :where(.ti) [data-s3d=y-]{transform:perspective(1300px) rotateY(calc(var(--q)*-22deg)) rotateX(calc(var(--q)*8deg)) scale(calc(1 - var(--q)*.04));transform-origin:100% 50%}
-  :where(.ti) [data-s3d=drift]{transform:translateY(calc(var(--q)*120px)) rotate(calc(var(--q)*-14deg))}
-  :where(.ti) [data-s3d=spin]{transform:rotate(calc(var(--q)*-40deg)) scale(calc(1 - var(--q)*.1));transform-origin:50% 50%}
+  :where(.ti-home.scrub-on) [data-s3d=x]{transform:perspective(1300px) rotateX(calc(var(--q)*24deg)) scale(calc(1 - var(--q)*.08))}
+  :where(.ti-home.scrub-on) [data-s3d=y]{transform:perspective(1300px) rotateY(calc(var(--q)*22deg)) rotateX(calc(var(--q)*8deg)) scale(calc(1 - var(--q)*.04));transform-origin:0 50%}
+  :where(.ti-home.scrub-on) [data-s3d=y-]{transform:perspective(1300px) rotateY(calc(var(--q)*-22deg)) rotateX(calc(var(--q)*8deg)) scale(calc(1 - var(--q)*.04));transform-origin:100% 50%}
+  :where(.ti-home.scrub-on) [data-s3d=drift]{transform:translateY(calc(var(--q)*120px)) rotate(calc(var(--q)*-14deg))}
+  :where(.ti-home.scrub-on) [data-s3d=spin]{transform:rotate(calc(var(--q)*-40deg)) scale(calc(1 - var(--q)*.1));transform-origin:50% 50%}
+  :where(.ti-home.scrub-on) [data-s3d=live]{transform:translateY(calc(var(--q)*70px));opacity:calc(.2 + var(--p,1)*.8);transform-origin:50% 50%}
 }
-@media (prefers-reduced-motion:no-preference){
-  :where(.ti) [data-s3d=live]{transform:translateY(calc(var(--q)*70px));opacity:calc(.2 + var(--p,1)*.8);transform-origin:50% 50%}
+/* Táctil: imagen principal de Nearshore, Sobre nosotros y Observabilidad entran inclinándose (mitad del ángulo de escritorio) al
+   asomar por abajo, ligadas al scroll sin JS. `animation-duration:1ms`: en Chrome/Safari, con `animation-timeline` el
+   rango manda y la duración se ignora; en un navegador que no entienda `view()` (el @supports lo deja fuera) no hay animación y
+   queda `transform:none`. Fotograma final `transform:none`: libera la capa al terminar. `animation-timeline` va DESPUÉS del
+   atajo `animation` (el atajo la reinicia a `auto`). Ornamentos (drift/spin) y `live`: quietos en este tier. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    :where(.ti-home:not(.scrub-on)) [data-s3d=x]{transform-origin:50% 100%;animation:s3d-x 1ms var(--ease) both;animation-timeline:view();animation-range:entry 0% entry 100%}
+    :where(.ti-home:not(.scrub-on)) [data-s3d=y]{transform-origin:0 50%;animation:s3d-y 1ms var(--ease) both;animation-timeline:view();animation-range:entry 0% entry 100%}
+    :where(.ti-home:not(.scrub-on)) [data-s3d=y-]{transform-origin:100% 50%;animation:s3d-y- 1ms var(--ease) both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  }
 }
-/* ===== Scroll v16: escenas fijas (solo html.scrub-on = escritorio sin reduce-motion) ===== */
+@keyframes s3d-x{from{transform:perspective(1300px) rotateX(10deg) scale(.96)}to{transform:none}}
+@keyframes s3d-y{from{transform:perspective(1300px) rotateY(10deg) scale(.98)}to{transform:none}}
+@keyframes s3d-y-{from{transform:perspective(1300px) rotateY(-10deg) scale(.98)}to{transform:none}}
+/* ===== Scroll v16: escenas fijas (solo .ti-home.scrub-on = escritorio sin reduce-motion) ===== */
 :where(.ti) .svc-rail{display:none}
 :where(.ti-home.scrub-on) .svc-scroll{height:360vh}
 :where(.ti-home.scrub-on) .svc-pin{position:sticky;top:0;height:100vh;display:grid;padding:112px 0 56px}
@@ -660,14 +712,29 @@
 @media (max-width:1440px){
   :where(.ti-home.scrub-on) .hero-art .hf-x{transform:translateY(calc(5% + var(--t,0)*-4%)) scale(calc(1.2 + var(--t,0)*.08))}
 }
-:where(.ti) .hero-art .parallax{transform:translate3d(var(--px,0),calc(var(--py,0px) + var(--sy,0px)),0);transition:transform 500ms var(--ease);will-change:transform}
-:where(.ti) .assembly .c1{--k:clamp(0,calc(var(--p,1)/.6),1)}
-:where(.ti) .assembly .c2{--k:clamp(0,calc((var(--p,1) - .14)/.6),1)}
-:where(.ti) .assembly .c3{--k:clamp(0,calc((var(--p,1) - .28)/.6),1)}
+:where(.ti) .hero-art .parallax{transform:translate(var(--px,0px),var(--py,0px));transition:transform 500ms var(--ease)}
+/* will-change solo con escenas fijas: en móvil era una capa permanente más y el parallax por scroll (--sy) se quitó. */
+:where(.ti-home.scrub-on) .hero-art .parallax{will-change:transform}
+/* Cubos de Contacto. Escritorio: --p de scroll3d. Táctil: `view()` escalonado c1/c2/c3 y, al terminar, el brillo de
+   `.assembly::after` (ligado al scroll, no a un tiempo: sin JS no hay disparador por tiempo). Terminan al 100 % de la
+   entrada del dibujo, antes de que el formulario (debajo) llegue a la ventana. Sin soporte o reduce-motion: montados. */
+:where(.ti-home.scrub-on) .assembly .c1{--k:clamp(0,calc(var(--p,1)/.6),1)}
+:where(.ti-home.scrub-on) .assembly .c2{--k:clamp(0,calc((var(--p,1) - .14)/.6),1)}
+:where(.ti-home.scrub-on) .assembly .c3{--k:clamp(0,calc((var(--p,1) - .28)/.6),1)}
 @media (prefers-reduced-motion:no-preference){
   :where(.ti) [data-s3d=assemble]{transform:none}
-  :where(.ti) .assembly .cube{--e:calc(1 - (1 - var(--k))*(1 - var(--k)));opacity:var(--k);transform:translateY(calc((1 - var(--e))*-30%)) scale(calc(.96 + var(--e)*.04))}
+  :where(.ti-home.scrub-on) .assembly .cube{--e:calc(1 - (1 - var(--k))*(1 - var(--k)));opacity:var(--k);transform:translateY(calc((1 - var(--e))*-30%)) scale(calc(.96 + var(--e)*.04))}
 }
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    :where(.ti-home:not(.scrub-on)) .assembly .cube{animation:cube-in 1ms var(--ease) both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    :where(.ti-home:not(.scrub-on)) .assembly .c2{animation-range:entry 12% entry 84%}
+    :where(.ti-home:not(.scrub-on)) .assembly .c3{animation-range:entry 24% entry 100%}
+    :where(.ti-home:not(.scrub-on)) .assembly::after{animation:glow-in 1ms linear both;animation-timeline:view();animation-range:entry 85% entry 100%}
+  }
+}
+@keyframes cube-in{from{opacity:0;transform:translateY(-30%) scale(.96)}to{opacity:1;transform:none}}
+@keyframes glow-in{from{opacity:0}to{opacity:1}}
 
 /* ===== F3b · Intro «Sello» + traza (banderas trace-on / tr-live / tr-enter en .ti-home) ===== */
 :where(.ti).ti-intro{display:block;position:fixed;inset:0;z-index:300;overflow:hidden;pointer-events:none;animation:ti-intro-gone 10ms linear 1800ms forwards}
@@ -713,12 +780,11 @@
 :where(.ti) .via::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1.5px var(--tr-ink);opacity:0;pointer-events:none}
 :where(.ti-home.tr-live) .via.is-on::after{animation:via-ping 700ms var(--ease) both}
 @keyframes via-ping{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3.2)}}
-/* Escritorio: la vía sale al margen, sobre la espina (por media query, sin salto de layout) */
-@media(min-width:1101px){
-  :where(.ti) .eyebrow{position:relative}
-  :where(.ti) .via{position:absolute;left:-40.5px;top:50%;width:9px;height:9px;margin:-4.5px 0 0}
-  :where(.ti-home.tr-live) .via:not(.is-on){transform:scale(.78)}
-}
+/* Con la espina (`trace-on`, puntero fino ≥1101 px) la vía sale al margen, sobre la espina. La bandera la pone el
+   <script> previo al pintado (fx/caps.ts), así que no hay salto de layout. */
+:where(.ti-home.trace-on) .eyebrow{position:relative}
+:where(.ti-home.trace-on) .via{position:absolute;left:-40.5px;top:50%;width:9px;height:9px;margin:-4.5px 0 0}
+:where(.ti-home.trace-on.tr-live) .via:not(.is-on){transform:scale(.78)}
 /* Espina */
 :where(.ti) .tr-seg,:where(.ti-home) .tr-head,:where(.ti) .tr-elbow,:where(.ti) .tr-arrive{display:none;--tr-track:rgba(17,21,28,.10);--tr-ink:var(--blue);--tr-glow:rgba(37,72,232,.45)}
 :where(.ti-home) [data-theme=blue]{--tr-track:rgba(255,255,255,.22);--tr-ink:#fff;--tr-glow:rgba(255,255,255,.55)}
@@ -747,10 +813,10 @@
 :where(.ti) .assembly::after{content:'';position:absolute;left:8%;right:8%;top:28%;bottom:-8%;z-index:-1;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(91,124,242,.55),transparent 72%);opacity:0;transition:opacity 200ms var(--ease)}
 :where(.ti).is-arrived .assembly::after{opacity:1;transition:opacity 600ms var(--ease) 680ms}
+:where(.ti-home:not(.scrub-on)) .assembly::after{opacity:1;transition:none}
 @media (prefers-reduced-motion:reduce){
   :where(.ti) .via,:where(.ti) .via::after,:where(.ti) .tr-seg b,:where(.ti) .tr-elbow .k,:where(.ti) .tr-arrive::before,:where(.ti) .tr-arrive::after,:where(.ti) .assembly::after{transition:none!important;animation:none!important}
 }
-:where(.ti) :where(.ti){--ease-io:cubic-bezier(.77,0,.175,1)}
 /* Proceso: empalme de la espina con la línea de pasos (`.via-j`, posicionada por fx/trace.ts) */
 :where(.ti) .via.via-j{display:none}
 :where(.ti-home.trace-on.scrub-on) .via.via-j{display:block;position:absolute;left:calc(var(--tr-x) - 4.5px);margin:0;z-index:2}
@@ -761,6 +827,20 @@
 /* el zoom de Proyectos no cruza la espina */
 :where(.ti-home.trace-on.scrub-on) .work-pin{margin-inline:calc(-1*(var(--tr-x) + 36px));padding-inline:calc(var(--tr-x) + 36px);
   -webkit-mask-image:linear-gradient(90deg,transparent calc(var(--tr-x) + 6px),#000 calc(var(--tr-x) + 110px));mask-image:linear-gradient(90deg,transparent calc(var(--tr-x) + 6px),#000 calc(var(--tr-x) + 110px))}
+/* Rótulos del render del hero: entran escalonados tras la intro (fx/intro.ts quita `lbl-wait` al terminar la intro o, sin intro, al
+   instante). `lbl-wait` lo pone fx/caps.ts antes del primer pintado y solo sin reduce-motion. `translate` (no `transform`):
+   cada rótulo ya lleva su `rotate` en línea. Si el JS nunca llegara, `lbl-hold` (mismo movimiento) los muestra a los 4 s.
+   El LCP es la imagen del render: los rótulos son texto pequeño y no lo disputan. */
+@media (prefers-reduced-motion:no-preference){
+  :where(.ti-home) .hf-intro .lbl{animation:lbl-in 300ms var(--ease) both;animation-delay:calc(var(--li,0)*60ms)}
+  :where(.ti-home.lbl-wait) .hf-intro .lbl{animation-name:lbl-hold;animation-delay:4s}
+  :where(.ti-home) .hf-intro .lbl:nth-child(2){--li:1}
+  :where(.ti-home) .hf-intro .lbl:nth-child(3){--li:2}
+  :where(.ti-home) .hf-intro .lbl:nth-child(4){--li:3}
+  :where(.ti-home) .hf-intro .lbl:nth-child(5){--li:4} /* la etiqueta «AI» del render: 5.º rótulo */
+}
+@keyframes lbl-in{from{opacity:0;translate:0 8px}}
+@keyframes lbl-hold{from{opacity:0;translate:0 8px}}
 @keyframes ti-intro-gone{to{visibility:hidden}}
 :where(.ti).ti-intro[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){:where(.ti).ti-intro{display:none}}
@@ -784,8 +864,23 @@
   :where(.ti) .steps{grid-template-columns:1fr}
   :where(.ti) .steps li{display:grid;grid-template-columns:140px 1fr;column-gap:18px;align-items:start;min-width:0}
   :where(.ti) .steps li>*{grid-column:2;min-width:0}
-  :where(.ti) .steps .pt-img{grid-column:1;grid-row:1/span 5;width:140px;margin:-12px 0 0 -26px}
+  :where(.ti) .steps .pt-img{grid-column:1;grid-row:1/span 5;width:140px;margin:-12px 0 0 -26px;position:relative;z-index:1}
+  /* Línea de 2 px que une los iconos; se llena de arriba a abajo con el scroll (`view()` del propio listado). Sin soporte
+     o con reduce-motion queda entera. Los pasos encienden su raya superior al entrar. */
+  :where(.ti) .steps::before,:where(.ti) .steps::after{content:'';position:absolute;left:var(--rail-x,44px);top:var(--rail-t,70px);bottom:var(--rail-b,70px);width:2px;margin-left:-1px;border-radius:1px;z-index:0;pointer-events:none}
+  :where(.ti) .steps::before{background:var(--line)}
+  :where(.ti) .steps::after{background:var(--blue);transform-origin:top}
+  :where(.ti) .steps .step-n{position:relative;border-top-color:transparent}
+  :where(.ti) .steps .step-n::after{content:'';position:absolute;left:0;right:0;top:-2px;height:2px;background:var(--blue);transform-origin:left}
+  @supports (animation-timeline:view()){
+    @media (prefers-reduced-motion:no-preference){
+      :where(.ti-home:not(.scrub-on)) .steps::after{animation:rail-fill 1ms linear both;animation-timeline:view();animation-range:cover 15% cover 70%}
+      :where(.ti-home:not(.scrub-on)) .steps .step-n::after{animation:step-on 1ms var(--ease) both;animation-timeline:view();animation-range:entry 100% cover 45%}
+    }
+  }
 }
+@keyframes rail-fill{from{transform:scaleY(0)}}
+@keyframes step-on{from{transform:scaleX(0)}}
 /* Con `scrub-on` la fila avanza en X con --p y una línea de luz enciende cada paso. La pista ocupa todo el ancho de la
    ventana y se funde en los bordes. Imagen a 1,29 × --w con la fila 572 de la loseta (71,5 %) sobre la línea (.42 × --w). */
 /* Proceso como escena fija: 200vh de recorrido para cruzar las 5 etapas (antes cruzaba en < 1 pantalla). */
@@ -815,9 +910,27 @@
   :where(.ti) .closing-form,:where(.ti) .est-bar,:where(.ti) .hs-chapters{-webkit-backdrop-filter:none;backdrop-filter:none}
   :where(.ti) .obs-live{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
   :where(.ti) .hs-chapters{background:#fff}
+  /* sin mezcla de capas (soft-light obliga a componer la tarjeta): mismo destello, normal y más tenue */
+  :where(.ti) .card:after{mix-blend-mode:normal;opacity:.35}
 }
 /* Tarjetas claras: siempre sobre el fondo casi liso de su sección; el desenfoque no se percibe y cuesta una superficie
    por tarjeta (≈ 30 en la portada). Mismo relleno translúcido, sin desenfoque, en todos los tamaños. El cristal oscuro
    (servicios, «Producto completo», formulario) sí se nota y lo conserva en escritorio. */
 :where(.ti) .card-light,:where(.ti) .soon,:where(.ti) .points3 li,:where(.ti) .obs-points li,:where(.ti) .about-hl,
 :where(.ti) .stats>div,:where(.ti) .tech-g,:where(.ti) .hero-chips li,:where(.ti).faq details{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Respuesta al toque (D7): presión 160 ms. Botones, enlaces y chips .97; tarjeta-enlace entera .98 (propiedad `scale`,
+   independiente de `transform`: no choca con el tilt ni con el 3D). Tarjetas con 2 enlaces: solo los enlaces.
+   En Servicios la tarjeta entera es zona de toque vía ::after del enlace «Learn more» (el foco sigue en el enlace).
+   La escena fija de escritorio (.scrub-on) no lo hace: ahí la «tarjeta» es el escenario completo. */
+:where(.ti) .est-bar{transition:transform 160ms var(--ease)}
+:where(.ti) .link:active,:where(.ti) .est-bar:active,:where(.ti) .chip:active span,:where(.ti) .seg:active span{transform:scale(.97)}
+@media not all and (hover:hover) and (pointer:fine){:where(.ti) .card{transition:scale 160ms var(--ease)}}
+:where(.ti-home:not(.scrub-on)) .card:has(.card-more){cursor:pointer}
+:where(.ti-home:not(.scrub-on)) .card .card-more:after{content:'';position:absolute;inset:0;z-index:4;border-radius:22px}
+:where(.ti-home:not(.scrub-on)) .card:has(.card-more:active){scale:.98}
+:where(.ti-home:not(.scrub-on)) .card .card-more:active{transform:none}
+@media (prefers-reduced-motion:reduce){
+  :where(.ti) .button:active,:where(.ti) .link:active,:where(.ti) .est-bar:active,:where(.ti) .chip:active span,:where(.ti) .seg:active span{transform:none;opacity:.8;transition:opacity 100ms linear}
+  :where(.ti-home) .card:has(.card-more:active){scale:1;opacity:.8;transition:opacity 100ms linear}
+}

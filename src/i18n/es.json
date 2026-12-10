@@ -1176,7 +1176,9 @@
           ],
           "alt": "Arquitectura de software por capas de vidrio y titanio para consultoría tecnológica"
         }
-      ]
+      ],
+      "railAria": "Servicios",
+      "trackAria": "Carrusel de servicios, desliza hacia los lados"
     },
     "facts": {
       "aria": "Datos del estudio y tecnologías",
@@ -1376,7 +1378,8 @@
         "pulse-login": "Acceso",
         "vesper-dashboard": "Dashboard",
         "brasa-panel": "Panel operativo"
-      }
+      },
+      "shelfAria": "{group}, desliza hacia los lados"
     },
     "process": {
       "eyebrow": "Nuestro proceso",
@@ -1437,7 +1440,7 @@
       "steps": [
         {
           "t": "Lo recibe el fundador",
-          "d": "Respuesta en menos de 24 h."
+          "d": "Respuesta en menos de 24 h."
         },
         {
           "t": "Consulta gratuita",
@@ -1464,7 +1467,7 @@
         "messagePh": "Qué quieres construir, para quién y para cuándo.",
         "submit": "Enviar mensaje",
         "sending": "Enviando...",
-        "note": "Llega directo al fundador. Respondemos en menos de 24 h."
+        "note": "Llega directo al fundador. Respondemos en menos de 24 h."
       },
       "errors": {
         "name": "Escribe tu nombre (mínimo 2 letras).",

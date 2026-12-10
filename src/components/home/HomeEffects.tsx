@@ -3,30 +3,21 @@ import { useEffect, useLayoutEffect } from 'react'
 import { initReveal } from './fx/reveal'
 import { initTilt } from './fx/tilt'
 import { initScroll3d } from './fx/scroll3d'
+import { initCounters } from './fx/counters'
 import { initScrub } from './fx/scrub'
 import { initFaqTrack } from './fx/faq-track'
-import { gateIntro, initIntro } from './fx/intro'
+import { gateIntro, initIntro, initHeroLabels } from './fx/intro'
 import { initTrace } from './fx/trace'
+import { applyFlags, QUERIES } from './fx/caps'
 
 // Movimiento de la portada (F3a + F3b). Pinta solo la cabeza de la traza y arranca los módulos `fx/*`
 // sobre `.ti-home`, deshaciéndolo todo al desmontar (navegación interna): sin listeners ni banderas
 // colgando. En React Strict Mode (dev) el efecto corre dos veces: cada init devuelve su limpieza.
-// Banderas de geometría (`scrub-on`, `tr-live`, `trace-on` + `--tr-x`): las mismas que pone el <script> de page.tsx
-// antes del primer pintado. Ese script no corre en una navegación interna (React crea el DOM sin ejecutarlo), y
-// las banderas cambian las alturas de la página (15 k → 22 k px): si se ponen después, el salto a #ancla del
-// router ya se calculó con la página corta y cae lejos (#services, #demos). Aquí van en un efecto de layout,
-// que corre antes que el scroll del router (efectos hijos antes que el padre). Idempotente con el script.
-function setGeometryFlags(root: HTMLElement) {
-  const m = matchMedia, c = root.classList
-  if (m('(min-width:901px) and (prefers-reduced-motion:no-preference)').matches) c.add('scrub-on')
-  if (!m('(prefers-reduced-motion: reduce)').matches) c.add('tr-live')
-  if (m('(min-width:1101px)').matches) {
-    const w = document.documentElement.clientWidth
-    root.style.setProperty('--tr-x', Math.round((w - Math.min(1240, w - 144)) / 2 - 36) + 'px')
-    c.add('trace-on')
-  }
-}
-
+// Banderas de geometría (`scrub-on`, `tr-live`, `trace-on` + `--tr-x`): salen de `applyFlags` (fx/caps.ts), la misma
+// función que page.tsx serializa en un <script> previo al pintado. Ese script no corre en una navegación interna
+// (React crea el DOM sin ejecutarlo), y las banderas cambian las alturas de la página (15 k → 22 k px): si se ponen
+// después, el salto a #ancla del router ya se calculó con la página corta y cae lejos (#services, #demos). Por eso
+// también van en un efecto de layout, que corre antes que el scroll del router. Idempotente con el script.
 // Volver atrás a la portada (p. ej. desde una demo): el navegador restaura el scroll ANTES de que la portada
 // recupere su altura final (escenas fijas), así que el valor queda recortado (~580 px arriba). Guardamos la
 // posición al salir y la reponemos aquí, sin animación, cuando la llegada viene de un «atrás» (popstate).
@@ -40,7 +31,7 @@ export default function HomeEffects() {
   useLayoutEffect(() => {
     gateIntro()
     const root = document.querySelector<HTMLElement>('.ti-home')
-    if (root) setGeometryFlags(root)
+    if (root) applyFlags(root, QUERIES)
     const path = location.pathname
     const saved = Number(sessionStorage.getItem(yKey(path)))
     if (root && saved > 0 && Date.now() - popped < 1000) {
@@ -50,11 +41,32 @@ export default function HomeEffects() {
     popped = 0
     return () => { sessionStorage.setItem(yKey(path), String(Math.round(scrollY))) }
   }, [])
+  // iOS Safari solo aplica :active si hay algún listener de touch en el documento
+  useEffect(() => {
+    const noop = () => {}
+    document.addEventListener('touchstart', noop, { passive: true })
+    return () => document.removeEventListener('touchstart', noop)
+  }, [])
+  // Un solo listener para todas las capacidades: al cambiar de tier (tamaño, puntero, reduce-motion) se
+  // reaplican las banderas y se reinician todos los fx. Varias queries cambian a la vez: la firma evita repetir.
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.ti-home')
     if (!root) return
-    const offs = [initIntro, initReveal, initTilt, initScroll3d, initScrub, initFaqTrack, initTrace].map((init) => init(root))
-    return () => offs.forEach((off) => off())
+    const mqls = Object.values(QUERIES).map((q) => matchMedia(q))
+    const sig = () => mqls.map((m) => +m.matches).join('')
+    let offs: (() => void)[] = []
+    const start = () => { offs = [initIntro, initHeroLabels, initReveal, initTilt, initScroll3d, initCounters, initScrub, initFaqTrack, initTrace].map((init) => init(root)) }
+    const stop = () => { offs.forEach((off) => off()); offs = [] }
+    let last = sig()
+    const onChange = () => {
+      const now = sig()
+      if (now === last) return
+      last = now
+      stop(); applyFlags(root, QUERIES); start()
+    }
+    start()
+    mqls.forEach((m) => m.addEventListener('change', onChange))
+    return () => { mqls.forEach((m) => m.removeEventListener('change', onChange)); stop() }
   }, [])
   return <i className="tr-head" aria-hidden="true" />
 }

@@ -1,6 +1,6 @@
 // Escenas fijas (sticky) ligadas al scroll: historia del hero, pin de Servicios y zoom de Proyectos.
 // Cada [data-scrub] recibe --p (0..1) mientras su bloque fijo recorre la pantalla. Solo escritorio
-// (>=901 px) y sin reduce-motion: si no, la bandera `scrub-on` no se pone y queda la maqueta normal.
+// con puntero fino (>=901 px) y sin reduce-motion: si no, caps.ts no pone `scrub-on` y queda la maqueta normal.
 // El valor mostrado persigue al del scroll con un muelle críticamente amortiguado (tau 110 ms, sin
 // depender de los fps); un solo rAF mientras algo se mueve.
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
@@ -9,10 +9,11 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const hold = (c: number) => { const k = Math.floor(c), f = c - k, x = clamp((f - 0.35) / 0.3, 0, 1); return k + x * x * (3 - 2 * x) }
 const TAU = 110
 
+import { has } from './caps'
+
 export function initScrub(root: HTMLElement): () => void {
   const scrubs = [...root.querySelectorAll<HTMLElement>('[data-scrub]')]
-  if (!scrubs.length) return () => {}
-  const mq = matchMedia('(min-width:901px) and (prefers-reduced-motion:no-preference)')
+  if (!scrubs.length || !has(root, 'scrub')) return () => {}
   const all = <T extends HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)]
   const svcCards = all('.svc-scroll .service-grid>li'), svcRail = all('.svc-rail li')
   const heroFrames = all('.hero-art .hf'), heroCh = all('.hs-chapters li'), heroRail = all('.hs-rail li')
@@ -53,15 +54,14 @@ export function initScrub(root: HTMLElement): () => void {
       if (Math.abs(target - v) < 0.0003) v = target; else moving = true
       cur.set(el, v); paint(el, v)
     }
-    if (moving && mq.matches) raf = requestAnimationFrame(frame); else running = false
+    if (moving) raf = requestAnimationFrame(frame); else running = false
   }
-  const onScrub = () => { if (!mq.matches || running) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame) }
-  const setMode = () => { root.classList.toggle('scrub-on', mq.matches); cur.clear(); onScrub() }
-  mq.addEventListener('change', setMode); addEventListener('scroll', onScrub, { passive: true }); addEventListener('resize', onScrub)
-  setMode()
+  const onScrub = () => { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame) }
+  addEventListener('scroll', onScrub, { passive: true }); addEventListener('resize', onScrub)
+  onScrub()
   return () => {
-    mq.removeEventListener('change', setMode); removeEventListener('scroll', onScrub); removeEventListener('resize', onScrub)
-    cancelAnimationFrame(raf); root.classList.remove('scrub-on')
+    removeEventListener('scroll', onScrub); removeEventListener('resize', onScrub)
+    cancelAnimationFrame(raf)
     scrubs.forEach((el) => el.classList.remove('is-story'))
     ;[...scrubs, ...heroFrames, ...heroCh, ...svcCards].forEach((el) => { for (const v of ['--p', '--i', '--t', '--o', '--a', '--ot']) el.style.removeProperty(v) })
     ;[...heroRail, ...svcRail, ...svcCards].forEach((li) => li.classList.remove('is-on'))
