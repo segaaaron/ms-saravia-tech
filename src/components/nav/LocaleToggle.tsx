@@ -2,9 +2,11 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { usePathname, getPathname } from '@/i18n/navigation'
 import { track } from '@/lib/analytics'
+import { setLocalePref } from '@/lib/locale-pref'
 
-// Enlace real al otro idioma (funciona sin JS). Con JS: cookie NEXT_LOCALE (manda sobre
-// localeDetection en el middleware; sin ella, volver a `/` rebota a /es por Accept-Language),
+// Enlace real al otro idioma (funciona sin JS). Con JS: cookie NEXT_LOCALE (con
+// `localeDetection: false` next-intl la ignora; la respeta nuestro src/middleware.ts, que manda
+// `/` → `/es` si vale 'es'; sin cookie, `/` siempre es inglés, sin detección por Accept-Language),
 // evento y navegación DURA arrastrando búsqueda y hash (/#services). Dura y no soft-nav: el
 // Router Cache puede tener "/" resuelto a /es y un soft-nav volvería a español.
 // Texto visible «EN»/«ES» + sr-only: el nombre accesible empieza por el texto visible (WCAG 2.5.3).
@@ -24,7 +26,7 @@ export default function LocaleToggle() {
       onClick={(e) => {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
         e.preventDefault()
-        document.cookie = `NEXT_LOCALE=${other};path=/;max-age=31536000;samesite=lax`
+        setLocalePref(other)
         track('lang-switch', { from: currentLocale, to: other })
         window.location.assign(href + window.location.search + window.location.hash)
       }}

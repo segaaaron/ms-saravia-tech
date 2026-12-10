@@ -1,5 +1,6 @@
 import { Space_Grotesk, Inter } from 'next/font/google'
 import { getTranslations } from 'next-intl/server'
+import LocaleSuggest from '@/components/nav/LocaleSuggest'
 import Navbar from '@/components/nav/Navbar'
 import Footer from '@/components/sections/Footer'
 import JsonLd from '@/components/seo/JsonLd'
@@ -27,6 +28,7 @@ export default async function SiteLayout({
       <JsonLd locale={locale} />
       <a className="ti-skip" href="#main">{t('skip')}</a>
       <Navbar />
+      {locale === 'en' && <LocaleSuggest />}
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Footer />
     </div>
