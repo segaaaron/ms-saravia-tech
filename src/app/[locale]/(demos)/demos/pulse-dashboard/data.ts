@@ -12,7 +12,7 @@ export const PLAN_PRICE: Record<Plan, number> = { Elite: 89, Pro: 59, Basic: 29 
 export type Member = { n: string; e: string; plan: Plan; st: St; min: number; streak: number; days: boolean[] }
 const wk = (s: string) => s.split('').map((c) => c === '1')
 export const MEMBERS: Member[] = [
-  { n: 'Sofía Marín', e: 'sofia.marin@mail.example', plan: 'Elite', st: 'active', min: 120, streak: 34, days: wk('1111011') },
+  { n: 'Sofía Marín', e: 'sofia.marin@mail.example', plan: 'Elite', st: 'active', min: 1440, streak: 12, days: wk('1111110') },
   { n: 'Diego Torres', e: 'd.torres@mail.example', plan: 'Pro', st: 'active', min: 1440, streak: 21, days: wk('1101101') },
   { n: 'Valentina Ruiz', e: 'vale.ruiz@mail.example', plan: 'Basic', st: 'new', min: 30, streak: 3, days: wk('0000111') },
   { n: 'Martín Gómez', e: 'm.gomez@mail.example', plan: 'Pro', st: 'expired', min: 17280, streak: 0, days: wk('1000000') },
@@ -54,6 +54,10 @@ export const INITIAL_CLASSES: Cls[] = [
 // el aforo de las clases llenas (hoy): se fija a propósito para que haya «lista de espera»
 INITIAL_CLASSES.forEach((c) => { if (c.k === 'func' && c.start === T(12)) { c.taken = CLS.func.cap; c.wait = 3 } })
 
+/* Los datos son de un día de club en marcha: fuera de 13:00–22:00 la demo se sitúa a las 13 h, para que reloj, cifras y gráfico cuenten lo mismo.
+   Lo usan el panel del personal y la app del socio: las dos pantallas viven a la misma hora. */
+export const clubClock = () => { const d = new Date(); if (d.getHours() < 13 || d.getHours() >= 22) d.setHours(13); return d }
+
 /* ---- Rutinas ---- */
 export type Ex = { n: Bi; sets: number; reps: number; kg: number; d?: boolean }
 export type Routine = { id: string; name: Bi; focus: Bi; level: Bi; ex: Ex[]; fresh?: boolean }
@@ -77,7 +81,7 @@ export const volume = (r: Routine) => r.ex.reduce((a, e) => a + e.sets * e.reps 
 export type PayStatus = 'paid' | 'pending' | 'failed'
 export type Pay = { id: string; who: string; plan: Plan; st: PayStatus; min: number; fresh?: boolean }
 export const PAYMENTS: Pay[] = [
-  { id: 'p1', who: 'Sofía Marín', plan: 'Elite', st: 'paid', min: 12 },
+  { id: 'p1', who: 'Camila Rossi', plan: 'Elite', st: 'paid', min: 12 },
   { id: 'p2', who: 'Diego Torres', plan: 'Pro', st: 'paid', min: 95 },
   { id: 'p3', who: 'Lucas Fernández', plan: 'Pro', st: 'pending', min: 200 },
   { id: 'p4', who: 'Valentina Ruiz', plan: 'Basic', st: 'paid', min: 1400 },
@@ -85,7 +89,7 @@ export const PAYMENTS: Pay[] = [
   { id: 'p6', who: 'Nicolás Vega', plan: 'Elite', st: 'paid', min: 5760 },
   { id: 'p7', who: 'Tomás Herrera', plan: 'Basic', st: 'failed', min: 8640 },
 ]
-export const INCOMING: [string, Plan][] = [['Camila Rossi', 'Elite'], ['Julieta Paz', 'Basic'], ['Florencia Díaz', 'Pro'], ['Nicolás Vega', 'Elite']]
+export const INCOMING: [string, Plan][] = [['Renata Solís', 'Elite'], ['Bautista Ledesma', 'Basic'], ['Carolina Prado', 'Pro'], ['Ignacio Luna', 'Elite']]
 
 /** Ingresos de los últimos 30 días (USD). */
 export const REV30 = [1620, 1710, 1580, 1890, 2010, 1760, 1400, 1650, 1830, 1790, 2100, 2240, 1950, 1530, 1720, 1960, 2050, 2180, 2320, 2090, 1810, 1970, 2140, 2260, 2410, 2380, 2050, 2200, 2650, 2840]

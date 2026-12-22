@@ -7,6 +7,8 @@ import * as THREE from 'three'
 import { useGlb } from '../_fx/GlbStage'
 import { BP } from './bpAssets'
 
+const FOV = 13.5 /* el mismo de SalaView */
+const FIT = 1.4 /* proporción ancho/alto con la que la sala entra completa a FOV */
 let PLAYED = false /* las mesas «se encienden» una sola vez por carga; al volver al Resumen ya están */
 
 export type TableKind = 'free' | 'busy' | 'bill' | 'held'
@@ -18,6 +20,13 @@ export default function SalaScene({ ids, kinds, selected, onReady, onPick }: { i
   const { scene } = useGlb(BP.salaGlb)
   const invalidate = useThree(s => s.invalidate)
   const gl = useThree(s => s.gl)
+  const cam = useThree(s => s.camera) as THREE.PerspectiveCamera
+  const size = useThree(s => s.size)
+  /* En lienzos estrechos (móvil) se abre el ángulo para que la sala entera quepa a lo ancho. */
+  useEffect(() => {
+    const k = Math.max(1, FIT / (size.width / size.height))
+    cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * k)); cam.updateProjectionMatrix(); invalidate()
+  }, [cam, size, invalidate])
   useEffect(() => { gl.toneMapping = THREE.ACESFilmicToneMapping; onReady(); invalidate() }, [gl, invalidate, onReady])
   const t0 = useRef(performance.now())
   const play = useRef(!PLAYED)

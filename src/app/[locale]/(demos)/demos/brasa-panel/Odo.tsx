@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 
 /* Odómetro: cada cifra es una columna 0-9 que rueda al cambiar el valor (al montar ya nace en su cifra: cambiar de pestaña no anima) (translateY, sin layout). */
-export default function Odo({ value, pad = 3 }: { value: number; pad?: number }) {
+export default function Odo({ value, pad = 2 }: { value: number; pad?: number }) {
   const [shown, setShown] = useState(() => Math.max(0, Math.round(value)))
   useEffect(() => { const t = requestAnimationFrame(() => setShown(Math.max(0, Math.round(value)))); return () => cancelAnimationFrame(t) }, [value])
   const digits = String(shown).padStart(pad, '0').split('')

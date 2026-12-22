@@ -267,6 +267,8 @@ button.pd-mrow:hover{background:var(--raise)}
 @media (max-width:699px){.pd-stats{grid-template-columns:minmax(0,1fr)}}
 .pd-tl{display:flex;flex-direction:column;gap:8px}
 .pd-pay{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:6px 16px 6px 6px;min-height:68px}
+.pd-pay .pd-btn{flex:none}
+@media (max-width:699px){.pd-pay .pd-btn{margin:0 0 8px 56px}}
 .pd-pay.failed{border-color:rgba(201,103,92,.55)}
 .pd-pay-main{display:flex;flex:1 1 160px;align-items:center;gap:12px;min-height:56px;min-width:0;border-radius:10px;padding:0 8px;text-align:left}
 .pd-pay-main:hover:not(:disabled){background:var(--raise)}

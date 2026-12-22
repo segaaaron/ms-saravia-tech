@@ -226,13 +226,19 @@ export const zonesData: Array<{ key: string; name: string; icon: string; note: s
 export const DISH_PHOTO: Record<string, string> = {
   'Sopa del día': 'sopa', 'Entraña': 'entrana', 'Costilla ahumada 12 h': 'costilla', 'Ojo de bife': 'ojo-bife', 'Pollo deshuesado al carbón': 'pollo',
   'Chorizo artesanal': 'chorizo', 'Pesca del día': 'pesca', 'Verduras al rescoldo': 'verduras', 'Flan de la casa': 'flan',
+  'Alitas ahumadas': 'alitas', 'Ensalada de rúcula': 'ensalada', 'Hongos al ajillo': 'hongos', 'Pan rústico a la brasa': 'pan', 'Queso a la parrilla': 'queso', 'Hamburguesa de la casa': 'hamburguesa', 'Parrillada para compartir': 'parrillada',
 }
 
-export const photoOf = (n: string) => DISH_PHOTO[n] ? `/demos/brasa/br-plato-${DISH_PHOTO[n]}.webp` : ''
+// Estos postres usan la vertical del menú de la semana: es la que muestra lo que dice la carta (caramelo salado; nueces y helado).
+const SEM_PHOTO: Record<string, string> = { 'Helado artesanal': 'postre-lun', 'Brownie tibio': 'postre-mar' }
+
+export const photoOf = (n: string) => DISH_PHOTO[n] ? `/demos/brasa/br-plato-${DISH_PHOTO[n]}.webp` : SEM_PHOTO[n] ? `/demos/brasa/br-sem-${SEM_PHOTO[n]}.webp` : ''
 
 export const WEEK_KEY: Record<string, string> = { lunes: 'lun', martes: 'mar', 'miércoles': 'mie', jueves: 'jue', viernes: 'vie', 'sábado': 'sab', domingo: 'dom' }
 
 export const WEEK_MAIN: Record<string, string> = { lunes: 'pollo', martes: 'entrana', 'miércoles': 'pesca', jueves: 'chorizo', viernes: 'verduras', 'sábado': 'ojo-bife', domingo: 'costilla' }
+
+export const WEEK_DRINK: Record<string, string> = { lunes: 'maracuya', martes: 'te-durazno', 'miércoles': 'naranja', jueves: 'pepino-menta', viernes: 'maracuya', 'sábado': 'limonada', domingo: 'limonada' }
 
 export const WEEK_FLAN = new Set(['miércoles', 'sábado', 'domingo'])
 
@@ -254,10 +260,10 @@ export type Dish = { name: string; price: number; desc: string; tags: [string, s
 export const menuData: Record<string, Dish[]> = {
   entrantes: [
     { name: 'Sopa del día', price: P(5), desc: 'Caldo casero de temporada con verduras y hierbas frescas.', tags: [] },
-    { name: 'Ensalada de rúcula', price: P(4), desc: 'Rúcula, parmesano, tomates asados y vinagreta de limón.', tags: [['Vegetariano', 'green']] },
-    { name: 'Pan rústico a la brasa', price: P(3), desc: 'Masa madre tostada al carbón con mantequilla de hierbas.', tags: [['Vegetariano', 'green']] },
-    { name: 'Alitas ahumadas', price: P(6), desc: 'Ahumadas despacio y glaseadas, con salsa barbacoa de la casa.', tags: [['A la parrilla', 'ember']] },
-    { name: 'Queso a la parrilla', price: P(5), desc: 'Queso firme dorado en la brasa, con miel y tomillo.', tags: [['Vegetariano', 'green']] },
+    { name: 'Ensalada de rúcula', price: P(4), desc: 'Rúcula, parmesano, tomates frescos y vinagreta de limón.', tags: [['Vegetariano', 'green']] },
+    { name: 'Pan rústico a la brasa', price: P(3), desc: 'Rebanadas de masa madre tostadas al carbón, crujientes por fuera.', tags: [['Vegetariano', 'green']] },
+    { name: 'Alitas ahumadas', price: P(6), desc: 'Ahumadas despacio y doradas a la brasa, con hierbas y sal en escamas.', tags: [['A la parrilla', 'ember']] },
+    { name: 'Queso a la parrilla', price: P(5), desc: 'Queso firme dorado en la brasa, con hierbas frescas.', tags: [['Vegetariano', 'green']] },
     { name: 'Hongos al ajillo', price: P(5), desc: 'Champiñones salteados con ajo, perejil y un toque de vino blanco.', tags: [['Vegetariano', 'green']] },
   ],
   parrilla: [
@@ -265,13 +271,13 @@ export const menuData: Record<string, Dish[]> = {
     { name: 'Costilla ahumada 12 h', price: P(16), desc: 'Doce horas de humo suave y un último golpe de fuego. Se suelta con el tenedor.', tags: [['Especialidad', 'ember']] },
     { name: 'Ojo de bife', price: P(20), desc: 'Corte grueso y marmoleado, al punto que elijas, con sal en escamas.', tags: [['A la brasa', 'ember']] },
     { name: 'Pollo deshuesado al carbón', price: P(11), desc: 'Marinado con hierbas y limón, dorado al carbón hasta que la piel cruje.', tags: [] },
-    { name: 'Chorizo artesanal', price: P(6), desc: 'Chorizo de cerdo hecho en casa, a la parrilla, con pan y chimichurri.', tags: [] },
+    { name: 'Chorizo artesanal', price: P(6), desc: 'Chorizo de cerdo hecho en casa, a la parrilla, con sal en escamas.', tags: [] },
     { name: 'Pesca del día', price: P(14), desc: 'Pescado fresco a la plancha de hierro sobre las brasas, con mantequilla de limón.', tags: [] },
   ],
   principales: [
-    { name: 'Parrillada para compartir', price: P(28), desc: 'Entraña, costilla, pollo y chorizo sobre brasas. Para dos o tres personas.', tags: [['Para compartir', 'ember']] },
-    { name: 'Hamburguesa de la casa', price: P(10), desc: 'Res a la brasa, queso curado, cebolla caramelizada y papas rústicas.', tags: [] },
-    { name: 'Verduras al rescoldo', price: P(8), desc: 'Calabaza, berenjena y pimientos asados en brasa, con yogur de hierbas.', tags: [['Vegetariano', 'green']] },
+    { name: 'Parrillada para compartir', price: P(28), desc: 'Entraña, chorizo y verduras sobre brasas. Para dos o tres personas.', tags: [['Para compartir', 'ember']] },
+    { name: 'Hamburguesa de la casa', price: P(10), desc: 'Res a la brasa, queso fundido, tomate y lechuga en pan tostado.', tags: [] },
+    { name: 'Verduras al rescoldo', price: P(8), desc: 'Calabaza, berenjena y pimientos asados en brasa, con hierbas frescas.', tags: [['Vegetariano', 'green']] },
   ],
   postres: [
     { name: 'Flan de la casa', price: P(3), desc: 'Flan de vainilla con caramelo, suave y sedoso.', tags: [['De la casa', 'ember']] },
@@ -347,13 +353,13 @@ export const billData = [
 export type Almuerzo = { d: string; ent: string; sDet: string; pri: string; priDet: string; pos: string; posDet: string; beb: string; fin: boolean; precio: number }
 
 export const almuerzoData: Almuerzo[] = [
-  { d: 'domingo', ent: 'Crema de calabaza', sDet: 'Crema suave de calabaza asada con semillas tostadas.', pri: 'Costilla ahumada', priDet: 'Costilla de cerdo ahumada, papas rústicas y ensalada fresca.', pos: 'Flan de la casa', posDet: 'Con caramelo casero.', beb: 'Limonada de la casa', fin: true, precio: P(8) },
-  { d: 'lunes', ent: 'Sopa de verduras', sDet: 'Caldo ligero de verduras de temporada y hierbas.', pri: 'Pollo al carbón', priDet: 'Pollo deshuesado dorado al carbón, con puré y ensalada.', pos: 'Helado artesanal', posDet: 'Vainilla con caramelo salado.', beb: 'Refresco de maracuyá', fin: false, precio: P(7) },
-  { d: 'martes', ent: 'Sopa de tomate asado', sDet: 'Tomates asados a la brasa, albahaca y pan tostado.', pri: 'Entraña a la brasa', priDet: 'Entraña con chimichurri, papas rústicas y ensalada.', pos: 'Brownie tibio', posDet: 'Chocolate negro y nueces.', beb: 'Té helado de durazno', fin: false, precio: P(7) },
+  { d: 'domingo', ent: 'Crema de calabaza', sDet: 'Crema suave de calabaza asada con semillas tostadas.', pri: 'Costilla ahumada', priDet: 'Costilla ahumada despacio, con cebolla y pimiento asados.', pos: 'Flan de la casa', posDet: 'Con caramelo casero.', beb: 'Limonada de la casa', fin: true, precio: P(8) },
+  { d: 'lunes', ent: 'Sopa de verduras', sDet: 'Caldo ligero de verduras de temporada y hierbas.', pri: 'Pollo al carbón', priDet: 'Pollo deshuesado dorado al carbón, con verduras asadas y rúcula.', pos: 'Helado artesanal', posDet: 'Vainilla con caramelo salado.', beb: 'Refresco de maracuyá', fin: false, precio: P(7) },
+  { d: 'martes', ent: 'Sopa de tomate asado', sDet: 'Tomates asados a la brasa, albahaca y pan tostado.', pri: 'Entraña a la brasa', priDet: 'Entraña sellada a la brasa viva, con chimichurri.', pos: 'Brownie tibio', posDet: 'Chocolate negro y nueces.', beb: 'Té helado de durazno', fin: false, precio: P(7) },
   { d: 'miércoles', ent: 'Crema de champiñones', sDet: 'Crema espesa de champiñones y un toque de tomillo.', pri: 'Pesca del día', priDet: 'Pescado a la plancha con mantequilla de limón y verduras.', pos: 'Flan de la casa', posDet: 'Suave y cremoso, con caramelo casero.', beb: 'Jugo de naranja natural', fin: false, precio: P(7) },
-  { d: 'jueves', ent: 'Sopa de lentejas', sDet: 'Lentejas estofadas con verduras y especias suaves.', pri: 'Chorizo artesanal', priDet: 'Chorizo a la parrilla con pan, papas y chimichurri.', pos: 'Helado artesanal', posDet: 'Cremoso, hecho en casa.', beb: 'Agua de pepino y menta', fin: false, precio: P(7) },
-  { d: 'viernes', ent: 'Sopa de cebolla', sDet: 'Cebolla caramelizada con pan y queso gratinado.', pri: 'Verduras al rescoldo', priDet: 'Calabaza, berenjena y pimientos asados en brasa, con yogur de hierbas.', pos: 'Brownie tibio', posDet: 'Refrescante, para cerrar la semana.', beb: 'Refresco de maracuyá', fin: false, precio: P(7) },
-  { d: 'sábado', ent: 'Sopa de pollo y fideos', sDet: 'Caldo de pollo casero con fideos finos y hierbas.', pri: 'Ojo de bife', priDet: 'Corte a la brasa con papas rústicas y ensalada.', pos: 'Flan de la casa', posDet: 'Con caramelo de la casa.', beb: 'Limonada de la casa', fin: true, precio: P(8) },
+  { d: 'jueves', ent: 'Sopa de lentejas', sDet: 'Lentejas estofadas con verduras y especias suaves.', pri: 'Chorizo artesanal', priDet: 'Chorizo hecho en casa, a la parrilla, con sal en escamas.', pos: 'Helado artesanal', posDet: 'Cremoso, hecho en casa.', beb: 'Agua de pepino y menta', fin: false, precio: P(7) },
+  { d: 'viernes', ent: 'Sopa de cebolla', sDet: 'Cebolla caramelizada con pan y queso gratinado.', pri: 'Verduras al rescoldo', priDet: 'Calabaza, berenjena y pimientos asados en brasa, con hierbas frescas.', pos: 'Brownie tibio', posDet: 'Chocolate negro intenso, servido tibio.', beb: 'Refresco de maracuyá', fin: false, precio: P(7) },
+  { d: 'sábado', ent: 'Sopa de pollo y fideos', sDet: 'Caldo de pollo casero con fideos finos y hierbas.', pri: 'Ojo de bife', priDet: 'Corte grueso a la brasa, con sal en escamas.', pos: 'Flan de la casa', posDet: 'Con caramelo de la casa.', beb: 'Limonada de la casa', fin: true, precio: P(8) },
 ]
 
 export const carData = [
@@ -370,7 +376,7 @@ export const carEs: CarTxt[] = [
     ing: ['Ojo de bife', 'Sal en escamas', 'Papas rústicas', 'Chimichurri', 'Ensalada de hojas'] },
   { name: 'Costilla ahumada 12 h', meta: 'Para compartir', fire: 'Rescoldo · 12 h de humo',
     story: 'Doce horas de humo suave y un último golpe de fuego: tierna, lacada y lista para soltarse del hueso con solo el tenedor.',
-    ing: ['Costilla de cerdo', 'Glaseado de la casa', 'Pan rústico', 'Encurtidos', 'Salsa barbacoa'] },
+    ing: ['Costilla ahumada', 'Glaseado de la casa', 'Pan rústico', 'Encurtidos', 'Salsa barbacoa'] },
   { name: 'Entraña', meta: 'De la brasa', fire: 'Brasa viva · 3 min por lado',
     story: 'Un corte largo y de sabor profundo, marcado a fuego fuerte y cortado a contrafibra, con chimichurri recién hecho.',
     ing: ['Entraña', 'Chimichurri', 'Papas rústicas', 'Limón asado', 'Sal en escamas'] },
@@ -451,10 +457,10 @@ export type Content = {
   }
   zones: ZoneTxt[]
   carta: {
-    eyebrow: string; title: string; desc: string; lunchBadge: string; weekTitle: string; fromPre: string; perPersonFull: string
-    soupOfDay: string; tagToday: string; tagWeekend: string; sideSegundo: string; sidePostre: string; sideRefresco: string
-    refrescoDetail: string; fullMenu: string; lunchIncludes: string; perPerson: string; servedNote: string
-    orderLunch: string; lunchOnlyToday: string; availOnPre: string; loginToOrder: string; lunchItemPre: string; nightNote: string
+    title: string; desc: string; weekTitle: string;
+    soupOfDay: string; sideSegundo: string; sidePostre: string;
+    fullMenu: string; lunchIncludes: string; perPerson: string; servedNote: string
+    orderLunch: string; loginToOrder: string; lunchItemPre: string; nightNote: string
     alaCarta: string; addToOrder: string
   }
   dayCap: Record<string, string>
@@ -507,7 +513,7 @@ export const CONTENT: Record<DemoLang, Content> = {
       oneTabPre: 'Todos los de tu mesa pagan en ', oneTabBold: 'una sola cuenta', oneTabSuf: '. Cada quien pide lo suyo con este número.', notePh: 'Nota: sin cebolla, sin picante…', total: 'Total', confirmOrder: 'Confirmar pedido',
     },
     home: {
-      openBadge: 'Abierto hoy · 13:00 – 23:30', heroTitle: 'Cocina de fuego, mesa de encuentro.', heroDesc: 'Almuerzos caseros que cambian cada día y parrillas al carbón por la noche. Cocina de fuego, coctelería y bebidas naturales. Abierto también sábados y domingos.',
+      openBadge: 'Abierto hoy', heroTitle: 'Cocina de fuego, mesa de encuentro.', heroDesc: 'Almuerzos caseros que cambian cada día y parrillas al carbón por la noche. Cocina de fuego, coctelería y bebidas naturales. Abierto también sábados y domingos.',
       qFecha: 'Fecha', qComensales: 'Comensales', qHora: 'Hora', searchTable: 'Buscar mesa',
       addr: 'Av. Central 200, piso 8', sigEyebrow: 'De la brasa', sigTitle: 'Platos que definen la casa', seeFullMenu: 'Ver la carta completa →', whatItHas: 'Lo que lleva',
       hoursTitle: 'Horarios', alwaysTitle: 'Siempre a la mesa', alwaysDesc: 'Cocina abierta todos los días. Reserva en segundos o pide la cuenta con un código QR desde tu mesa.', whereTitle: 'Dónde', reserveNow: 'Reservar ahora',
@@ -526,11 +532,11 @@ export const CONTENT: Record<DemoLang, Content> = {
     },
     zones: zonesData,
     carta: {
-      eyebrow: 'Carta', title: 'Cocina de fuego', desc: 'Cocina de siempre — a la brasa y al fuego lento. Almuerzo casero cada día y la carta completa por las noches.',
-      lunchBadge: 'Almuerzo · 12:00 a 15:00', weekTitle: 'Menú de la semana', fromPre: 'Desde ', perPersonFull: 'por persona · sopa, segundo, postre y refresco',
-      soupOfDay: 'Sopa del día', tagToday: 'Hoy', tagWeekend: 'Fin de semana · Especial', sideSegundo: 'Segundo', sidePostre: 'Postre', sideRefresco: 'Refresco', refrescoDetail: 'Bebida natural de la casa.',
-      fullMenu: 'Menú completo', lunchIncludes: 'El almuerzo incluye', perPerson: 'por persona', servedNote: 'Servido de 12:00 a 15:00, todos los días.', orderLunch: 'Pedir este almuerzo', lunchOnlyToday: 'Solo puedes pedir el almuerzo del día en curso',
-      availOnPre: 'Disponible el ', loginToOrder: 'Inicia sesión para pedir', lunchItemPre: 'Almuerzo · ', nightNote: 'Por las noches servimos la carta completa a la brasa y al carbón.', alaCarta: 'A la carta · todas las noches', addToOrder: 'Agregar al pedido',
+      title: 'Cocina de fuego', desc: 'Cocina de siempre — a la brasa y al fuego lento. Almuerzo casero cada día y la carta completa por las noches.',
+      weekTitle: 'Menú de la semana',
+      soupOfDay: 'Sopa del día', sideSegundo: 'Segundo', sidePostre: 'Postre',
+      fullMenu: 'Menú completo', lunchIncludes: 'El almuerzo incluye', perPerson: 'por persona', servedNote: 'Servido de 12:00 a 15:00, todos los días.', orderLunch: 'Pedir este almuerzo',
+      loginToOrder: 'Inicia sesión para pedir', lunchItemPre: 'Almuerzo · ', nightNote: 'Por las noches servimos la carta completa a la brasa y al carbón.', alaCarta: 'A la carta · todas las noches', addToOrder: 'Agregar al pedido',
     },
     dayCap: dayCap,
     menuCats: menuCatDefs.map(([, l]) => l),
@@ -580,7 +586,7 @@ export const CONTENT: Record<DemoLang, Content> = {
       oneTabPre: 'Everyone at your table pays on ', oneTabBold: 'a single tab', oneTabSuf: '. Each person orders their own with this number.', notePh: 'Note: no onion, not spicy…', total: 'Total', confirmOrder: 'Confirm order',
     },
     home: {
-      openBadge: 'Open today · 1:00 PM – 11:30 PM', heroTitle: 'Cooked over fire, shared at one table.', heroDesc: 'Homestyle lunches that change every day and charcoal grills at night. Fire cooking, craft cocktails and natural drinks. Open weekends too.',
+      openBadge: 'Open today', heroTitle: 'Cooked over fire, shared at one table.', heroDesc: 'Homestyle lunches that change every day and charcoal grills at night. Fire cooking, craft cocktails and natural drinks. Open weekends too.',
       qFecha: 'Date', qComensales: 'Guests', qHora: 'Time', searchTable: 'Find a table',
       addr: '200 Market Street, Suite 8', sigEyebrow: 'From the grill', sigTitle: 'Dishes that define the house', seeFullMenu: 'See the full menu →', whatItHas: "What's in it",
       hoursTitle: 'Hours', alwaysTitle: 'Always a seat for you', alwaysDesc: 'Kitchen open every day. Reserve in seconds or request the bill with a QR code right from your table.', whereTitle: 'Where', reserveNow: 'Reserve now',
@@ -604,11 +610,11 @@ export const CONTENT: Record<DemoLang, Content> = {
       { name: 'Private room', note: 'Large table for groups and events' },
     ],
     carta: {
-      eyebrow: 'Menu', title: 'Fire cooking', desc: 'Timeless cooking — grilled and slow-cooked over fire. Homestyle lunch every day and the full menu at night.',
-      lunchBadge: 'Lunch · 12:00 to 15:00', weekTitle: 'Menu of the week', fromPre: 'From ', perPersonFull: 'per person · soup, main, dessert and a drink',
-      soupOfDay: 'Soup of the day', tagToday: 'Today', tagWeekend: 'Weekend · Special', sideSegundo: 'Main', sidePostre: 'Dessert', sideRefresco: 'Drink', refrescoDetail: 'House natural drink.',
-      fullMenu: 'Full menu', lunchIncludes: 'The lunch includes', perPerson: 'per person', servedNote: 'Served from 12:00 to 15:00, every day.', orderLunch: 'Order this lunch', lunchOnlyToday: "You can only order the current day's lunch",
-      availOnPre: 'Available on ', loginToOrder: 'Sign in to order', lunchItemPre: 'Lunch · ', nightNote: 'At night we serve the full menu grilled and over charcoal.', alaCarta: 'À la carte · every night', addToOrder: 'Add to order',
+      title: 'Fire cooking', desc: 'Timeless cooking — grilled and slow-cooked over fire. Homestyle lunch every day and the full menu at night.',
+      weekTitle: 'Weekly menu',
+      soupOfDay: 'Soup of the day', sideSegundo: 'Main', sidePostre: 'Dessert',
+      fullMenu: 'Full menu', lunchIncludes: 'The lunch includes', perPerson: 'per person', servedNote: 'Served from 12:00 to 15:00, every day.', orderLunch: 'Order this lunch',
+      loginToOrder: 'Sign in to order', lunchItemPre: 'Lunch · ', nightNote: 'At night we serve the full menu grilled and over charcoal.', alaCarta: 'À la carte · every night', addToOrder: 'Add to order',
     },
     dayCap: { domingo: 'Sunday', lunes: 'Monday', martes: 'Tuesday', 'miércoles': 'Wednesday', jueves: 'Thursday', viernes: 'Friday', 'sábado': 'Saturday' },
     menuCats: ['Starters & soups', 'Cuts from the grill', 'House dishes', 'Desserts'],
@@ -616,10 +622,10 @@ export const CONTENT: Record<DemoLang, Content> = {
     menu: {
       entrantes: [
         { name: 'Soup of the day', desc: 'Homestyle seasonal broth with vegetables and fresh herbs.', tags: [] },
-        { name: 'Arugula salad', desc: 'Arugula, parmesan, roasted tomatoes and lemon vinaigrette.', tags: [['Vegetarian', 'green']] },
-        { name: 'Grilled rustic bread', desc: 'Sourdough toasted over charcoal with herb butter.', tags: [['Vegetarian', 'green']] },
-        { name: 'Smoked wings', desc: 'Slow-smoked and glazed, with house barbecue sauce.', tags: [['Grilled', 'ember']] },
-        { name: 'Grilled cheese', desc: 'Firm cheese seared over the coals, with honey and thyme.', tags: [['Vegetarian', 'green']] },
+        { name: 'Arugula salad', desc: 'Arugula, parmesan, fresh tomatoes and lemon vinaigrette.', tags: [['Vegetarian', 'green']] },
+        { name: 'Grilled rustic bread', desc: 'Sourdough slices toasted over charcoal, crisp on the outside.', tags: [['Vegetarian', 'green']] },
+        { name: 'Smoked wings', desc: 'Slow-smoked and browned over the coals, with herbs and flaky salt.', tags: [['Grilled', 'ember']] },
+        { name: 'Grilled halloumi', desc: 'Firm cheese seared over the coals, with fresh herbs.', tags: [['Vegetarian', 'green']] },
         { name: 'Garlic mushrooms', desc: 'Mushrooms sautéed with garlic, parsley and a splash of white wine.', tags: [['Vegetarian', 'green']] },
       ],
       parrilla: [
@@ -627,13 +633,13 @@ export const CONTENT: Record<DemoLang, Content> = {
         { name: '12-hour smoked rib', desc: 'Twelve hours of gentle smoke and a final blast of fire. Falls off the bone.', tags: [['Specialty', 'ember']] },
         { name: 'Ribeye', desc: 'Thick, well-marbled cut cooked to your liking, with flaky salt.', tags: [['Over the coals', 'ember']] },
         { name: 'Boneless charcoal chicken', desc: 'Marinated with herbs and lemon, golden over charcoal until the skin crackles.', tags: [] },
-        { name: 'House-made chorizo', desc: 'Pork chorizo made in house, grilled, with bread and chimichurri.', tags: [] },
+        { name: 'House-made chorizo', desc: 'Pork chorizo made in house, grilled, with flaky salt.', tags: [] },
         { name: 'Catch of the day', desc: 'Fresh fish on an iron griddle over the coals, with lemon butter.', tags: [] },
       ],
       principales: [
-        { name: 'Grill platter to share', desc: 'Skirt steak, rib, chicken and chorizo over the coals. For two or three.', tags: [['To share', 'ember']] },
-        { name: 'House burger', desc: 'Grilled beef, aged cheese, caramelized onion and rustic fries.', tags: [] },
-        { name: 'Coal-roasted vegetables', desc: 'Squash, eggplant and peppers roasted in the embers, with herb yogurt.', tags: [['Vegetarian', 'green']] },
+        { name: 'Grill platter to share', desc: 'Skirt steak, chorizo and vegetables over the coals. For two or three.', tags: [['To share', 'ember']] },
+        { name: 'House burger', desc: 'Grilled beef, melted cheese, tomato and lettuce on a toasted bun.', tags: [] },
+        { name: 'Coal-roasted vegetables', desc: 'Squash, eggplant and peppers roasted in the embers, with fresh herbs.', tags: [['Vegetarian', 'green']] },
       ],
       postres: [
         { name: 'House flan', desc: 'Vanilla flan with caramel, soft and silky.', tags: [['House', 'ember']] },
@@ -684,17 +690,17 @@ export const CONTENT: Record<DemoLang, Content> = {
       ],
     },
     alm: [
-      { ent: 'Pumpkin cream', sDet: 'Smooth roasted pumpkin cream with toasted seeds.', pri: 'Smoked rib', priDet: 'Smoked pork rib, rustic potatoes and a fresh salad.', pos: 'House flan', posDet: 'With homemade caramel.', beb: 'House lemonade' },
-      { ent: 'Vegetable soup', sDet: 'Light broth of seasonal vegetables and herbs.', pri: 'Charcoal chicken', priDet: 'Boneless chicken golden over charcoal, with mash and salad.', pos: 'Artisan ice cream', posDet: 'Vanilla with salted caramel.', beb: 'Passion fruit cooler' },
-      { ent: 'Roasted tomato soup', sDet: 'Tomatoes roasted over the coals, basil and toasted bread.', pri: 'Grilled skirt steak', priDet: 'Skirt steak with chimichurri, rustic potatoes and salad.', pos: 'Warm brownie', posDet: 'Dark chocolate and walnuts.', beb: 'Peach iced tea' },
+      { ent: 'Pumpkin cream', sDet: 'Smooth roasted pumpkin cream with toasted seeds.', pri: 'Smoked rib', priDet: 'Slow-smoked rib with roasted onion and pepper.', pos: 'House flan', posDet: 'With homemade caramel.', beb: 'House lemonade' },
+      { ent: 'Vegetable soup', sDet: 'Light broth of seasonal vegetables and herbs.', pri: 'Charcoal chicken', priDet: 'Boneless chicken golden over charcoal, with roasted vegetables and arugula.', pos: 'Artisan ice cream', posDet: 'Vanilla with salted caramel.', beb: 'Passion fruit cooler' },
+      { ent: 'Roasted tomato soup', sDet: 'Tomatoes roasted over the coals, basil and toasted bread.', pri: 'Grilled skirt steak', priDet: 'Skirt steak seared over live coals, with chimichurri.', pos: 'Warm brownie', posDet: 'Dark chocolate and walnuts.', beb: 'Peach iced tea' },
       { ent: 'Mushroom cream', sDet: 'Thick mushroom cream with a hint of thyme.', pri: 'Catch of the day', priDet: 'Griddled fish with lemon butter and vegetables.', pos: 'House flan', posDet: 'Soft and creamy, with homemade caramel.', beb: 'Fresh orange juice' },
-      { ent: 'Lentil soup', sDet: 'Stewed lentils with vegetables and mild spices.', pri: 'House-made chorizo', priDet: 'Grilled chorizo with bread, potatoes and chimichurri.', pos: 'Artisan ice cream', posDet: 'Creamy, made in house.', beb: 'Cucumber & mint water' },
-      { ent: 'Onion soup', sDet: 'Caramelized onion with bread and melted cheese.', pri: 'Embers-roasted vegetables', priDet: 'Squash, eggplant and peppers roasted over the coals, with herb yogurt.', pos: 'Warm brownie', posDet: 'Refreshing, to close out the week.', beb: 'Passion fruit cooler' },
-      { ent: 'Chicken noodle soup', sDet: 'Homemade chicken broth with fine noodles and herbs.', pri: 'Ribeye', priDet: 'Grilled cut with rustic potatoes and salad.', pos: 'House flan', posDet: 'With house caramel.', beb: 'House lemonade' },
+      { ent: 'Lentil soup', sDet: 'Stewed lentils with vegetables and mild spices.', pri: 'House-made chorizo', priDet: 'House-made chorizo, grilled, with flaky salt.', pos: 'Artisan ice cream', posDet: 'Creamy, made in house.', beb: 'Cucumber & mint water' },
+      { ent: 'Onion soup', sDet: 'Caramelized onion with bread and melted cheese.', pri: 'Coal-roasted vegetables', priDet: 'Squash, eggplant and peppers roasted over the coals, with fresh herbs.', pos: 'Warm brownie', posDet: 'Deep dark chocolate, served warm.', beb: 'Passion fruit cooler' },
+      { ent: 'Chicken noodle soup', sDet: 'Homemade chicken broth with fine noodles and herbs.', pri: 'Ribeye', priDet: 'Thick cut grilled over the coals, with flaky salt.', pos: 'House flan', posDet: 'With house caramel.', beb: 'House lemonade' },
     ],
     car: [
       { name: 'Ribeye', meta: 'Signature dish', fire: 'Live coals · 4 min per side', story: 'A thick, well-marbled cut seared over live coals and rested before serving: dark crust, juicy center and flaky salt.', ing: ['Ribeye', 'Flaky salt', 'Rustic potatoes', 'Chimichurri', 'Leaf salad'] },
-      { name: '12-hour smoked rib', meta: 'To share', fire: 'Embers · 12 h of smoke', story: 'Twelve hours of gentle smoke and a final blast of fire: tender, lacquered and ready to slip off the bone with just a fork.', ing: ['Pork rib', 'House glaze', 'Rustic bread', 'Pickles', 'Barbecue sauce'] },
+      { name: '12-hour smoked rib', meta: 'To share', fire: 'Embers · 12 h of smoke', story: 'Twelve hours of gentle smoke and a final blast of fire: tender, lacquered and ready to slip off the bone with just a fork.', ing: ['Smoked rib', 'House glaze', 'Rustic bread', 'Pickles', 'Barbecue sauce'] },
       { name: 'Skirt steak', meta: 'From the grill', fire: 'Live coals · 3 min per side', story: 'A long, deeply flavored cut, seared hard and sliced against the grain, with freshly made chimichurri.', ing: ['Skirt steak', 'Chimichurri', 'Rustic potatoes', 'Grilled lemon', 'Flaky salt'] },
       { name: 'Boneless charcoal chicken', meta: 'From the grill', fire: 'Medium coals · 12 min per side', story: 'Chicken marinated in herbs and lemon, flattened and browned over charcoal until the skin crackles and the inside stays juicy.', ing: ['Boneless chicken', 'Herbs & lemon', 'Golden potatoes', 'Fresh salad', 'Chili salsa'] },
       { name: 'Catch of the day', meta: 'Seasonal', fire: 'Medium coals · 5 min per side', story: 'Whatever arrives fresh that morning, on an iron griddle over the coals and finished with lemon butter.', ing: ['Fresh fish', 'Lemon butter', 'Roasted vegetables', 'Grilled lemon', 'Fresh herbs'] },

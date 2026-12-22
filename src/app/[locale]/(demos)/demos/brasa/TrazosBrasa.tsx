@@ -31,11 +31,6 @@ function Draw({ vb, sw, round, className, style, children, preserve }: P & { vb:
   )
 }
 
-/** br-trazo-tiza-subrayado — subrayado de tiza del día de hoy (menú de la semana). */
-export const TizaSubrayado = (p: P) => (
-  <Draw vb="0 0 320 24" sw={3} round preserve="none" {...p}><path d="M3 18c40-2 70-8 104-7 40 1 62 4 98 1 35-3 73-1 112-7" pathLength={1} /></Draw>
-)
-
 const ONDA_1 = 'M0 60c180 80 280-70 480 0s330 40 480-10 280-20 480 10 M0 90c200 65 300-45 500 0s300 35 460-5 300-5 480 10 M0 120c200 40 300-20 500 5s300 25 460 0 300 5 480 0'
 const ONDA_2 = 'M0 80c140-65 300 55 480 0s310-55 480 0 300 45 480-5 M0 105c180-45 300 40 480 0s320-35 480 0 300 30 480-5 M0 130c160-25 300 20 480 0s320-15 480 0 300 15 480-5'
 /** br-onda-humo-1 / br-onda-humo-2 — separadores de humo (1440×200, trazo 2). */

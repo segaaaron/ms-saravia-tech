@@ -12,7 +12,7 @@ import type { CardCtl, CardText } from './CardScene'
 import { qrMatrix } from './qr'
 import { PIcon, hasPIcon } from '../pulse-landing/pulseIcons'
 import PulseMark from '../pulse-landing/PulseMark'
-import { PLAN_LABEL, PLAN_PRICE, type Plan } from '../pulse-dashboard/data'
+import { CLS, INITIAL_CLASSES, PLAN_LABEL, PLAN_PRICE, clubClock, type Plan } from '../pulse-dashboard/data'
 
 const GlbStage = dynamic(() => import('../_fx/GlbStage'), { ssr: false })
 const CardScene = dynamic(() => import('./CardScene'), { ssr: false })
@@ -79,15 +79,13 @@ function Qr({ text, state = 'idle' }: { text: string; state?: 'idle' | 'scan' | 
 }
 
 /* ---- datos (lógica, nombres propios, cifras) ---- */
-const CLASS_STATS = [
-  { coach: 'Nadia', time: '07:00', cap: 20, taken: 14 },
-  { coach: 'Bruno', time: '08:30', cap: 24, taken: 22 },
-  { coach: 'Elena', time: '12:00', cap: 16, taken: 16 },
-  { coach: 'Mora', time: '18:00', cap: 18, taken: 10 },
-  { coach: 'Iván', time: '19:00', cap: 20, taken: 17 },
-  { coach: 'Leo', time: '20:30', cap: 14, taken: 6 },
-]
-const minsOf = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))
+/* Misma agenda que el panel del personal (`INITIAL_CLASSES`); `n` indexa los textos `t.classes` y `t.rooms`. `dow`: 0 = lunes. */
+const CLASS_KEYS = ['hiit', 'spin', 'func', 'yoga', 'str', 'box']
+const classesOn = (dow: number) => INITIAL_CLASSES.filter((c) => c.day === dow).sort((a, b) => a.start - b.start)
+  .map((c) => ({ n: CLASS_KEYS.indexOf(c.k), coach: c.coach, start: c.start, time: hhmm(c.start), cap: CLS[c.k].cap, taken: c.taken }))
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+const dowOf = (d: Date) => (d.getDay() + 6) % 7
+const minsNow = (d: Date) => d.getHours() * 60 + d.getMinutes()
 // ponytail: la rutina de hoy vive en el cliente; en un producto real llega de la API del coach.
 const EX = [
   { reps: 8, kg: 60, sets: 4 }, { reps: 10, kg: 50, sets: 4 }, { reps: 8, kg: 35, sets: 4 }, { reps: 8, kg: 72, sets: 3 },
@@ -98,13 +96,13 @@ const FAT = [21.8, 21.5, 21.2, 20.9, 20.6, 20.1, 19.8, 19.6, 19.2, 18.9, 18.6, 1
 const MUSCLE = [33.1, 33.2, 33.4, 33.5, 33.7, 33.8, 34.0, 34.1, 34.3, 34.4, 34.6, 34.8]
 const MEMBER_NO = '0042'
 const CARDS = [{ brand: 'Visa', last: '4821', exp: '09/28' }, { brand: 'Mastercard', last: '1174', exp: '03/29' }] // ficticias: nunca se piden números
-const FAIL_ONCE = 4 // demo del estado «error al reservar»: la clase de las 19:00 falla la primera vez
+const FAIL_ONCE = 4 // demo del estado «error al reservar»: «Fuerza total» falla la primera vez
 
 const T = {
   es: {
     gym: 'Gimnasio Norte', venue: 'Sede', site: 'Gimnasio Norte · Centro · abierto hasta 22:00', socio: 'Socio', planName: (p: string) => `Plan ${p}`, close: 'Cerrar', unread: 'sin leer', pickPlan: 'Elige tu plan', pickCard: 'Elige cómo pagar', current: 'Actual', invoice: 'Factura',
     nav: ['Inicio', 'Clases', 'Mi rutina', 'Mis pagos'], navS: ['Inicio', 'Clases', 'Rutina', 'Pagos'], navLabel: 'Principal', logout: 'Cerrar sesión',
-    hi: 'Hola, Sofía', since: 'Socia desde abr 2026', name: 'SOFÍA MARÍN',
+    hi: 'Hola, Sofía', since: 'Socia desde sep 2026', name: 'SOFÍA MARÍN',
     flip: 'Voltear tarjeta', flipHint: 'Toca la tarjeta para ver tu QR', cardAlt: 'Tarjeta de socio PULSE',
     turnstile: 'Pasar por el torniquete', again: 'Repetir check-in', checkin: 'Check-in', offline: 'Tu QR funciona sin conexión', offlineNow: 'Sin conexión: tu QR sigue funcionando',
     streak: 'Racha', days: 'días', streakNote: 'Completa tu rutina y se marca el día de hoy', streakDone: 'Hoy marcado · tu mejor marca', dayL: ['D', 'L', 'M', 'X', 'J', 'V', 'S'], discOn: 'entrenado', discOff: 'sin entrenar', discToday: 'hoy',
@@ -127,7 +125,7 @@ const T = {
   en: {
     gym: 'North Gym', venue: 'Location', site: 'North Gym · Downtown · open until 10 pm', socio: 'Member', planName: (p: string) => `${p} Plan`, close: 'Close', unread: 'unread', pickPlan: 'Choose your plan', pickCard: 'Choose how to pay', current: 'Current', invoice: 'Invoice',
     nav: ['Home', 'Classes', 'My workout', 'My payments'], navS: ['Home', 'Classes', 'Workout', 'Payments'], navLabel: 'Main', logout: 'Sign out',
-    hi: 'Hi, Sofía', since: 'Member since Apr 2026', name: 'SOFÍA MARÍN',
+    hi: 'Hi, Sofía', since: 'Member since Sep 2026', name: 'SOFÍA MARÍN',
     flip: 'Flip card', flipHint: 'Tap the card to see your QR', cardAlt: 'PULSE member card',
     turnstile: 'Walk through the turnstile', again: 'Check in again', checkin: 'Check-in', offline: 'Your QR works offline', offlineNow: 'Offline: your QR still works',
     streak: 'Streak', days: 'days', streakNote: 'Finish your workout to check off today', streakDone: 'Today checked off · your best yet', dayL: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], discOn: 'trained', discOff: 'rest', discToday: 'today',
@@ -175,21 +173,23 @@ export default function PulseSocioClient({ lang }: { lang: DemoLang }) {
   const [editing, setEditing] = useState(false)
   const [flip, setFlip] = useState(false)
   const [ci, setCi] = useState<'idle' | 'scan' | 'ok'>('idle')
+  const [ciAt, setCiAt] = useState('')
   const [online, setOnline] = useState(true)
   const [day, setDay] = useState(0)
   const [bk, setBk] = useState<Record<string, Book>>({})
-  const [nx, setNx] = useState({ d: 0, i: 3 }) // la reserva de muestra: siempre la próxima clase real
+  const [nx, setNx] = useState({ d: 0, i: 3 }) // la reserva de muestra: la próxima clase según el reloj del club
   const failed = useRef(false)
   const [dl, setDl] = useState<number | null>(null)
   const [aforo, setAforo] = useState(147)
   const [today, setToday] = useState<Date | null>(null) // la fecha real se fija en el cliente: sin desajuste de hidratación
   useEffect(() => {
-    const now = new Date(), i = CLASS_STATS.findIndex((c) => minsOf(c.time) > now.getHours() * 60 + now.getMinutes())
+    const now = clubClock(), i = classesOn(dowOf(now)).findIndex((c) => c.start > minsNow(now))
     const n = i < 0 ? { d: 1, i: 0 } : { d: 0, i }
     setToday(now); setNx(n); setDay(n.d); setBk({ [`${n.d}-${n.i}`]: 'booked' })
   }, [])
-  const isPast = (d: number, i: number) => !!today && d === 0 && minsOf(CLASS_STATS[i].time) <= today.getHours() * 60 + today.getMinutes()
-  const nxKey = `${nx.d}-${nx.i}`, nxC = CLASS_STATS[nx.i], nxTime = `${nx.d ? `${t.tomorrow} ` : ''}${nxC.time}`
+  const classesFor = (d: number) => classesOn(((today ? dowOf(today) : 0) + d) % 7)
+  const isPast = (d: number, i: number) => !!today && d === 0 && classesFor(0)[i].start <= minsNow(today)
+  const nxKey = `${nx.d}-${nx.i}`, nxC = classesFor(nx.d)[nx.i], nxTime = `${nx.d ? `${t.tomorrow} ` : ''}${nxC.time}`
   const [plan, setPlan] = useState<Plan>('Elite')
   const [card, setCard] = useState(0)
   const [dialog, setDialog] = useState<'plan' | 'card' | null>(null)
@@ -223,13 +223,11 @@ export default function PulseSocioClient({ lang }: { lang: DemoLang }) {
   const showSummary = complete && !editing
   const toggle = (e: number, s: number) => { setSets((p) => p.map((r, i) => (i === e ? r.map((v, j) => (j === s ? !v : v)) : r))); setEditing(false) }
 
-  // Aforo por día: hoy exacto; otros días varían de forma determinista.
-  const classesFor = (d: number) => CLASS_STATS.map((c, i) => ({ ...c, taken: d === 0 ? c.taken : Math.max(2, Math.min(c.cap, c.taken + ((d * 5 + i * 3) % 7) - 3)) }))
   const cls = classesFor(day)
 
   const checkIn = () => {
     setFlip(true); setCi('scan')
-    window.setTimeout(() => setCi('ok'), 1500)
+    window.setTimeout(() => { setCiAt(clubClock().toTimeString().slice(0, 5)); setCi('ok') }, 1500)
   }
 
   const bookClass = (i: number) => {
@@ -238,7 +236,7 @@ export default function PulseSocioClient({ lang }: { lang: DemoLang }) {
     if (c.taken >= c.cap) { setBk((p) => ({ ...p, [k]: 'wait' })); return }
     setBk((p) => ({ ...p, [k]: 'busy' }))
     window.setTimeout(() => {
-      if (i === FAIL_ONCE && !failed.current) { failed.current = true; setBk((p) => ({ ...p, [k]: 'error' })); return }
+      if (c.n === FAIL_ONCE && !failed.current) { failed.current = true; setBk((p) => ({ ...p, [k]: 'error' })); return }
       setBk((p) => ({ ...p, [k]: 'booked' }))
     }, 700)
   }
@@ -247,7 +245,7 @@ export default function PulseSocioClient({ lang }: { lang: DemoLang }) {
   const planName = t.planName(PLAN_LABEL[plan][lang === 'es' ? 1 : 0])
   const price = `$${PLAN_PRICE[plan]}`
   const notices: [string, string, string][] = [
-    ...(bk[nxKey] === 'booked' ? [['classes', `${t.next} · ${nxTime}`, `${t.classes[nx.i]} · ${t.rooms[nx.i]}`] as [string, string, string]] : []),
+    ...(bk[nxKey] === 'booked' ? [['classes', `${t.next} · ${nxTime}`, `${t.classes[nxC.n]} · ${t.rooms[nxC.n]}`] as [string, string, string]] : []),
     ['card', `${t.nextCharge} · ${t.nextDate}`, `${planName} · ${price}`],
     ['check', `${t.invoice} ${t.pays[0][3]} · ${t.paid}`, `${t.pays[0][1]} · ${t.pays[0][2]}`],
   ]
@@ -326,7 +324,7 @@ export default function PulseSocioClient({ lang }: { lang: DemoLang }) {
                   <div className="ps-ci">
                     <button type="button" className="ps-btn ps-btn-main" onClick={checkIn} disabled={ci === 'scan'}>{ci === 'ok' ? t.again : t.turnstile}</button>
                     <span className="ps-status ps-mono" role="status" aria-live="polite">
-                      {ci === 'ok' ? <><i className="ps-ok" />{t.checkin} 07:02 <Icon name="check" size={14} /></> : !online ? t.offlineNow : ci === 'scan' ? '…' : ''}
+                      {ci === 'ok' ? <><i className="ps-ok" />{t.checkin} {ciAt} <Icon name="check" size={14} /></> : !online ? t.offlineNow : ci === 'scan' ? '…' : ''}
                     </span>
                   </div>
                   <div className="ps-streak ps-surf">
@@ -397,13 +395,13 @@ export default function PulseSocioClient({ lang }: { lang: DemoLang }) {
                 <section className={`ps-col-c${live ? ' ps-in' : ''}`} style={{ ['--n' as string]: 2 }}>
                   <div className="ps-next ps-surf">
                     <span className="ps-kick">{t.next}</span>
-                    <div className="ps-next-t"><span className="ps-mono ps-time">{nxTime}</span><div><b>{t.classes[nx.i]}</b><small>{t.rooms[nx.i]} · {nxC.coach} · {t.min50}</small></div></div>
+                    <div className="ps-next-t"><span className="ps-mono ps-time">{nxTime}</span><div><b>{t.classes[nxC.n]}</b><small>{t.rooms[nxC.n]} · {nxC.coach} · {t.min50}</small></div></div>
                     <button type="button" className="ps-btn ps-btn-g" onClick={() => { setDay(nx.d); setView('clases') }}>{bk[nxKey] === 'booked' ? t.ticket : t.book}</button>
                   </div>
                   <div className="ps-today ps-surf">
                     <span className="ps-kick">{t.todayClub}</span>
-                    {classesFor(0).map((c, i) => ({ c, i })).slice(Math.min(3, nx.d ? 3 : nx.i)).slice(0, 3).map(({ c, i }) => (
-                      <div key={i} className="ps-mini"><span className="ps-mono">{c.time}</span><span className="ps-mn">{t.classes[i]}</span><span className="ps-mt"><Tube taken={c.taken} cap={c.cap} /><small>{isPast(0, i) ? t.over : t[level(c.taken, c.cap)]}</small></span></div>
+                    {classesFor(0).map((c, i) => ({ c, i })).slice(nx.d ? -3 : Math.min(nx.i, Math.max(0, classesFor(0).length - 3))).slice(0, 3).map(({ c, i }) => (
+                      <div key={i} className="ps-mini"><span className="ps-mono">{c.time}</span><span className="ps-mn">{t.classes[c.n]}</span><span className="ps-mt"><Tube taken={c.taken} cap={c.cap} /><small>{isPast(0, i) ? t.over : t[level(c.taken, c.cap)]}</small></span></div>
                     ))}
                   </div>
                   <div className="ps-gymline ps-surf">
@@ -440,9 +438,9 @@ export default function PulseSocioClient({ lang }: { lang: DemoLang }) {
                       <li key={i} className="ps-cl ps-surf" data-st={st ?? (full ? 'full' : 'open')}>
                         <div className="ps-cl-r">
                           <span className="ps-mono ps-time">{c.time}</span>
-                          <div className="ps-cl-n"><b>{t.classes[i]}</b><small>{t.rooms[i]} · {c.coach} · {t.min50}</small></div>
+                          <div className="ps-cl-n"><b>{t.classes[c.n]}</b><small>{t.rooms[c.n]} · {c.coach} · {t.min50}</small></div>
                           <div className="ps-cl-t"><Tube taken={Math.min(taken, c.cap)} cap={c.cap} /><small>{isPast(day, i) ? `${taken}/${c.cap}` : full ? t.full : `${level(taken, c.cap) === 'near' ? `${t.near} · ` : ''}${c.cap - taken} ${t.free}`}</small></div>
-                          {st === 'booked' ? <button type="button" className="ps-btn ps-btn-ok" onClick={() => unbook(i)} aria-label={`${t.cancel}: ${t.classes[i]}`}><Icon name="check" size={16} />{t.booked}</button>
+                          {st === 'booked' ? <button type="button" className="ps-btn ps-btn-ok" onClick={() => unbook(i)} aria-label={`${t.cancel}: ${t.classes[c.n]}`}><Icon name="check" size={16} />{t.booked}</button>
                             : st === 'wait' ? <button type="button" className="ps-btn ps-btn-w" disabled>{t.waitIn}</button>
                             : st === 'busy' ? <button type="button" className="ps-btn" disabled>{t.booking}</button>
                             : isPast(day, i) ? <button type="button" className="ps-btn ps-btn-g" disabled>{t.over}</button>
@@ -456,7 +454,7 @@ export default function PulseSocioClient({ lang }: { lang: DemoLang }) {
                               <div className="ps-qrbox s"><Qr text={`R-${MEMBER_NO}-${day}${i}${c.time.slice(0, 2)}`} /></div>
                               <div className="ps-tk-t">
                                 <span className="ps-kick">{t.ticketLbl}</span>
-                                <b>{t.classes[i]}</b>
+                                <b>{t.classes[c.n]}</b>
                                 <span className="ps-mono">{c.time} · {t.spot} {taken}</span>
                                 <button type="button" className="ps-lnk" onClick={() => unbook(i)} tabIndex={st === 'booked' ? 0 : -1}>{t.cancel}</button>
                               </div>

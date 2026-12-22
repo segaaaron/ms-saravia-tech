@@ -9,17 +9,15 @@ import type { DemoLang } from '../types'
 import { useFirstLoad } from './live'
 import { Icon } from './icons'
 import PulseMark from '../pulse-landing/PulseMark'
-import { INCOMING, INITIAL_CLASSES, MEMBERS, PAYMENTS, PLAN_LABEL, PLAN_PRICE, ROUTINES, ST_LABEL, CLS, ago, initials, type Bi, type Cls, type Member, type Pay, type Routine, type View } from './data'
+import { INCOMING, INITIAL_CLASSES, MEMBERS, PAYMENTS, PLAN_LABEL, PLAN_PRICE, ROUTINES, ST_LABEL, CLS, ago, clubClock as clock, initials, type Bi, type Cls, type Member, type Pay, type Routine, type View } from './data'
 import { AgendaView, ErrorBox, MembersView, PanelView, PaymentsView, RoutinesView, Skeleton, type S } from './Views'
 
 const NAV: [View, string, Bi][] = [['panel', 'layout-dashboard', ['Overview', 'Panel']], ['miembros', 'users', ['Members', 'Miembros']], ['agenda', 'calendar-days', ['Schedule', 'Agenda']], ['rutinas', 'dumbbell', ['Routines', 'Rutinas']], ['pagos', 'credit-card', ['Payments', 'Pagos']]]
 const TITLES: Record<View, Bi> = { panel: ['Control room', 'Sala de control'], miembros: ['Members', 'Miembros'], agenda: ['Class schedule', 'Agenda de clases'], rutinas: ['Routines', 'Rutinas'], pagos: ['Payments', 'Pagos'] }
 const ERR: Record<View, Bi> = { panel: ["We couldn't load today's overview", 'No pudimos cargar el panel de hoy'], miembros: ["We couldn't load the members", 'No pudimos cargar los miembros'], agenda: ["We couldn't load the schedule", 'No pudimos cargar la agenda'], rutinas: ["We couldn't load the routines", 'No pudimos cargar las rutinas'], pagos: ["We couldn't load today's payments", 'No pudimos cargar los pagos de hoy'] }
-const NOTIFS: [string, Bi, string][] = [['user-plus', ['New member: Valentina Ruiz', 'Nuevo socio: Valentina Ruiz'], '30'], ['alert-circle', ['Payment failed · Martín Gómez', 'Pago fallido · Martín Gómez'], '120'], ['calendar-check', ['Functional 12:00 is full', 'Funcional 12:00 llenó el cupo'], '180'], ['flame', ['Sofía Marín hit a 34-day streak', 'Sofía Marín alcanzó 34 días de racha'], '1440']]
+const NOTIFS: [string, Bi, string][] = [['user-plus', ['New member: Valentina Ruiz', 'Nuevo socio: Valentina Ruiz'], '30'], ['alert-circle', ['Payment failed · Martín Gómez', 'Pago fallido · Martín Gómez'], '120'], ['calendar-check', ['Functional 12:00 is full', 'Funcional 12:00 llenó el cupo'], '180'], ['flame', ['Camila Rossi hit a 48-day streak', 'Camila Rossi alcanzó 48 días de racha'], '1440']]
 const rnd = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1))
 const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-/* Los datos son de un día de club en marcha: fuera de 13:00–22:00 la demo se sitúa a las 13 h, para que reloj, cifras y gráfico cuenten lo mismo. */
-const clock = () => { const d = new Date(); if (d.getHours() < 13 || d.getHours() >= 22) d.setHours(13); return d }
 
 /* Hoja lateral o modal: Escape, foco al abrir, Tab se queda dentro y el foco vuelve al cerrar. */
 function Dialog({ label, onClose, className, closeLabel, children }: { label: string; onClose: () => void; className: string; closeLabel: string; children: React.ReactNode }) {
@@ -107,7 +105,7 @@ export default function PulseDashboardClient({ lang }: { lang: DemoLang }) {
       setClub((v) => Math.max(120, Math.min(190, v + rnd(-1, 3)))); setCheckins((v) => v + rnd(0, 3))
       const d = clock(); setNow(d); setSync(hm(d))
       setClasses((cs) => {
-        const open = cs.filter((c) => c.day === todayIdx)
+        const open = cs.filter((c) => c.day === todayIdx && c.start > d.getHours() * 60 + d.getMinutes()) // a una clase empezada ya no entran reservas
         const c = open[rnd(0, open.length - 1)]
         if (!c || Math.random() < 0.4) return cs
         return cs.map((x) => (x.id !== c.id ? x : x.taken < CLS[x.k].cap ? { ...x, taken: x.taken + 1 } : { ...x, wait: x.wait + 1 }))
@@ -249,8 +247,9 @@ export default function PulseDashboardClient({ lang }: { lang: DemoLang }) {
             <div className="pd-dots" role="img" aria-label={`${sheet.days.filter(Boolean).length}/7`}>{sheet.days.map((d, i) => <i key={i} className={d ? 'on' : ''} />)}</div>
             <div>
               <div className="pd-k" style={{ marginBottom: 8 }}>{t('Recent payments', 'Últimos pagos')}</div>
-              {payments.filter((p) => p.who === sheet.n && p.st === 'paid' && p.min === 0).map((p) => <div className="pd-row" key={p.id} style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}><span>{t(`${b(PLAN_LABEL[p.plan])} fee`, `Cuota ${b(PLAN_LABEL[p.plan])}`)} · {t('today', 'hoy')}</span><span className="pd-amt">${PLAN_PRICE[p.plan]}</span></div>)}
-              {['Dec', 'Nov', 'Oct'].map((m, i) => <div className="pd-row" key={m} style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}><span>{t(`${b(PLAN_LABEL[sheet.plan])} fee`, `Cuota ${b(PLAN_LABEL[sheet.plan])}`)} · 5 {es ? ['dic', 'nov', 'oct'][i] : m}</span><span className="pd-amt">${PLAN_PRICE[sheet.plan]}</span></div>)}
+              {payments.filter((p) => p.who === sheet.n && p.st === 'paid').map((p) => <div className="pd-row" key={p.id} style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}><span>{t(`${b(PLAN_LABEL[p.plan])} fee`, `Cuota ${b(PLAN_LABEL[p.plan])}`)} · {p.min < 1440 ? t('today', 'hoy') : ago(p.min, es)}</span><span className="pd-amt">${PLAN_PRICE[p.plan]}</span></div>)}
+              {/* un cobro de este mes en el libro (pagado, pendiente o fallido) es la cuota de diciembre; un socio nuevo aún no tiene meses anteriores */}
+              {['Dec', 'Nov', 'Oct'].map((m, i) => (sheet.st === 'new' || (i === 0 && payments.some((p) => p.who === sheet.n))) ? null : <div className="pd-row" key={m} style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}><span>{t(`${b(PLAN_LABEL[sheet.plan])} fee`, `Cuota ${b(PLAN_LABEL[sheet.plan])}`)} · 5 {es ? ['dic', 'nov', 'oct'][i] : m}</span><span className="pd-amt">${PLAN_PRICE[sheet.plan]}</span></div>)}
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 'auto' }}><button type="button" className="pd-btn solid" style={{ flex: 1 }} onClick={() => recordPayment(sheet)} disabled={charged.has(sheet.n) || payments.some((p) => p.who === sheet.n && retrying.has(p.id))}>{charged.has(sheet.n) ? <><Icon name="check" size={16} /> {t('Payment recorded', 'Cobro registrado')}</> : t('Record payment', 'Registrar cobro')}</button>
               <button type="button" className="pd-btn" onClick={() => s.contact(sheet.n)} aria-pressed={contacted.has(sheet.n)} disabled={contacted.has(sheet.n)}>{contacted.has(sheet.n) ? <><Icon name="check" size={16} /> {t('Sent', 'Enviado')}</> : t('Message', 'Mensaje')}</button></div>

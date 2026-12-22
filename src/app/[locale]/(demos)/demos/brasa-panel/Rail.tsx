@@ -12,7 +12,7 @@ import type { PanelCtx } from './useBrasaPanel'
 export default function Rail({ ctx }: { ctx: PanelCtx }) {
   const { es, loading, v } = ctx
   const L = BPL[es ? 'es' : 'en']
-  const live = v.recentOrders.filter(o => !o.done).length
+  const live = v.kpis[1].value // todas las comandas activas, no solo las 6 que caben en el riel
   /* ≤1100 px el riel pasa a ser una franja sobre el contenido: plegado por defecto para no empujarlo bajo el pliegue (en 390 ocupaba ~330 de 844 px). */
   const [narrow, setNarrow] = useState(false)
   const [open, setOpen] = useState(false)

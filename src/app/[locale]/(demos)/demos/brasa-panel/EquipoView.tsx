@@ -14,10 +14,10 @@ export default function EquipoView({ ctx }: { ctx: PanelCtx }) {
       <div className="bp-intro dg-lite"><Emo e="👥" /><div><b>{c.equipo.tocaIntro1}</b> {c.equipo.tocaIntro2}</div></div>
       <section className="dg-lite bp-pane bp-pane-m" aria-label={es ? 'Turnos de hoy' : "Today's shifts"}>
         <div className="bp-pane-h"><h3 className="serif">{es ? 'Turnos de hoy' : "Today's shifts"}</h3><span className="bp-mono bp-dim">12 — 24 h</span></div>
-        {v.teamList.map((p, i) => { const [a, b] = SHIFT[i % SHIFT.length]; return (
+        {v.teamList.map((p, i) => { const [a, b] = SHIFT[i % SHIFT.length]; const at = { left: `${((a - 12) / 12) * 100}%`, width: `${((b - a) / 12) * 100}%` }; return (
           <div key={p.email} className="bp-shift">
             <div className="bp-shift-p"><span className="bp-ini">{p.initial}</span><div><div className="bp-row-t">{p.name}</div><div className="bp-dim">{p.roleLabel}</div></div></div>
-            <div className="bp-shift-b" role="img" aria-label={`${a}:00 – ${b}:00`}><i style={{ left: `${((a - 12) / 12) * 100}%`, width: `${((b - a) / 12) * 100}%` }} /><span className="bp-mono bp-shift-t">{a}:00 – {b}:00</span></div>
+            <div className="bp-shift-b" role="img" aria-label={`${a}:00 – ${b}:00`}><i style={at} /><span className="bp-mono bp-shift-t" style={at}>{a}:00 – {b}:00</span></div>
           </div>
         ) })}
       </section>

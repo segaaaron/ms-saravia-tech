@@ -58,15 +58,15 @@ export type Content = {
   }
   mesero: {
     noOfrecer: string; sinServicios: string; sinServicios2: string
-    decisionIntro: string; preguntaComensal: string; servirListo: string; esperarTodo: string
+    decisionIntro: string; preguntaComensal: string; servirListo: string; under: string; esperarTodo: string
     holdMsg: string; servirYa: string
     servirListos: string; entregarRepartidor: string; entregarCliente: string
     cobrarMesa: string; cobrarPedido: string; cuentaMesa: string; totalPedido: string
-    dividido: string; ea: string; recoger: string; porCobrar: string; enPrep: string
+    each: (x: string) => string; attend: string; attendSub: string; attendNone: string; prep: string; prepSub: string; seat: (n: number) => string
     servida: string; entregada: string; cobrar: string; comoPaga: string; cancel: string
-    kindDelivery: string; kindTakeaway: string
-    servido: string; entregadoBadge: string; servirBadge: string; preparandoEn: string; enEstacion: string
-    chipReady: (n: number) => string; chipKitchen: (n: number) => string; chipServed: (n: number) => string
+    kindTakeaway: string; serve: string; serveAria: (d: string) => string
+    said: { served: (d: string, t: string) => string; servedAll: (t: string) => string; hold: (t: string) => string; now: (t: string) => string; paid: (t: string, x: string, m: string) => string }
+    st: Record<'served' | 'ready' | 'prep' | 'queue', string>; stN: Record<'served' | 'ready' | 'prep' | 'queue', (n: number) => string>
     countBar: (n: number) => string
   }
   reservas: { cliente: string; fechaHora: string; personas: string; mesa: string; codigo: string; empty: string }
@@ -177,15 +177,16 @@ export const CONTENT: Record<DemoLang, Content> = {
     },
     mesero: {
       noOfrecer: 'Avisos de carta', sinServicios: 'Sin servicios activos', sinServicios2: 'Aquí verás cada mesa: cuándo recogerla y cuándo cobrarla.',
-      decisionIntro: 'Hay platos listos y otros en cocina.', preguntaComensal: 'Pregunta al comensal:', servirListo: 'Servir lo listo ya', esperarTodo: 'Esperar a todo',
-      holdMsg: 'Esperando a que la cocina termine — sale todo junto', servirYa: 'servir ya →',
-      servirListos: 'Servir listos ✓', entregarRepartidor: 'Entregar al repartidor ✓', entregarCliente: 'Entregar al cliente ✓',
-      cobrarMesa: 'Cobrar mesa →', cobrarPedido: 'Cobrar pedido →', cuentaMesa: 'Cuenta de la mesa', totalPedido: 'Total del pedido',
-      dividido: 'dividido:', ea: 'c/u', recoger: 'Recoger y servir', porCobrar: 'Servida · por cobrar', enPrep: 'En preparación…',
-      servida: 'servida', entregada: 'entregada', cobrar: 'Cobrar', comoPaga: '¿cómo paga?', cancel: 'Cancelar',
-      kindDelivery: 'Sale con el repartidor a domicilio', kindTakeaway: 'El cliente lo recoge en el mostrador',
-      servido: 'servido', entregadoBadge: 'entregado ✓', servirBadge: 'servir ✓', preparandoEn: 'preparando ·', enEstacion: 'en',
-      chipReady: (n) => n + ' listo' + (n > 1 ? 's' : ''), chipKitchen: (n) => n + ' en cocina', chipServed: (n) => n + ' servido' + (n > 1 ? 's' : ''),
+      decisionIntro: 'Hay platos listos y otros en cocina.', preguntaComensal: 'Pregunta al comensal:', servirListo: 'Servir lo listo ya', under: 'a nombre de', esperarTodo: 'Esperar a todo',
+      holdMsg: 'Esperando a cocina: sale todo junto', servirYa: 'Servir ya',
+      servirListos: 'Servir listos', entregarRepartidor: 'Entregar al repartidor', entregarCliente: 'Entregar al cliente',
+      cobrarMesa: 'Cobrar mesa', cobrarPedido: 'Cobrar pedido', cuentaMesa: 'Cuenta de la mesa', totalPedido: 'Total del pedido',
+      each: (x) => x + ' por persona', attend: 'Para atender', attendSub: 'Servir o cobrar ahora', attendNone: 'Nada por servir ni cobrar en este momento.', prep: 'En preparación', prepSub: 'De la que más espera a la más reciente', seat: (n) => 'Asiento ' + n,
+      servida: 'Servida', entregada: 'Entregado', cobrar: 'Cobrar', comoPaga: '¿cómo paga?', cancel: 'Cancelar',
+      kindTakeaway: 'Para llevar, recoge en mostrador', serve: 'Servir', serveAria: (d) => 'Servir ' + d,
+      said: { served: (d, t) => `${t}: ${d}, servido`, servedAll: (t) => `${t}: servido lo que estaba listo`, hold: (t) => `${t}: sale todo junto`, now: (t) => `${t}: puedes servir lo listo`, paid: (t, x, m) => `${t}: ${x} cobrado, ${m}` },
+      st: { served: 'Servido', ready: 'Listo', prep: 'Preparando', queue: 'En cola' },
+      stN: { served: (n) => n + (n === 1 ? ' servido' : ' servidos'), ready: (n) => n + (n === 1 ? ' listo' : ' listos'), prep: (n) => n + ' preparando', queue: (n) => n + ' en cola' },
       countBar: (n) => n + (n === 1 ? ' bebida' : ' bebidas'),
     },
     reservas: { cliente: 'Cliente', fechaHora: 'Fecha · hora', personas: 'Personas', mesa: 'Mesa', codigo: 'Código', empty: 'No hay reservas registradas todavía.' },
@@ -194,7 +195,7 @@ export const CONTENT: Record<DemoLang, Content> = {
     equipo: { tocaIntro1: 'Toca a un integrante', tocaIntro2: 'para ver su desempeño del turno — cuánto cobró cada mesero, los tiempos de cocina del chef y las rondas de la barra.', desempenoHoy: 'desempeño de hoy', sinActividad: 'Sin actividad registrada hoy.' },
     histc: { intro1: 'Comandas que ya despachaste hoy.', recuperarWord: 'Recuperar', intro2: 'si marcaste una lista por error — vuelve a la línea de cocina en “En preparación”.', comandasDesp: 'Comandas despachadas', platosDesp: 'Platos despachados', esperaMedia: 'Espera media', coccionMedia: 'Cocción media', empty1: 'Aún no despachas platos hoy', empty2: 'Cada comanda que marques lista aparecerá aquí.', espero: 'esperó', coccion: 'cocción', platos: 'platos', recuperar: 'Recuperar' },
     histb: { intro1: 'Rondas que ya serviste hoy.', recuperarWord: 'Recuperar', intro2: 'si marcaste una lista por error — vuelve a la barra en “En preparación”.', rondasServ: 'Rondas servidas', bebidasServ: 'Bebidas servidas', prepMedia: 'Preparación media', empty1: 'Aún no sirves bebidas hoy', empty2: 'Cada ronda que marques lista aparecerá aquí.', bebidas: 'bebidas', recuperar: 'Recuperar' },
-    histm: { mesasCobradas: 'Mesas cobradas', cobrado: 'Cobrado', empty: 'Sin movimientos en tu turno', platos: 'Platos', bebidas: 'Bebidas', comensales: 'comensales' },
+    histm: { mesasCobradas: 'Cuentas cobradas', cobrado: 'Cobrado', empty: 'Sin movimientos en tu turno', platos: 'Platos', bebidas: 'Bebidas', comensales: 'comensales' },
     caja: {
       ventasCobradas: 'Ventas cobradas', tickets: 'Tickets', ticketProm: 'Ticket promedio', propina: 'Propina 10% est.',
       ventasMetodo: 'Ventas por método de pago', arqueoEfectivo: 'Arqueo de efectivo', fondoInicial: 'Fondo inicial (USD)', efectivoContado: 'Efectivo contado (USD)',
@@ -204,7 +205,7 @@ export const CONTENT: Record<DemoLang, Content> = {
       cortesHist: 'Cortes del historial', sinCortes: 'Aún no has hecho ningún corte de caja.', cerradoPor: 'Cerrado por', ticketsWord: 'tickets',
     },
     member: {
-      cobradoHoy: 'Cobrado hoy', mesasCobradas: 'Mesas cobradas', ticketProm: 'Ticket promedio', comensales: 'Comensales', platosEntregados: 'Platos entregados', cobrosTurno: 'Cobros del turno', items: 'ítems',
+      cobradoHoy: 'Cobrado hoy', mesasCobradas: 'Cuentas cobradas', ticketProm: 'Ticket promedio', comensales: 'Comensales', platosEntregados: 'Platos entregados', cobrosTurno: 'Cobros del turno', items: 'ítems',
       comandasDesp: 'Comandas despachadas', platosPrep: 'Platos preparados', coccionProm: 'Cocción promedio', esperaProm: 'Espera promedio', comandaLenta: 'Comanda más lenta', platosDespHead: 'Platos despachados · tiempo de cocción', espera: 'espera',
       rondasServ: 'Rondas servidas', bebidasPrep: 'Bebidas preparadas', prepProm: 'Preparación promedio', rondaLenta: 'Ronda más lenta', rondasHead: 'Rondas servidas · tiempo de preparación', bebidas: 'bebidas',
     },
@@ -294,15 +295,16 @@ export const CONTENT: Record<DemoLang, Content> = {
     },
     mesero: {
       noOfrecer: 'Menu alerts', sinServicios: 'No active checks', sinServicios2: 'Here you’ll see each table: when to pick it up and when to charge it.',
-      decisionIntro: 'Some dishes are ready and others are still in the kitchen.', preguntaComensal: 'Ask the guest:', servirListo: 'Serve what’s ready now', esperarTodo: 'Wait for everything',
-      holdMsg: 'Waiting for the kitchen to finish — it all goes out together', servirYa: 'serve now →',
-      servirListos: 'Serve ready ✓', entregarRepartidor: 'Hand to courier ✓', entregarCliente: 'Hand to guest ✓',
-      cobrarMesa: 'Charge table →', cobrarPedido: 'Charge order →', cuentaMesa: 'Table check', totalPedido: 'Order total',
-      dividido: 'split:', ea: 'ea.', recoger: 'Pick up and serve', porCobrar: 'Served · to charge', enPrep: 'In progress…',
-      servida: 'served', entregada: 'delivered', cobrar: 'Charge', comoPaga: 'how do they pay?', cancel: 'Cancel',
-      kindDelivery: 'Goes out with the courier for delivery', kindTakeaway: 'The guest picks it up at the counter',
-      servido: 'served', entregadoBadge: 'served ✓', servirBadge: 'serve ✓', preparandoEn: 'in progress ·', enEstacion: 'in',
-      chipReady: (n) => n + ' ready', chipKitchen: (n) => n + ' in kitchen', chipServed: (n) => n + ' served',
+      decisionIntro: 'Some dishes are ready and others are still in the kitchen.', preguntaComensal: 'Ask the guest:', servirListo: 'Serve ready now', under: 'under', esperarTodo: 'Wait for everything',
+      holdMsg: 'Waiting for the kitchen: it all goes out together', servirYa: 'Serve now',
+      servirListos: 'Serve ready', entregarRepartidor: 'Hand to courier', entregarCliente: 'Hand to guest',
+      cobrarMesa: 'Charge table', cobrarPedido: 'Charge order', cuentaMesa: 'Table check', totalPedido: 'Order total',
+      each: (x) => x + ' per person', attend: 'Needs you now', attendSub: 'Serve or charge', attendNone: 'Nothing to serve or charge right now.', prep: 'In progress', prepSub: 'Longest wait first', seat: (n) => 'Seat ' + n,
+      servida: 'Served', entregada: 'Delivered', cobrar: 'Charge', comoPaga: 'how do they pay?', cancel: 'Cancel',
+      kindTakeaway: 'Takeout, counter pickup', serve: 'Serve', serveAria: (d) => 'Serve ' + d,
+      said: { served: (d, t) => `${t}: ${d} served`, servedAll: (t) => `${t}: ready dishes served`, hold: (t) => `${t}: everything goes out together`, now: (t) => `${t}: you can serve what’s ready`, paid: (t, x, m) => `${t}: ${x} charged, ${m}` },
+      st: { served: 'Served', ready: 'Ready', prep: 'Preparing', queue: 'Queued' },
+      stN: { served: (n) => n + ' served', ready: (n) => n + ' ready', prep: (n) => n + ' preparing', queue: (n) => n + ' queued' },
       countBar: (n) => n + (n === 1 ? ' drink' : ' drinks'),
     },
     reservas: { cliente: 'Guest', fechaHora: 'Date · time', personas: 'Guests', mesa: 'Table', codigo: 'Code', empty: 'No reservations on file yet.' },
@@ -311,7 +313,7 @@ export const CONTENT: Record<DemoLang, Content> = {
     equipo: { tocaIntro1: 'Tap a team member', tocaIntro2: 'to see their shift performance — how much each server charged, the chef’s kitchen times and the bar rounds.', desempenoHoy: 'today’s performance', sinActividad: 'No activity logged today.' },
     histc: { intro1: 'Tickets you already fired today.', recuperarWord: 'Recover', intro2: 'if you marked one ready by mistake — it goes back to the kitchen line as “In progress”.', comandasDesp: 'Tickets fired', platosDesp: 'Dishes fired', esperaMedia: 'Avg wait', coccionMedia: 'Avg cook time', empty1: 'You haven’t fired any dishes today', empty2: 'Every ticket you mark ready will show up here.', espero: 'waited', coccion: 'cook', platos: 'dishes', recuperar: 'Recover' },
     histb: { intro1: 'Rounds you already served today.', recuperarWord: 'Recover', intro2: 'if you marked one ready by mistake — it goes back to the bar as “In progress”.', rondasServ: 'Rounds served', bebidasServ: 'Drinks served', prepMedia: 'Avg prep', empty1: 'You haven’t served any drinks today', empty2: 'Every round you mark ready will show up here.', bebidas: 'drinks', recuperar: 'Recover' },
-    histm: { mesasCobradas: 'Tables charged', cobrado: 'Charged', empty: 'No activity this shift', platos: 'Dishes', bebidas: 'Drinks', comensales: 'guests' },
+    histm: { mesasCobradas: 'Bills charged', cobrado: 'Charged', empty: 'No activity this shift', platos: 'Dishes', bebidas: 'Drinks', comensales: 'guests' },
     caja: {
       ventasCobradas: 'Sales charged', tickets: 'Tickets', ticketProm: 'Average ticket', propina: 'Est. 10% tip',
       ventasMetodo: 'Sales by payment method', arqueoEfectivo: 'Cash reconciliation', fondoInicial: 'Starting float (USD)', efectivoContado: 'Cash counted (USD)',
@@ -321,7 +323,7 @@ export const CONTENT: Record<DemoLang, Content> = {
       cortesHist: 'Close history', sinCortes: 'You haven’t done any cash close yet.', cerradoPor: 'Closed by', ticketsWord: 'tickets',
     },
     member: {
-      cobradoHoy: 'Charged today', mesasCobradas: 'Tables charged', ticketProm: 'Average ticket', comensales: 'Guests', platosEntregados: 'Dishes served', cobrosTurno: 'Shift charges', items: 'items',
+      cobradoHoy: 'Charged today', mesasCobradas: 'Bills charged', ticketProm: 'Average ticket', comensales: 'Guests', platosEntregados: 'Dishes served', cobrosTurno: 'Shift charges', items: 'items',
       comandasDesp: 'Tickets fired', platosPrep: 'Dishes prepared', coccionProm: 'Avg cook time', esperaProm: 'Avg wait', comandaLenta: 'Slowest ticket', platosDespHead: 'Dishes fired · cook time', espera: 'waited',
       rondasServ: 'Rounds served', bebidasPrep: 'Drinks prepared', prepProm: 'Avg prep', rondaLenta: 'Slowest round', rondasHead: 'Rounds served · prep time', bebidas: 'drinks',
     },
@@ -411,7 +413,7 @@ export const ORDER: string[] = ['nuevo', 'preparando', 'listo', 'entregado']
 
 export let EN = false
 
-export const EN_NAMES: Record<string, string> = {"Sopa del día": "Soup of the day", "Ensalada de rúcula": "Arugula salad", "Pan rústico a la brasa": "Charcoal-grilled rustic bread", "Alitas ahumadas": "Smoked wings", "Queso a la parrilla": "Grilled cheese", "Hongos al ajillo": "Garlic mushrooms", "Entraña": "Skirt steak", "Costilla ahumada 12 h": "12-hour smoked ribs", "Ojo de bife": "Ribeye", "Pollo deshuesado al carbón": "Charcoal boneless chicken", "Chorizo artesanal": "Artisan chorizo", "Pesca del día": "Catch of the day", "Parrillada para compartir": "Grill platter to share", "Hamburguesa de la casa": "House burger", "Verduras al rescoldo": "Embers-roasted vegetables", "Flan de la casa": "House flan", "Helado artesanal": "Artisan ice cream", "Brownie tibio": "Warm brownie", "Old Fashioned": "Old Fashioned", "Brisa de playa": "Beach Breeze", "Cuba Libre": "Cuba Libre", "Piña Colada": "Piña Colada", "Tequila Sunrise": "Tequila Sunrise", "Daiquiri de fresa": "Strawberry daiquiri", "Gin Tonic de la casa": "House gin and tonic", "Spritz de la casa": "House spritz", "Cosmopolitan": "Cosmopolitan", "Mojito": "Mojito", "Margarita": "Margarita", "Highball de la casa": "House highball", "Cerveza rubia de la casa": "House lager", "Cerveza IPA de la casa": "House IPA", "Cerveza ámbar de la casa": "House amber ale", "Cerveza negra de la casa": "House stout", "Lager importada": "Imported lager", "Cerveza sin alcohol": "Alcohol-free beer", "Jugo de naranja natural": "Fresh orange juice", "Refresco de maracuyá": "Passion fruit soda", "Jugo de piña y jengibre": "Pineapple-ginger juice", "Té helado de durazno": "Peach iced tea", "Agua de pepino y menta": "Cucumber-mint water", "Zumo verde": "Green juice", "Entrantes": "Starters", "Parrilla": "Grill", "Principales": "Mains", "Postres": "Desserts", "Cócteles": "Cocktails", "Cervezas": "Beers", "Sin alcohol": "Non-alcoholic", "Vinos": "Wines"}
+export const EN_NAMES: Record<string, string> = {"Sopa del día": "Soup of the day", "Ensalada de rúcula": "Arugula salad", "Pan rústico a la brasa": "Grilled rustic bread", "Alitas ahumadas": "Smoked wings", "Queso a la parrilla": "Grilled halloumi", "Hongos al ajillo": "Garlic mushrooms", "Entraña": "Skirt steak", "Costilla ahumada 12 h": "12-hour smoked rib", "Ojo de bife": "Ribeye", "Pollo deshuesado al carbón": "Boneless charcoal chicken", "Chorizo artesanal": "House-made chorizo", "Pesca del día": "Catch of the day", "Parrillada para compartir": "Grill platter to share", "Hamburguesa de la casa": "House burger", "Verduras al rescoldo": "Coal-roasted vegetables", "Flan de la casa": "House flan", "Helado artesanal": "Artisan ice cream", "Brownie tibio": "Warm brownie", "Old Fashioned": "Old Fashioned", "Brisa de playa": "Beach Breeze", "Cuba Libre": "Cuba Libre", "Piña Colada": "Piña Colada", "Tequila Sunrise": "Tequila Sunrise", "Daiquiri de fresa": "Strawberry Daiquiri", "Gin Tonic de la casa": "House Gin & Tonic", "Spritz de la casa": "House Spritz", "Cosmopolitan": "Cosmopolitan", "Mojito": "Mojito", "Margarita": "Margarita", "Highball de la casa": "House highball", "Cerveza rubia de la casa": "House lager", "Cerveza IPA de la casa": "House IPA", "Cerveza ámbar de la casa": "House amber ale", "Cerveza negra de la casa": "House dark beer", "Lager importada": "Imported lager", "Cerveza sin alcohol": "Alcohol-free beer", "Jugo de naranja natural": "Fresh orange juice", "Refresco de maracuyá": "Passion fruit cooler", "Jugo de piña y jengibre": "Pineapple & ginger juice", "Té helado de durazno": "Peach iced tea", "Agua de pepino y menta": "Cucumber & mint water", "Zumo verde": "Green juice", "Entrantes": "Starters", "Parrilla": "Grill", "Principales": "Mains", "Postres": "Desserts", "Cócteles": "Cocktails", "Cervezas": "Beers", "Sin alcohol": "Non-alcoholic", "Vinos": "Wines"}
 
 export const showEmail = (em: string) => (EN && em === 'mesero@brasa.example' ? 'waiter@brasa.example' : em)
 
@@ -457,8 +459,6 @@ export function fmtDur(m: number): string { m = Math.max(0, Math.round(m || 0));
 
 export function deriveStage(status: string): number { return (status === 'listo' || status === 'entregado') ? 2 : (status === 'preparando' ? 1 : 0) }
 
-export function seatOf(code: string, idx: number, party: number): number { let h = 0; const s = (code || '') + '#' + idx; for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) >>> 0 } return (h % Math.max(1, party || 1)) + 1 }
-
 export function stages(): Record<string, number> { try { return JSON.parse(localStorage.getItem('brasa_item_stage') || '{}') || {} } catch { return {} } }
 
 export function saveStages(m: Record<string, number>): void { try { localStorage.setItem('brasa_item_stage', JSON.stringify(m)) } catch { /* noop */ } }
@@ -493,7 +493,7 @@ export function seedStaff(): void { try { localStorage.setItem('brasa_staff', JS
 
 export function seedDemo(): void {
   try {
-    const SEEDV = 'v7'
+    const SEEDV = 'v9'
     // Demo: re-siembra con timestamps frescos si los datos tienen > 8 h, para que
     // los timers de mesa no queden "colgados" mostrando cientos de horas.
     const seedTs = Number(localStorage.getItem('brasa_seed_ts') || 0)
@@ -503,14 +503,14 @@ export function seedDemo(): void {
       const hm = (m: number) => { const d = new Date(Date.now() - m * 60000); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) }
       const O = (m: number, rest: Partial<Order>): Order => ({ time: hm(m), ts: mn(m), off: m, ...rest } as Order)
       const seedOrders: Order[] = [
-        O(7, { code: 'PD-3001', customer: 'Camila Vargas', guest: 'Camila', mode: 'En mesa', table: 'M3', party: 4, total: U(16), status: 'listo', items: [{ name: 'Hamburguesa de la casa', qty: 1, cat: 'cocina', price: U(10) }, { name: 'Mojito', qty: 1, cat: 'bar', price: U(6) }] }),
+        O(7, { code: 'PD-3001', customer: 'Camila Vargas', guest: 'Camila', mode: 'En mesa', table: 'M3', party: 4, total: U(16), status: 'listo', readyAt: mn(2), items: [{ name: 'Hamburguesa de la casa', qty: 1, cat: 'cocina', price: U(10) }, { name: 'Mojito', qty: 1, cat: 'bar', price: U(6) }] }),
         O(7, { code: 'PD-3002', customer: 'Rodrigo Mena', guest: 'Rodrigo', mode: 'En mesa', table: 'M3', party: 4, total: U(31), status: 'preparando', items: [{ name: 'Parrillada para compartir', qty: 1, cat: 'cocina', price: U(28) }, { name: 'Cerveza rubia de la casa', qty: 1, cat: 'bar', price: U(3) }] }),
         O(6, { code: 'PD-3003', customer: 'Lucía Ortiz', guest: 'Lucía', mode: 'En mesa', table: 'M3', party: 4, total: U(17), status: 'preparando', items: [{ name: 'Pesca del día', qty: 1, cat: 'cocina', price: U(14), note: 'sin mantequilla' }, { name: 'Refresco de maracuyá', qty: 1, cat: 'bar', price: U(3) }] }),
-        O(6, { code: 'PD-3004', customer: 'Tomás Vargas', guest: 'Tomás (niño)', mode: 'En mesa', table: 'M3', party: 4, total: U(13), status: 'nuevo', items: [{ name: 'Pollo deshuesado al carbón', qty: 1, cat: 'cocina', price: U(11), note: 'porción pequeña' }, { name: 'Té helado de durazno', qty: 1, cat: 'bar', price: U(2) }] }),
+        O(6, { code: 'PD-3004', customer: 'Tomás Vargas', guest: 'Tomás', mode: 'En mesa', table: 'M3', party: 4, total: U(13), status: 'nuevo', items: [{ name: 'Pollo deshuesado al carbón', qty: 1, cat: 'cocina', price: U(11), note: 'porción pequeña' }, { name: 'Té helado de durazno', qty: 1, cat: 'bar', price: U(2) }] }),
         O(3, { code: 'PD-3010', customer: 'Pedro Gutiérrez', guest: 'Pedro', mode: 'En mesa', table: 'T5', party: 2, total: U(50), status: 'nuevo', items: [{ name: 'Parrillada para compartir', qty: 1, cat: 'cocina', price: U(28) }, { name: 'Costilla ahumada 12 h', qty: 1, cat: 'cocina', price: U(16) }, { name: 'Cerveza rubia de la casa', qty: 2, cat: 'bar', price: U(3) }] }),
         O(9, { code: 'PD-3012', customer: 'Ana Suárez', guest: 'Ana', mode: 'En mesa', table: 'B2', party: 2, total: U(24), status: 'preparando', items: [{ name: 'Alitas ahumadas', qty: 1, cat: 'cocina', price: U(6) }, { name: 'Highball de la casa', qty: 2, cat: 'bar', price: U(6) }, { name: 'Mojito', qty: 1, cat: 'bar', price: U(6) }] }),
         O(2, { code: 'PD-3014', customer: 'Daniela Roca', guest: 'Daniela', mode: 'En mesa', table: 'M6', party: 2, total: U(29), status: 'nuevo', items: [{ name: 'Entraña', qty: 1, cat: 'cocina', price: U(13) }, { name: 'Queso a la parrilla', qty: 2, cat: 'cocina', price: U(5) }, { name: 'Refresco de maracuyá', qty: 2, cat: 'bar', price: U(3) }] }),
-        O(4, { code: 'PD-3020', customer: 'Sofía Careaga', guest: 'Sofía', mode: 'Delivery', address: 'Calle Olmo 1520, piso 3', window: '20-21', total: U(15), status: 'preparando', items: [{ name: 'Chorizo artesanal', qty: 2, cat: 'cocina', price: U(6) }, { name: 'Jugo de piña y jengibre', qty: 1, cat: 'bar', price: U(3) }] }),
+        O(4, { code: 'PD-3020', customer: 'Sofía Careaga', guest: 'Sofía', mode: 'Delivery', address: 'Calle Olmo 1520, 3-B', window: 'asap', total: U(15), status: 'preparando', items: [{ name: 'Chorizo artesanal', qty: 2, cat: 'cocina', price: U(6) }, { name: 'Jugo de piña y jengibre', qty: 1, cat: 'bar', price: U(3) }] }),
         O(5, { code: 'PD-3021', customer: 'Jorge Ríos', guest: 'Jorge', mode: 'Para llevar', total: U(26), status: 'nuevo', items: [{ name: 'Ojo de bife', qty: 1, cat: 'cocina', price: U(20) }, { name: 'Highball de la casa', qty: 1, cat: 'bar', price: U(6) }] }),
         O(16, { code: 'PD-3022', customer: 'Marcelo Vera', guest: 'Marcelo', mode: 'Para llevar', total: U(20), status: 'entregado', items: [{ name: 'Ojo de bife', qty: 1, cat: 'cocina', price: U(20) }] }),
       ]
@@ -535,9 +535,9 @@ export function seedDemo(): void {
           cobro(12, 'MESA-M1', 'Efectivo', 'M1', 'Castro', 3, [{ qty: 1, name: 'Parrillada para compartir', cat: 'cocina', usd: 28 }, { qty: 3, name: 'Cerveza rubia de la casa', cat: 'bar', usd: 3 }]),
           cobro(25, 'MESA-T2', 'Tarjeta', 'T2', 'Martín Aguirre', 2, [{ qty: 2, name: 'Ojo de bife', cat: 'cocina', usd: 20 }, { qty: 2, name: 'Mojito', cat: 'bar', usd: 6 }, { qty: 1, name: 'Flan de la casa', cat: 'cocina', usd: 3 }]),
           cobro(40, 'PD-3030', 'QR', '', 'Valeria Núñez', 1, [{ qty: 1, name: 'Hamburguesa de la casa', cat: 'cocina', usd: 10 }, { qty: 1, name: 'Refresco de maracuyá', cat: 'bar', usd: 3 }]),
-          done(0, 'cocina', 'PD-3001', 'Camila Vargas', 'En mesa', 1, 6, [[1, 'Hamburguesa de la casa']]),
+          done(2, 'cocina', 'PD-3001', 'Camila Vargas', 'En mesa', 1, 4, [[1, 'Hamburguesa de la casa']]),
           done(9, 'cocina', 'PD-3022', 'Marcelo Vera', 'Para llevar', 1, 6, [[1, 'Ojo de bife']]),
-          done(2, 'barra', 'PD-3001', 'Camila Vargas', 'En mesa', 0, 4, [[1, 'Mojito']]),
+          done(3, 'barra', 'PD-3001', 'Camila Vargas', 'En mesa', 0, 4, [[1, 'Mojito']]),
           done(31, 'cocina', 'MESA-M1', 'Castro', 'En mesa', 2, 11, [[1, 'Parrillada para compartir']]),
           done(36, 'barra', 'MESA-M1', 'Castro', 'En mesa', 0, 3, [[3, 'Cerveza rubia de la casa']]),
           done(47, 'cocina', 'PD-3030', 'Valeria Núñez', 'Para llevar', 1, 7, [[1, 'Hamburguesa de la casa']]),

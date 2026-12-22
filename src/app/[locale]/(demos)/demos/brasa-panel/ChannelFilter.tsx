@@ -12,12 +12,14 @@ export default function ChannelFilter({ ctx }: { ctx: PanelCtx }) {
     <div className="bp-filters">
       {v.stationChips.length > 0 && (
         <div className="bp-chips" role="group" aria-label={L.stations}>
+          <span className="bp-chips-l" aria-hidden>{L.stations}</span>
           {v.stationChips.map(k => (
             <button key={k.label} type="button" className="bp-fchip d-press" aria-pressed={k.on} onClick={k.onClick}><Emo e={k.icon} />{k.label}<span className="bp-mono">{k.count}</span></button>
           ))}
         </div>
       )}
       <div className="bp-chips" role="group" aria-label={L.channel}>
+        <span className="bp-chips-l" aria-hidden>{L.channel}</span>
         {v.channelChips.map(k => (
           <button key={k.label} type="button" className="bp-fchip d-press" aria-pressed={k.on} onClick={k.onClick}>{k.label}<span className="bp-mono">{k.count}</span></button>
         ))}

@@ -66,6 +66,7 @@ function BrasaShell({ lang, assets }: { lang: DemoLang; assets: BrasaAssets }) {
         @media (hover:hover) and (pointer:fine){.brasa-card-t:hover{transform:translateY(-3px);border-color:var(--line2)}}
         @media (max-width:420px){.brasa-hd{gap:10px!important}.brasa-hd-name{display:none}.brasa-hd-acct{width:44px;height:44px;padding:0!important;justify-content:center}.brasa-hd-acct>span:first-child{width:36px!important;height:36px!important}}
         @media (max-width:640px){.brasa-q{grid-template-columns:1fr!important;padding:12px!important;border-radius:16px!important}.brasa-q .brasa-q-f{display:none!important}.brasa-q button{width:100%}}
+        @media (max-width:1099px){.brasa-hd{min-height:64px}}
         /* Tablet: el .dnav genérico centra la cabecera; aquí se alinea al mismo eje que el contenido (26 px). */
         @media (min-width:721px) and (max-width:1099px){.brasa-hd{flex-wrap:nowrap!important;justify-content:flex-start!important;gap:14px!important}.brasa-hd-theme{margin-left:auto}}
         .brasa-hd-theme:focus-visible,.brasa-hd-cart:focus-visible{box-shadow:inset 0 -1px 0 currentColor}

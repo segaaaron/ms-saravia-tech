@@ -43,19 +43,17 @@ export default function CartaView({ ctx }: { ctx: BrasaCtx }) {
 
   return (
     <div key="v-carta" className="cm-view">
-      <header className="cm-head">
-        <div className="br-eyebrow">{c.carta.eyebrow}</div>
-        <h1 className="serif">{c.carta.title}</h1>
-      </header>
-
       <div className="cm-scene">
+        <div className="cm-side">
+        <h1 className="serif">{c.carta.title}</h1>
         <nav className="cm-rail" aria-label={t.cats}>
           {menuCats.map((cat, i) => (
             <button key={i} type="button" className="dg-lite cm-cat" onClick={() => pickCat(i)} aria-pressed={!week && menuCat === menuCatDefs[i][0]}>{cat.label}</button>
           ))}
-          <button type="button" className="dg-lite cm-cat cm-cat-week" onClick={() => setWeek(true)} aria-pressed={week}>{t.week}</button>
-          <ParrillaCarta assets={ctx.assets} zone={Math.max(0, menuCats.findIndex((_, i) => menuCat === menuCatDefs[i][0])) % 3} bump={bump} flip={flip} label={t.grillAlt} />
+          <button type="button" className="dg-lite cm-cat" onClick={() => setWeek(true)} aria-pressed={week}>{t.week}</button>
+          {!week && <ParrillaCarta assets={ctx.assets} zone={Math.max(0, menuCats.findIndex((_, i) => menuCat === menuCatDefs[i][0])) % 3} bump={bump} flip={flip} label={t.grillAlt} />}
         </nav>
+        </div>
 
         {week ? <SemanaBoard ctx={ctx} /> : (
           <>
@@ -77,7 +75,7 @@ export default function CartaView({ ctx }: { ctx: BrasaCtx }) {
                   </div>
                 </article>
               )}
-              <div className="cm-strip" role="group" aria-label={t.strip}>
+              <div key={menuCat} className="cm-strip" role="group" aria-label={t.strip}>
                 {menuItems.map((it, i) => (
                   <button key={menuCat + it.num} type="button" className="dg-lite cm-chip" style={{ animationDelay: i * 45 + 'ms' }} aria-pressed={i === sel} onClick={() => { setSel(i); setFlip((n) => n + 1) }}>
                     <span className="cm-chip-ph">{it.photo

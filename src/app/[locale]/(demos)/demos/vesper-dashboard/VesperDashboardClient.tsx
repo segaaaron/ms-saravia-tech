@@ -193,22 +193,21 @@ function buildMoreOrders(): OrderRow[] {
   const out: OrderRow[] = []
   for (let i = 0; i < 22; i++) {
     const name = _pname(i + 2), total = tots[i % items.length]
-    out.push({ id: '#VS-' + (4814 - i), name, items: items[i % items.length], total, pay: pays[i % pays.length], ship: ships[i % ships.length], time: '0' + (7 - Math.floor(i / 6)) + ':' + String((59 - i * 7 + 300) % 60).padStart(2, '0') })
-  }
-  return out
-}
-function buildMorePayments(): PaymentRow[] {
-  const sts = ['Completado', 'Completado', 'Completado', 'Pendiente', 'Completado', 'Reembolsado', 'Completado']
-  const out: PaymentRow[] = []
-  for (let i = 0; i < 20; i++) {
-    const name = _pname(i + 6), amt = [1290, 840, 560, 1150, 780, 390, 320, 240, 960, 470][i % 10]
-    out.push({ tx: 'txn_' + (9000 - i * 37).toString(36).toUpperCase() + String.fromCharCode(97 + (i % 26)), name, amt, st: sts[i % sts.length], date: '0' + (7 - Math.floor(i / 6)) + ':' + String((51 - i * 5 + 300) % 60).padStart(2, '0') })
+    out.push({ id: '#VS-' + (4814 - i), name, items: items[i % items.length], total, pay: pays[i % pays.length], ship: ships[i % ships.length], time: '0' + Math.floor((419 - i * 7) / 60) + ':' + String((419 - i * 7) % 60).padStart(2, '0') })
   }
   return out
 }
 const MORE_CLIENTS = buildMoreClients()
-const MORE_ORDERS = buildMoreOrders()
-const MORE_PAYMENTS = buildMorePayments()
+const BASE_ORDERS: OrderRow[] = [
+  { id: '#VS-4821', name: 'Marina Ovalle', items: 'Abrigo Sculpted Wool ×1', total: 1290, pay: 'Pagado', ship: 'Preparando', time: '09:02' },
+  { id: '#VS-4820', name: 'Théo Laurent', items: 'Sneaker Aero Knit ×2', total: 840, pay: 'Pagado', ship: 'Enviado', time: '08:47' },
+  { id: '#VS-4819', name: 'Sofía Klein', items: 'Camisa Merino Zero ×1, Pantalón Tailored Flow ×1', total: 560, pay: 'Pendiente', ship: 'Sin cumplir', time: '08:31' },
+  { id: '#VS-4818', name: 'Rafael Ibáñez', items: 'Reloj Classic Steel ×1', total: 1150, pay: 'Pagado', ship: 'Entregado', time: '08:12' },
+  { id: '#VS-4817', name: 'Nadia Ferrand', items: 'Bolso Structured Handle ×1', total: 780, pay: 'Reembolsado', ship: 'Devuelto', time: '07:58' },
+  { id: '#VS-4816', name: 'Liam Whitmore', items: 'Punto Cashmere Fold ×1', total: 304, pay: 'Pagado', ship: 'Preparando', time: '07:44' },
+  { id: '#VS-4815', name: 'Camille Dumas', items: 'Sneaker Runner Carbon ×1', total: 490, pay: 'Pagado', ship: 'Enviado', time: '07:21' },
+  ...buildMoreOrders(),
+]
 
 const OPEN_FLOAT = 3000
 
@@ -338,9 +337,9 @@ const CONTENT: Record<DemoLang, Content> = {
     funnelTitle: 'Embudo de conversión',
     funnel: [
       { label: 'Sesiones', rate: '100%' },
-      { label: 'Producto visto', rate: '56.3% de sesiones' },
-      { label: 'Añadido al carrito', rate: '27.7% de vistas' },
-      { label: 'Compra', rate: '31.2% de checkouts' },
+      { label: 'Producto visto', rate: '56,3% de sesiones' },
+      { label: 'Añadido al carrito', rate: '27,7% de vistas' },
+      { label: 'Compra', rate: '31,2% de checkouts' },
     ],
     channelTitle: 'Ventas por canal', channels: ['Tienda online', 'Redes sociales', 'Marketplace', 'Referidos'],
     donutLabel: 'PEDIDOS', bestSellers: 'Más vendidos', viewAll: 'Ver todo', recentOrdersTitle: 'Pedidos recientes',
@@ -363,16 +362,16 @@ const CONTENT: Record<DemoLang, Content> = {
     orderFilters: ['Todos', 'Sin pagar', 'Sin cumplir', 'Reembolsados'],
     thPedido: 'Pedido', thCliente: 'Cliente', thArticulos: 'Artículos', thTotal: 'Total', thPago: 'Pago', thEnvio: 'Envío', thHora: 'Hora',
     orderWord: 'Pedido', todayAt: 'Hoy · ', shipTracking: 'Seguimiento del envío', itemsHdr: 'Artículos',
-    subtotal: 'Subtotal', shippingWord: 'Envío', vat: 'Impuestos estimados', totalWord: 'Total', free: 'Gratis',
+    subtotal: 'Subtotal', shippingWord: 'Envío', vat: 'Impuestos incluidos', totalWord: 'Total', free: 'Gratis',
     shipAddress: 'Dirección de envío', markShipped: 'Marcar como enviado', refundWord: 'Reembolsar',
     clientStats: ['Clientes totales', 'Nuevos (30d)', 'Tasa de retorno', 'LTV medio'],
     searchClient: 'Buscar cliente…',
     thCorreo: 'Correo', thSegmento: 'Segmento', thGastado: 'Gastado', thUltCompra: 'Últ. compra',
     payStats: [
-      { label: 'Cobrado hoy', note: '42 transacciones' },
-      { label: 'Pendiente', note: '3 en proceso' },
-      { label: 'Reembolsado', note: '1 devolución' },
-      { label: 'Neto (tras comisión)', note: '−2.7% procesador' },
+      { label: 'Cobrado hoy', note: 'transacciones' },
+      { label: 'Pendiente', note: 'en proceso' },
+      { label: 'Reembolsado', note: 'devoluciones' },
+      { label: 'Neto (tras comisión)', note: 'menos devoluciones y 2,7% de tarjeta' },
     ],
     thTransaccion: 'Transacción', thMonto: 'Monto', thFecha: 'Fecha',
     thCodigo: 'Código', thTipo: 'Tipo', thValor: 'Valor', thUsos: 'Usos', thVence: 'Vence',
@@ -383,7 +382,7 @@ const CONTENT: Record<DemoLang, Content> = {
       { type: 'Calzado seleccionado', value: '−40%', uses: '56 usos', exp: 'Empieza %+7' },
       { type: 'Porcentaje', value: '−25%', uses: '610 usos', exp: 'Venció %-12' },
     ],
-    shiftOpen: 'Turno abierto · Caja 01', cashierLine: 'Cajero: A. Vega · Apertura 09:00 · Corte pendiente', exportCut: 'Exportar corte', closeReg: 'Cerrar caja',
+    shiftOpen: 'Turno abierto · Caja 01', cashierLine: 'Cajero: A. Vega · Apertura 07:00 · Corte pendiente', exportCut: 'Exportar corte', closeReg: 'Cerrar caja',
     cashCards: ['Fondo de apertura', 'Ingresos efectivo', 'Ventas tarjeta', 'Retiros / gastos', 'Esperado en caja'],
     cashCount: 'Conteo de efectivo', cashCountHint: 'Introduce las unidades contadas de cada denominación.', totalCounted: 'Total contado',
     reconcile: 'Arqueo', expectedDrawer: 'Esperado en caja', difference: 'Diferencia', balanced: 'Caja cuadrada ✓', over: 'Sobrante', short: 'Faltante',
@@ -392,11 +391,11 @@ const CONTENT: Record<DemoLang, Content> = {
     pnlRows: ['Ingresos brutos', 'Costo de productos (CMV)', 'Comisiones de tarjeta', 'Reembolsos', 'Gastos operativos'],
     netProfit: 'Ganancia neta', netMargin: 'Margen neto',
     movInit: [
-      { type: 'Apertura', label: 'Fondo de apertura', time: '09:00', amount: 3000 },
       { type: 'Ingreso', label: 'Venta efectivo #VS-4821', time: '09:02', amount: 1290 },
       { type: 'Retiro', label: 'Retiro a bóveda', time: '08:30', amount: -1200 },
       { type: 'Ingreso', label: 'Venta efectivo #VS-4816', time: '07:44', amount: 304 },
       { type: 'Gasto', label: 'Gasto: mensajería', time: '07:10', amount: -360 },
+      { type: 'Apertura', label: 'Fondo de apertura', time: '07:00', amount: 3000 },
     ],
     movAdd: { Ingreso: 'Ingreso de efectivo', Retiro: 'Retiro de caja', Gasto: 'Gasto' },
     storePrefs: 'Preferencias de la tienda', storeControls: 'Controles operativos de VESPER.',
@@ -479,16 +478,16 @@ const CONTENT: Record<DemoLang, Content> = {
     orderFilters: ['All', 'Unpaid', 'Unfulfilled', 'Refunded'],
     thPedido: 'Order', thCliente: 'Customer', thArticulos: 'Items', thTotal: 'Total', thPago: 'Payment', thEnvio: 'Shipping', thHora: 'Time',
     orderWord: 'Order', todayAt: 'Today · ', shipTracking: 'Shipment tracking', itemsHdr: 'Items',
-    subtotal: 'Subtotal', shippingWord: 'Shipping', vat: 'Estimated tax', totalWord: 'Total', free: 'Free',
+    subtotal: 'Subtotal', shippingWord: 'Shipping', vat: 'Tax included', totalWord: 'Total', free: 'Free',
     shipAddress: 'Shipping address', markShipped: 'Mark as shipped', refundWord: 'Refund',
     clientStats: ['Total customers', 'New (30d)', 'Return rate', 'Avg. LTV'],
     searchClient: 'Search customer…',
     thCorreo: 'Email', thSegmento: 'Segment', thGastado: 'Spent', thUltCompra: 'Last order',
     payStats: [
-      { label: 'Collected today', note: '42 transactions' },
-      { label: 'Pending', note: '3 in process' },
-      { label: 'Refunded', note: '1 refund' },
-      { label: 'Net (after fees)', note: '−2.7% processor' },
+      { label: 'Collected today', note: 'transactions' },
+      { label: 'Pending', note: 'in process' },
+      { label: 'Refunded', note: 'refunds' },
+      { label: 'Net (after fees)', note: 'less refunds and 2.7% card fee' },
     ],
     thTransaccion: 'Transaction', thMonto: 'Amount', thFecha: 'Date',
     thCodigo: 'Code', thTipo: 'Type', thValor: 'Value', thUsos: 'Uses', thVence: 'Expires',
@@ -499,7 +498,7 @@ const CONTENT: Record<DemoLang, Content> = {
       { type: 'Selected footwear', value: '−40%', uses: '56 uses', exp: 'Starts %+7' },
       { type: 'Percentage', value: '−25%', uses: '610 uses', exp: 'Expired %-12' },
     ],
-    shiftOpen: 'Shift open · Register 01', cashierLine: 'Cashier: A. Vega · Opened 09:00 · Close pending', exportCut: 'Export report', closeReg: 'Close register',
+    shiftOpen: 'Shift open · Register 01', cashierLine: 'Cashier: A. Vega · Opened 07:00 · Close pending', exportCut: 'Export report', closeReg: 'Close register',
     cashCards: ['Opening float', 'Cash in', 'Card sales', 'Withdrawals / expenses', 'Expected in drawer'],
     cashCount: 'Cash count', cashCountHint: 'Enter the counted units of each denomination.', totalCounted: 'Total counted',
     reconcile: 'Reconciliation', expectedDrawer: 'Expected in drawer', difference: 'Difference', balanced: 'Drawer balanced ✓', over: 'Over', short: 'Short',
@@ -508,11 +507,11 @@ const CONTENT: Record<DemoLang, Content> = {
     pnlRows: ['Gross revenue', 'Cost of goods (COGS)', 'Card fees', 'Refunds', 'Operating expenses'],
     netProfit: 'Net profit', netMargin: 'Net margin',
     movInit: [
-      { type: 'Apertura', label: 'Opening float', time: '09:00', amount: 3000 },
       { type: 'Ingreso', label: 'Cash sale #VS-4821', time: '09:02', amount: 1290 },
       { type: 'Retiro', label: 'Withdrawal to safe', time: '08:30', amount: -1200 },
       { type: 'Ingreso', label: 'Cash sale #VS-4816', time: '07:44', amount: 304 },
       { type: 'Gasto', label: 'Expense: courier', time: '07:10', amount: -360 },
+      { type: 'Apertura', label: 'Opening float', time: '07:00', amount: 3000 },
     ],
     movAdd: { Ingreso: 'Cash deposit', Retiro: 'Cash withdrawal', Gasto: 'Expense' },
     storePrefs: 'Store preferences', storeControls: "VESPER's operational controls.",
@@ -562,6 +561,9 @@ function Dash({ lang }: { lang: DemoLang }) {
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifRead, setNotifRead] = useState<Record<number, number>>({})
   const [openOrder, setOpenOrder] = useState<OrderRow | null>(null)
+  const [orderEdits, setOrderEdits] = useState<Record<string, Pick<OrderRow, 'pay' | 'ship'>>>({})
+  const [closed, setClosed] = useState(false)
+  const [titleErr, setTitleErr] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [settings, setSettings] = useState({ inventory: true, notify: true, tax: false, guest: true })
   const [counts, setCounts] = useState<Record<number, string>>({})
@@ -626,13 +628,13 @@ function Dash({ lang }: { lang: DemoLang }) {
   }
   const openNew = () => {
     const t = typeOf('Ropa')
-    setNavState('Form'); setPQuery(''); setHoverIdx(-1); setNotifOpen(false)
+    setNavState('Form'); setTitleErr(false); setPQuery(''); setHoverIdx(-1); setNotifOpen(false)
     setDraft({ id: null, type: 'Ropa', name: '', cat: t.cat, price: '', compare: '', cost: '', stock: '', sku: nextSku(t.sku), status: 'Activo', sizes: [], desc: '', img: '', vendor: 'VESPER Atelier', variants: {}, attrs: {} })
   }
   const openEdit = (p: Product) => {
     const type = p.type || CAT_TO_TYPE[p.cat] || 'Ropa'
     const t = typeOf(type)
-    setNavState('Form'); setPQuery(''); setHoverIdx(-1); setNotifOpen(false)
+    setNavState('Form'); setTitleErr(false); setPQuery(''); setHoverIdx(-1); setNotifOpen(false)
     setDraft({ id: p.id, type, name: p.name, cat: t.cat, price: String(p.price), compare: p.compare ? String(p.compare) : '', cost: p.cost ? String(p.cost) : '', stock: String(p.stock), sku: p.sku, status: p.status, sizes: [...(p.sizes || [])], desc: p.desc || '', img: img(p.img), vendor: p.vendor || 'VESPER Atelier', variants: {}, attrs: { ...(p.attrs || {}) } })
   }
   const setTypeDraft = (key: string) => {
@@ -714,14 +716,16 @@ function Dash({ lang }: { lang: DemoLang }) {
   }
   const openOrderDetail = (o: OrderRow) => { setOpenOrder(o); setNotifOpen(false) }
   const closeOrderDetail = () => setOpenOrder(null)
-  const fulfillOrder = () => { setOpenOrder((o) => (o ? { ...o, ship: 'Enviado', pay: o.pay === 'Pendiente' ? 'Pagado' : o.pay } : o)); flash(tr.toastShipped) }
-  const refundOrderD = () => { setOpenOrder((o) => (o ? { ...o, pay: 'Reembolsado', ship: 'Devuelto' } : o)); flash(tr.toastRefunded) }
+  /* el cambio se guarda por pedido: la lista, Pagos y Caja lo ven igual que el detalle */
+  const editOrder = (e: Pick<OrderRow, 'pay' | 'ship'>) => { if (!openOrder) return; setOrderEdits((m) => ({ ...m, [openOrder.id]: e })); setOpenOrder({ ...openOrder, ...e }) }
+  const fulfillOrder = () => { editOrder({ ship: 'Enviado', pay: openOrder?.pay === 'Pendiente' ? 'Pagado' : openOrder?.pay ?? 'Pagado' }); flash(tr.toastShipped) }
+  const refundOrderD = () => { editOrder({ pay: 'Reembolsado', ship: 'Devuelto' }); flash(tr.toastRefunded) }
 
   const es = lang === 'es'
   const T = (a: string, b: string) => (es ? a : b)
   const onSave = () => {
     if (!draft || saved) return
-    if (!draft.name.trim()) { flash(tr.toastTitle); return }
+    if (!draft.name.trim()) { setTitleErr(true); const el = document.getElementById('vd-title'); el?.focus({ preventScroll: true }); el?.scrollIntoView({ block: 'center', behavior: 'instant' }); return }
     setSaved(true)
     saveTimer.current = setTimeout(() => { setSaved(false); saveDraft() }, 650)
   }
@@ -738,7 +742,8 @@ function Dash({ lang }: { lang: DemoLang }) {
   }
 
   /* ============ valores derivados ============ */
-  const unfulfilled = 7
+  const oAll = BASE_ORDERS.map((o) => ({ ...o, ...orderEdits[o.id] }))
+  const unfulfilled = oAll.filter((o) => o.ship === 'Sin cumplir').length
   const lowStockN = products.filter((p) => p.stock > 0 && p.stock <= 5).length
   const activeKey = nav === 'Form' ? 'Productos' : nav
   const navItems = [
@@ -802,8 +807,8 @@ function Dash({ lang }: { lang: DemoLang }) {
   const SWATCH = ['#4b3a22', 'repeating-linear-gradient(45deg,#8f6a31 0 4px,#a77c3d 4px 8px)', 'repeating-linear-gradient(90deg,#cfab68 0 3px,#dcbc82 3px 6px)', 'radial-gradient(circle,#8f6a31 1.2px,transparent 1.6px) 0 0/6px 6px,#e6d3a8']
   const channels = [58, 22, 13, 7].map((v, i) => ({ label: tr.channels[i], v, bg: SWATCH[i] }))
   const tp = [
-    { name: 'Sneaker Aero Knit', rev: 89040, img: 'pack-sneaker-aero' }, { name: 'Camisa Merino Zero', rev: 33600, img: 'pack-camisa' },
-    { name: 'Pantalón Tailored Flow', rev: 30720, img: 'pack-pantalon' }, { name: 'Sneaker Runner Carbon', rev: 49280, img: 'pack-sneaker-runner' },
+    { name: 'Sneaker Aero Knit', rev: 89040, img: 'pack-sneaker-aero' }, { name: 'Sneaker Runner Carbon', rev: 49280, img: 'pack-sneaker-runner' }, { name: 'Camisa Merino Zero', rev: 33600, img: 'pack-camisa' },
+    { name: 'Pantalón Tailored Flow', rev: 30720, img: 'pack-pantalon' },
   ]
   const maxRev = Math.max(...tp.map((x) => x.rev))
 
@@ -847,21 +852,11 @@ function Dash({ lang }: { lang: DemoLang }) {
   const SHELF_MAX = 40
 
   /* PEDIDOS */
-  const od: OrderRow[] = [
-    { id: '#VS-4821', name: 'Marina Ovalle', items: 'Abrigo Sculpted Wool ×1', total: 1290, pay: 'Pagado', ship: 'Preparando', time: '09:02' },
-    { id: '#VS-4820', name: 'Théo Laurent', items: 'Sneaker Aero Knit ×2', total: 840, pay: 'Pagado', ship: 'Enviado', time: '08:47' },
-    { id: '#VS-4819', name: 'Sofía Klein', items: 'Camisa Merino Zero ×1, Pantalón Tailored Flow ×1', total: 560, pay: 'Pendiente', ship: 'Sin cumplir', time: '08:31' },
-    { id: '#VS-4818', name: 'Rafael Ibáñez', items: 'Reloj Classic Steel ×1', total: 1150, pay: 'Pagado', ship: 'Entregado', time: '08:12' },
-    { id: '#VS-4817', name: 'Nadia Ferrand', items: 'Bolso Structured Handle ×1', total: 780, pay: 'Reembolsado', ship: 'Devuelto', time: '07:58' },
-    { id: '#VS-4816', name: 'Liam Whitmore', items: 'Punto Cashmere Fold ×1', total: 304, pay: 'Pagado', ship: 'Preparando', time: '07:44' },
-    { id: '#VS-4815', name: 'Camille Dumas', items: 'Sneaker Runner Carbon ×1', total: 490, pay: 'Pagado', ship: 'Enviado', time: '07:21' },
-  ]
   const SHIP_STEP: Record<string, number> = { 'Sin cumplir': 0, Preparando: 1, Enviado: 2, Entregado: 3, Devuelto: 2 }
   const ofDefs = [{ label: tr.orderFilters[0], v: 'all' }, { label: tr.orderFilters[1], v: 'Pendiente' }, { label: tr.orderFilters[2], v: 'Sin cumplir' }, { label: tr.orderFilters[3], v: 'Reembolsado' }]
-  const oAll = od.concat(MORE_ORDERS)
   const oFiltered = oAll.filter((o) => orderFilter === 'all' || o.pay === orderFilter || o.ship === orderFilter)
   const ordersPager = pager(oFiltered.length, pgOrders, setPgOrders)
-  const ro = od.slice(0, 5)
+  const ro = oAll.slice(0, 5)
 
   /* ORDER DETAIL */
   let orderDetail: null | {
@@ -878,15 +873,15 @@ function Dash({ lang }: { lang: DemoLang }) {
       const price = prod ? prod.price : Math.round(o.total / qty)
       return { name, qty: '×' + qty, line: price * qty, lineFmt: fmt(price * qty), img: prod ? img(prod.img) : img('pack-camisa') }
     })
-    const subtotal = items.reduce((s, it) => s + it.line, 0)
-    const shipping = subtotal >= 800 ? 0 : 120, tax = Math.round(subtotal * 0.16)
+    // el precio ya incluye el impuesto y todo pedido pasa del mínimo de envío gratis: el total es el de la lista y el de Pagos
+    const tax = Math.round(o.total - o.total / 1.16)
     const addrNo = 100 + (parseInt(o.id.replace(/\D/g, '').slice(-3), 10) * 1 || 42)
     orderDetail = {
       id: o.id, name: o.name, payRaw: o.pay, shipRaw: o.ship,
       email: _cleanEmail(o.name) + '@mail.example', phone: '+1 555 ' + String(1000 + (addrNo % 9000)).slice(0, 4) + ' ' + String(2000 + (addrNo % 7000)).slice(0, 4),
       address: (es ? 'Av. Central ' : '') + addrNo + (es ? ', piso 8' : ' Market Street, Suite 8'),
       pay: tr.st[o.pay] ?? o.pay, ship: tr.st[o.ship] ?? o.ship, time: o.time,
-      items, step: SHIP_STEP[o.ship] ?? 1, subtotalFmt: fmt(subtotal), shipFmt: shipping === 0 ? tr.free : fmt(shipping), taxFmt: fmt(tax), totalFmt: fmt(subtotal + shipping + tax),
+      items, step: SHIP_STEP[o.ship] ?? 1, subtotalFmt: fmt(o.total), shipFmt: tr.free, taxFmt: fmt(tax), totalFmt: fmt(o.total),
       canFulfill: o.ship !== 'Entregado' && o.ship !== 'Enviado' && o.pay !== 'Reembolsado', canRefund: o.pay !== 'Reembolsado',
     }
   }
@@ -904,11 +899,20 @@ function Dash({ lang }: { lang: DemoLang }) {
   const clientStats = [{ label: tr.clientStats[0], value: num(1248) }, { label: tr.clientStats[1], value: '184' }, { label: tr.clientStats[2], value: '38%' }, { label: tr.clientStats[3], value: fmt(cd.reduce((s, c) => s + c.spent, 0) / cd.length) }]
 
   /* PAGOS · libro mayor con suma corrida (del más antiguo al más reciente) */
-  const payStats = [{ label: tr.payStats[0].label, value: fmt(28492), note: tr.payStats[0].note }, { label: tr.payStats[1].label, value: fmt(2340), note: tr.payStats[1].note }, { label: tr.payStats[2].label, value: fmt(780), note: tr.payStats[2].note }, { label: tr.payStats[3].label, value: fmt(27712), note: tr.payStats[3].note }]
-  const pd: PaymentRow[] = [
-    { tx: 'txn_9K2Lv', name: 'Marina Ovalle', amt: 1290, st: 'Completado', date: '09:02' }, { tx: 'txn_8H7pQ', name: 'Théo Laurent', amt: 840, st: 'Completado', date: '08:47' }, { tx: 'txn_7F3nB', name: 'Sofía Klein', amt: 560, st: 'Completado', date: '08:31' }, { tx: 'txn_6D9wR', name: 'Rafael Ibáñez', amt: 1150, st: 'Completado', date: '08:12' }, { tx: 'txn_5C1kT', name: 'Nadia Ferrand', amt: 780, st: 'Reembolsado', date: '07:58' }, { tx: 'txn_4B8vY', name: 'Liam Whitmore', amt: 390, st: 'Completado', date: '07:44' }, { tx: 'txn_3A5xU', name: 'Camille Dumas', amt: 560, st: 'Pendiente', date: '07:21' },
+  /* cada pago sale de su pedido: mismo cliente, importe, hora y estado en las dos vistas */
+  const PAY_ST: Record<string, string> = { Pagado: 'Completado' }
+  const pAll: PaymentRow[] = oAll.map((o, i) => ({ tx: 'txn_' + (9000 - i * 37).toString(36).toUpperCase() + String.fromCharCode(97 + (i % 26)), name: o.name, amt: o.total, st: PAY_ST[o.pay] ?? o.pay, date: o.time }))
+  const sumSt = (st: string) => { const l = pAll.filter((p) => p.st === st); return { n: l.length, amt: l.reduce((a, p) => a + p.amt, 0) } }
+  const pend = sumSt('Pendiente'), refd = sumSt('Reembolsado')
+  const paid = sumSt('Completado')
+  /* lo cobrado en efectivo entra por Caja: tarjeta = cobrado − efectivo, y los dos suman lo mismo que Pagos */
+  const cashIds = tr.movInit.map((m) => m.label.match(/#VS-\d+/)?.[0])
+  const cardSales = oAll.filter((o) => o.pay === 'Pagado' && !cashIds.includes(o.id)).reduce((a, o) => a + o.total, 0)
+  const fees = Math.round(cardSales * 0.027)
+  const payStats = [
+    { label: tr.payStats[0].label, value: fmt(paid.amt), note: `${paid.n} ${tr.payStats[0].note}` }, { label: tr.payStats[1].label, value: fmt(pend.amt), note: `${pend.n} ${tr.payStats[1].note}` },
+    { label: tr.payStats[2].label, value: fmt(refd.amt), note: `${refd.n} ${tr.payStats[2].note}` }, { label: tr.payStats[3].label, value: fmt(paid.amt - refd.amt - fees), note: tr.payStats[3].note },
   ]
-  const pAll = pd.concat(MORE_PAYMENTS)
   const signed = (p: PaymentRow) => (p.st === 'Completado' ? p.amt : p.st === 'Reembolsado' ? -p.amt : 0)
   const runTotals: number[] = []
   { let acc = 0; for (let i = pAll.length - 1; i >= 0; i--) { acc += signed(pAll[i]); runTotals[i] = acc } }
@@ -929,15 +933,18 @@ function Dash({ lang }: { lang: DemoLang }) {
   const expectedCash = OPEN_FLOAT + cashIn - cashOut
   const diff = counted - expectedCash
   const uncounted = Object.values(counts).every((v) => !v)
+  const closeRegister = () => {
+    if (closed) { setClosed(false); return }
+    if (uncounted) { flash(T('Cuenta el efectivo antes de cerrar', 'Count the cash before closing')); document.getElementById('vd-count')?.focus(); return }
+    setClosed(true); flash(tr.toastCashClosed)
+  }
   const diffTone = uncounted ? 'mut' : diff === 0 ? 'ok' : diff > 0 ? 'info' : 'bad'
-  const cardSales = 28492
   const cashCards = [{ label: tr.cashCards[0], value: fmtMx(OPEN_FLOAT) }, { label: tr.cashCards[1], value: fmtMx(cashIn) }, { label: tr.cashCards[2], value: fmtMx(cardSales) }, { label: tr.cashCards[3], value: '−' + fmtMx(cashOut) }, { label: tr.cashCards[4], value: fmtMx(expectedCash) }]
   const movements = movList.map((m) => { const out = m.type === 'Retiro' || m.type === 'Gasto'; return { icon: out ? '↓' : '↑', out, label: m.label, time: m.time, amount: (m.amount >= 0 ? '+' : '−') + fmtMx(Math.abs(m.amount)) } })
   const movTypes = ['Ingreso', 'Retiro', 'Gasto'].map((t) => ({ label: tr.mov[t] ?? t, on: movForm.type === t, onClick: () => patchMov('type', t) }))
   const grossSales = cashIn + cardSales
   const cogs = Math.round(grossSales * 0.37)
-  const fees = Math.round(cardSales * 0.027)
-  const refunds = 780
+  const refunds = refd.amt
   const expenses = movList.filter((m) => m.type === 'Gasto').reduce((s, m) => s + Math.abs(m.amount), 0)
   const netProfit = grossSales - cogs - fees - refunds - expenses
   const netMargin = grossSales > 0 ? Math.round(netProfit / grossSales * 100) : 0
@@ -971,7 +978,7 @@ function Dash({ lang }: { lang: DemoLang }) {
     Productos: T(`${filtered.length} piezas en el catálogo`, `${filtered.length} pieces in the catalogue`),
     Form: (d.status === 'Activo' ? '● ' : '○ ') + (tr.st[d.status || 'Borrador'] ?? d.status ?? ''),
     Inventario: T(`${totalUnits} unidades · ${lowStockN} con stock bajo`, `${totalUnits} units · ${lowStockN} low on stock`),
-    Clientes: T(`${cFiltered.length} clientes`, `${cFiltered.length} customers`),
+    Clientes: T(`${cFiltered.length} con compras recientes`, `${cFiltered.length} with recent orders`),
     Pagos: T('Libro mayor del día: cada línea suma al saldo corrido.', 'The day’s ledger: every line adds to the running balance.'),
     Descuentos: T(`${coupons.length} cupones`, `${coupons.length} coupons`),
     Caja: T('Cuenta el efectivo y cuadra el turno.', 'Count the cash and balance the shift.'),
@@ -1225,7 +1232,7 @@ function Dash({ lang }: { lang: DemoLang }) {
                   )
                 })}
               </div>
-              {filtered.length === 0 && <div className="vd-lite dg-lite vd-empty"><b>{T('Sin resultados', 'No results')}</b>{tr.noResultsDot}</div>}
+              {filtered.length === 0 && <div className="vd-lite dg-lite vd-empty"><b>{tr.noResultsDot}</b><button type="button" className="vd-btn" style={{ marginTop: 14 }} onClick={() => { setPQuery(''); setPCat('all'); setPgProducts(1) }}>{T('Ver todos los productos', 'Show all products')}</button></div>}
               <div className="vd-lite dg-lite" style={{ marginTop: 22, padding: '8px 0 20px' }}><Pager p={prodPager} es={es} /></div>
             </>
           )}
@@ -1239,7 +1246,7 @@ function Dash({ lang }: { lang: DemoLang }) {
                   <div className="vd-tcards">{typeCards.map((t, i) => <button type="button" key={i} className="vd-tcard" aria-pressed={t.on} onClick={t.onClick}>{t.iconEl}<span>{t.label}</span></button>)}</div>
                 </section>
                 <section className="vd-lite dg-lite" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                  <label className="vd-fl"><span>{tr.fTitle}</span><input className="vd-in" value={d.name || ''} onChange={(e) => patchDraft('name', e.target.value)} placeholder={tr.fTitlePh} /></label>
+                  <label className="vd-fl"><span>{tr.fTitle}</span><input id="vd-title" className="vd-in" value={d.name || ''} onChange={(e) => { patchDraft('name', e.target.value); setTitleErr(false) }} placeholder={tr.fTitlePh} aria-invalid={titleErr} aria-describedby={titleErr ? 'vd-title-e' : undefined} />{titleErr && <small id="vd-title-e" className="vd-err" role="alert">{tr.toastTitle}</small>}</label>
                   <label className="vd-fl"><span>{tr.fDesc}</span><textarea className="vd-in" value={d.desc || ''} onChange={(e) => patchDraft('desc', e.target.value)} rows={4} placeholder={tr.fDescPh} /></label>
                 </section>
                 <section className="vd-lite dg-lite">
@@ -1438,10 +1445,10 @@ function Dash({ lang }: { lang: DemoLang }) {
             <>
               <section className="vd-slab dg vd-mb">
                 <div className="vd-shift">
-                  <span className="vd-shift-d" aria-hidden />
-                  <div className="vd-shift-t"><b>{tr.shiftOpen}</b><span className="vd-mut">{ic('clock', 14)} {tr.cashierLine}</span></div>
+                  <span className="vd-shift-d" style={closed ? { background: 'var(--vd-mut)', animation: 'none' } : undefined} aria-hidden />
+                  <div className="vd-shift-t"><b>{closed ? T('Turno cerrado · Caja 01', 'Shift closed · Register 01') : tr.shiftOpen}</b><span className="vd-mut">{ic('clock', 14)} {closed ? T(`Cajero: A. Vega · Contado ${fmtMx(counted)} · ${diff === 0 ? 'Sin diferencia' : `Diferencia ${diff > 0 ? '+' : '−'}${fmtMx(Math.abs(diff))}`}`, `Cashier: A. Vega · Counted ${fmtMx(counted)} · ${diff === 0 ? 'No difference' : `Difference ${diff > 0 ? '+' : '−'}${fmtMx(Math.abs(diff))}`}`) : tr.cashierLine}</span></div>
                   <button type="button" className="vd-btn" onClick={exportCaja}>{ic('download', 16)}{tr.exportCut}</button>
-                  <button type="button" className="vd-btn is-solid" onClick={() => flash(tr.toastCashClosed)}>{tr.closeReg}</button>
+                  <button type="button" className="vd-btn is-solid" onClick={closeRegister}>{closed ? T('Reabrir caja', 'Reopen register') : tr.closeReg}</button>
                 </div>
                 <div className="vd-figs">{cashCards.map((c, i) => <div className="vd-fig" key={i}><div className="vd-fig-k">{c.label}</div><span className="vd-fig-v is-s">{c.value}</span></div>)}</div>
               </section>
@@ -1450,12 +1457,11 @@ function Dash({ lang }: { lang: DemoLang }) {
                   <h3 className="vd-sect">{tr.cashCount}</h3><p className="vd-hint">{tr.cashCountHint}</p>
                   <div className="vd-denom">
                     {denoms.map((dn) => (
-                      <div className="vd-den" key={dn.v}><b>{dn.label}</b><span className="vd-mut" aria-hidden>×</span><input className="vd-in" value={dn.qty} onChange={dn.onInput} inputMode="numeric" aria-label={`${dn.label} ×`} /><span>{dn.sub}</span></div>
+                      <div className="vd-den" key={dn.v}><b>{dn.label}</b><span className="vd-mut" aria-hidden>×</span><input className="vd-in" id={dn.v === 1000 ? 'vd-count' : undefined} disabled={closed} value={dn.qty} onChange={dn.onInput} inputMode="numeric" aria-label={`${dn.label} ×`} /><span>{dn.sub}</span></div>
                     ))}
                   </div>
                   <div className="vd-sum is-key"><span>{tr.totalCounted}</span><span className="vd-num">{fmtMx(counted)}</span></div>
                 </section>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
                   <section className="vd-lite dg-lite" aria-label={tr.reconcile}>
                     <h3 className="vd-sect" style={{ marginBottom: 12 }}>{tr.reconcile}</h3>
                     <div className="vd-sum"><span>{T('Fondo inicial', 'Opening float')}</span><span>{fmtMx(OPEN_FLOAT)}</span></div>
@@ -1474,20 +1480,25 @@ function Dash({ lang }: { lang: DemoLang }) {
                             : T(`Faltan ${fmtMx(-diff)}: hay menos efectivo del esperado. Revisa si falta registrar un retiro o gasto, o recuenta los billetes.`, `${fmtMx(-diff)} short: there is less cash than expected. Check for an unrecorded withdrawal or expense, or recount.`)}
                     </p>
                   </section>
-                  <section className="vd-lite dg-lite">
-                    <h3 className="vd-sect" style={{ marginBottom: 14 }}>{tr.shiftMovements}</h3>
+              </div>
+              <section className="vd-lite dg-lite vd-mb">
+                <h3 className="vd-sect" style={{ marginBottom: 14 }}>{tr.shiftMovements}</h3>
+                <div className="vd-g vd-g-mov">
+                  <div>
                     <div className="vd-seg is-chips" role="group" aria-label={tr.shiftMovements} style={{ marginBottom: 12 }}>{movTypes.map((t, i) => <button type="button" key={i} aria-pressed={t.on} onClick={t.onClick}>{t.label}</button>)}</div>
                     <div className="vd-mv-f">
                       <input className="vd-in" value={movForm.concept} onChange={(e) => patchMov('concept', e.target.value)} placeholder={tr.conceptPh} aria-label={tr.conceptPh} />
                       <div className="vd-pill-in" style={{ width: 120 }}><span>$</span><input value={movForm.amount} onChange={onAmount} inputMode="decimal" aria-label={tr.amountLabel} placeholder="0" /></div>
-                      <button type="button" className="vd-btn is-solid vd-sq" onClick={addMov} aria-label={tr.recordTitle}>{ic('plus', 16)}</button>
+                      <button type="button" className="vd-btn is-solid vd-sq" onClick={addMov} disabled={closed} aria-label={tr.recordTitle}>{ic('plus', 16)}</button>
                     </div>
+                  </div>
+                  <div>
                     {movements.map((m, i) => (
                       <div className="vd-mv" key={i}><i style={{ color: m.out ? 'var(--vd-bad)' : 'var(--vd-ok)', background: `color-mix(in srgb, ${m.out ? 'var(--vd-bad)' : 'var(--vd-ok)'} 14%, transparent)` }}>{m.icon}</i><div>{m.label}<small>{m.time}</small></div><b style={{ color: m.out ? 'var(--vd-bad)' : 'var(--vd-ok)' }}>{m.amount}</b></div>
                     ))}
-                  </section>
+                  </div>
                 </div>
-              </div>
+              </section>
               <section className="vd-lite dg-lite">
                 <div className="vd-card-t"><h3>{tr.netEarnings}</h3><span className="vd-mut" style={{ fontSize: 12 }}>{tr.plToday}</span></div>
                 <p className="vd-hint">{tr.plHint}</p>

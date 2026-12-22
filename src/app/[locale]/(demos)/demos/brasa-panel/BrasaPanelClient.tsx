@@ -94,7 +94,7 @@ export default function BrasaPanelClient({ lang }: { lang: DemoLang }) {
               {v.isResumen && <ResumenView ctx={ctx} />}
 
               {/* Filtro de canal (y de estación para el admin) */}
-              {v.isBoardLike && <ChannelFilter ctx={ctx} />}
+              {v.isBoardLike && !v.isMesero && <ChannelFilter ctx={ctx} />}
 
               {/* OPERACIONES (admin): tres rieles */}
               {v.isKanban && <KanbanView ctx={ctx} />}

@@ -286,6 +286,14 @@ export function AgendaView({ s }: { s: S }) {
   const [day, setDay] = useState(s.todayIdx)
   const [sel, setSel] = useState<string | null>(null)
   const detailRef = useRef<HTMLDivElement>(null)
+  const lanesRef = useRef<HTMLDivElement>(null)
+  // en móvil la agenda se desplaza de lado: abre en la próxima clase, no a las 06:00
+  useEffect(() => {
+    const el = lanesRef.current, track = el?.querySelector<HTMLElement>('.pd-track')
+    const next = Math.min(...s.today.filter((c) => c.start > s.mins).map((c) => c.start))
+    if (el && track) el.scrollLeft = (((Number.isFinite(next) ? next : s.mins) - T0) / SPAN) * track.offsetWidth - 24
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir la vista: después manda el usuario
+  }, [])
   // en móvil el detalle queda bajo la barra fija: al elegir una clase se trae a la vista (scroll-margin en CSS)
   useEffect(() => { if (sel) detailRef.current?.scrollIntoView({ block: 'nearest', behavior: isStill() ? 'auto' : 'smooth' }) }, [sel])
   const dn = s.es ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -297,7 +305,7 @@ export function AgendaView({ s }: { s: S }) {
       <div className="pd-days" role="group" aria-label={s.t('Day of the week', 'Día de la semana')}>
         {dn.map((d, i) => <button key={d} type="button" className="pd-day" aria-pressed={day === i} onClick={() => { setDay(i); setSel(null) }}>{d}<small>{i === s.todayIdx ? s.t('today', 'hoy') : '\u00a0'}</small></button>)}
       </div>
-      <div className="pd-surf pd-lanes" tabIndex={0} aria-label={s.t('Weekly schedule by room (scrolls sideways)', 'Agenda por sala (se desplaza de lado)')}>
+      <div ref={lanesRef} className="pd-surf pd-lanes" tabIndex={0} aria-label={s.t('Weekly schedule by room (scrolls sideways)', 'Agenda por sala (se desplaza de lado)')}>
         <div className="pd-lanes-in">
           <div className="pd-hours"><div /><div>{hours.map((h) => <span key={h} style={{ left: `${((h * 60 - T0) / SPAN) * 100}%` }}>{String(h).padStart(2, '0')}:00</span>)}</div></div>
           {ROOMS.map((r, ri) => {

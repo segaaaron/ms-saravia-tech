@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Espacios from './Espacios'
 import ParrillaMoment from './ParrillaMoment'
 import DishStage from './DishStage'
@@ -8,6 +9,8 @@ import type { BrasaCtx } from './useBrasa'
 
 export default function InicioView({ ctx }: { ctx: BrasaCtx }) {
   const { allTimeOptions, assets, c, carGo, carHover, carIdx, carPaused, carSlides, dateOptions, goCarta, goReservar, heroImg, heroSet, isPast, lang, onQTime, partyOptions, qDateI, qParty, qTime, quickReserve, selectStyle, setCarPaused, setQDateI, setQParty } = ctx
+  const [day, setDay] = useState(1) // el horario de hoy se fija en el cliente: la página se genera estática
+  useEffect(() => setDay(new Date().getDay()), [])
   return (
     <div key="v-home">
       {/* Preload de la imagen del LCP (React 19 lo sube al <head>): un fondo no se descubre hasta parsear el CSS. */}
@@ -22,7 +25,7 @@ export default function InicioView({ ctx }: { ctx: BrasaCtx }) {
         </picture>
         <div className="brasa-hero-veil" />
         <div className="br-hero-in">
-          <div className="dg-lite br-badge"><span aria-hidden="true" className="br-dot" />{c.home.openBadge}</div>
+          <div className="dg-lite br-badge"><span aria-hidden="true" className="br-dot" />{c.home.openBadge} {c.hoursRows[day === 0 ? 2 : day === 6 ? 1 : 0].time}</div>
           <h1 className="serif br-hero-h">{c.home.heroTitle}</h1>
           <p className="br-hero-p">{c.home.heroDesc}</p>
           <div className="brasa-q br-q dg" role="search">

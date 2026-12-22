@@ -6,7 +6,7 @@ import { useVisibleInterval } from '../useVisibleInterval'
 import { DemoLang } from '../types'
 import type { BrasaAssets } from './page'
 import { dayFmt } from './dayFmt'
-import { CONTENT, CartItem, Icon, MyOrder, MyRes, P, ResTable, TODAY, TabItem, TabRound, User, WEEK_MAIN, almuerzoData, barCatDefs, barData, barPhoto, billData, carData, ensureDemoSession, menuCatDefs, menuData, moneyFmt, nowTime, photoOf, platoSrc, pushGlobal, readMyTable, readUsers, saveCartLS, saveTabLS, semSrc, setSession, takenTimes, toUsd, turnos, useDialog, weekOrder, writeUsers, zonesData } from './brasaShared'
+import { CONTENT, CartItem, Icon, MyOrder, MyRes, ResTable, TODAY, TabItem, TabRound, User, WEEK_DRINK, WEEK_MAIN, almuerzoData, barCatDefs, barData, barPhoto, billData, carData, ensureDemoSession, menuCatDefs, menuData, moneyFmt, nowTime, photoOf, platoSrc, pushGlobal, readMyTable, readUsers, saveCartLS, saveTabLS, semSrc, setSession, takenTimes, toUsd, turnos, useDialog, weekOrder, writeUsers, zonesData } from './brasaShared'
 
 export function useBrasa({ lang, assets }: { lang: DemoLang; assets: BrasaAssets }) {
   const c = CONTENT[lang]
@@ -379,27 +379,17 @@ export function useBrasa({ lang, assets }: { lang: DemoLang; assets: BrasaAssets
     { k: c.res.sumMesa, v: resTable ? (resTable.id + ' · ' + resTable.zone) : '—' },
   ]
 
-  const weekMenu = weekOrder.map((k) => {
+  const weekMenu = weekOrder.map((k, i) => {
     const ai = almuerzoData.findIndex((x) => x.d === k); const a = almuerzoData[ai]; const ca = c.alm[ai]
-    const on = live && k === almToday.d; const fin = !!a.fin; const wknd = (k === 'sábado' || k === 'domingo')
     return {
-      day: c.dayCap[k], precioNum: String(toUsd(a.precio)), on, fin,
-      mainImg: platoSrc(WEEK_MAIN[k]), soupImg: semSrc('sopa', k), dessertImg: semSrc('postre', k), mainAlt: ca.pri,
+      day: c.dayCap[k], date: mkDate(i - weekOrder.indexOf(almToday.d)).getDate(), precioNum: String(toUsd(a.precio)), on: live && k === almToday.d,
       onAddAlmuerzo: () => addToCart({ id: 'alm-' + k, name: c.carta.lunchItemPre + c.dayCap[k], price: a.precio, cat: 'cocina', img: platoSrc(WEEK_MAIN[k]) }),
       courses: [
-        { label: c.carta.soupOfDay, name: ca.ent, detail: ca.sDet, img: semSrc('sopa', k), main: false },
-        { label: c.carta.sideSegundo, name: ca.pri, detail: ca.priDet, img: '', main: true },
-        { label: c.carta.sidePostre, name: ca.pos, detail: ca.posDet, img: semSrc('postre', k), main: false },
-        { label: c.carta.sideRefresco, name: ca.beb, detail: c.carta.refrescoDetail, img: '', main: false },
+        { label: c.carta.soupOfDay, name: ca.ent, detail: ca.sDet, img: semSrc('sopa', k) },
+        { label: c.carta.sideSegundo, name: ca.pri, detail: ca.priDet, img: platoSrc(WEEK_MAIN[k]) },
+        { label: c.carta.sidePostre, name: ca.pos, detail: ca.posDet, img: semSrc('postre', k) },
       ],
-      tag: on ? c.carta.tagToday : (wknd ? c.carta.tagWeekend : ''),
-      tagBg: on ? 'var(--ember)' : 'transparent',
-      tagColor: on ? '#fff' : '#e8b98a',
-      tagBorder: on ? '1px solid transparent' : '1px solid rgba(224,160,110,.5)',
-      cardBg: on ? 'linear-gradient(165deg,rgba(200,80,46,.26),rgba(255,255,255,.02))' : (fin ? 'linear-gradient(165deg,rgba(200,80,46,.12),rgba(255,255,255,.015))' : 'linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,.012))'),
-      cardBorder: on ? 'rgba(230,120,70,.6)' : (fin ? 'rgba(220,130,80,.34)' : 'rgba(255,255,255,.09)'),
-      glow: on ? '0 26px 52px -28px rgba(200,80,46,.6)' : (fin ? '0 22px 46px -30px rgba(180,90,50,.5)' : '0 18px 42px -30px rgba(0,0,0,.62)'),
-      orderAuthed: (!!user && on), disabledDay: (!!user && !on), disabledLabel: c.carta.availOnPre + c.dayCap[k],
+      drink: { name: ca.beb, img: `/demos/brasa/br-bar-${WEEK_DRINK[k]}.webp` },
     }
   })
 
@@ -469,7 +459,6 @@ export function useBrasa({ lang, assets }: { lang: DemoLang; assets: BrasaAssets
   // 828 y no mas: es un fondo oscuro detras de texto, y a 828 cubre una pantalla de 390px a 2x.
   const heroSet = '/demos/brasa/br-hero-d-1024.webp 1024w, /demos/brasa/br-hero-d-1600.webp 1600w, /demos/brasa/br-hero-d-2048.webp 2048w'
   const heroImg = '/demos/brasa/br-hero-d-1600.webp'
-  const almuerzoWeekPrice = money(P(7))
   const payAmount = usd(totalUsd)
   const payTable = (liveTab.find((r) => r.table) || { table: '' }).table
   const payRef = demoBill ? c.pay.tablePre + 'M3' : payTable ? c.pay.tablePre + payTable : liveTab[0] ? modeLabel(liveTab[0]) + ' · ' + liveTab[0].code : ''
@@ -483,7 +472,7 @@ export function useBrasa({ lang, assets }: { lang: DemoLang; assets: BrasaAssets
   const authInput: CSSProperties = { background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 11, padding: '12px 13px', fontSize: 14, color: 'var(--ink)', width: '100%', boxSizing: 'border-box' }
   const resInput: CSSProperties = { background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 11, padding: '12px 14px', fontSize: 14, color: 'var(--ink)' }
 
-  return { closeAcct, toggleMenu, billEmpty, orderStatus, dayLabel, modeLabel, billWhere, billCount, payBreak, assets, delAddr, setDelAddr, delWin, setDelWin, delErr, mesaErr, setMesaErr, mesaIds: zonesData.flatMap((z) => z.tables.map((t) => t.id)), goPerfil, repeatOrder, splitN, setSplitN, perPersonUsd, menuItems, myOrders, myRes, addToCart, acctOpen, addMore, allTimeOptions, almuerzoWeekPrice, applyAuthMode, auEmail, auName, auPass, auPhone, authErr, authInput, authMode, authOpen, authRef, authSubmit, barCat, barCats, barItems, billItems, c, carGo, carHover, carIdx, carPaused, carSlides, cart, cartCount, cartItems, cartOpen, cartRef, checkout, closeAuth, closeCart, closeQR, closeTab, confirmPaid, confirmRes, cur, curSym, dateChips, dateOptions, featured, goCarta, goInicio, goReservar, heroImg, heroSet, hideBill, isAuthed, isGuest, isPast, lang, listItems, logout, menuCat, menuCatLabel, menuCats, menuOpen, mesaNum, mesaPlaceholder, money, myOrderLines, myResLines, navDefs, navLinks, noSlot, onQTime, openCart, openLogin, orderCode, orderDone, orderDrink, orderMode, orderModes, partyChips, partyOptions, payAmount, payRef, payCashier, payQR, payState, photoItems, pricesNote, qDateI, qParty, qTime, qTurno, qrOpen, qrRef, quickReserve, requestBill, resCode, resEmail, resErr, resHRef, resInput, resName, resNote, resPhone, resStep, resSteps, resSummary, resSummaryTop, resTable, resetRes, rootRef, selectStyle, setAuEmail, setAuName, setAuPass, setAuPhone, setCarPaused, setMenuOpen, setMesaNum, setPayState, setQDateI, setQParty, setResEmail, setResName, setResNote, setResPhone, showActiveCart, showBill, showEmptyCart, showTab, splitBill, step1Bg, step1Color, step1Cursor, step2Bg, step2Color, step2Cursor, stopProp, subUsd, tabRounds, tabTotalFmt, takeSlot, theme, timeSlots, tip, tipOptions, tipUsd, toStep1, toStep2, toStep3, toast, toggleAcct, toggleTheme, totalUsd, turnoTabs, usd, user, userFirst, userInitial, view, weekMenu, zones }
+  return { closeAcct, toggleMenu, billEmpty, orderStatus, dayLabel, modeLabel, billWhere, billCount, payBreak, assets, delAddr, setDelAddr, delWin, setDelWin, delErr, mesaErr, setMesaErr, mesaIds: zonesData.flatMap((z) => z.tables.map((t) => t.id)), goPerfil, repeatOrder, splitN, setSplitN, perPersonUsd, menuItems, myOrders, myRes, addToCart, acctOpen, addMore, allTimeOptions, applyAuthMode, auEmail, auName, auPass, auPhone, authErr, authInput, authMode, authOpen, authRef, authSubmit, barCat, barCats, barItems, billItems, c, carGo, carHover, carIdx, carPaused, carSlides, cart, cartCount, cartItems, cartOpen, cartRef, checkout, closeAuth, closeCart, closeQR, closeTab, confirmPaid, confirmRes, cur, curSym, dateChips, dateOptions, featured, goCarta, goInicio, goReservar, heroImg, heroSet, hideBill, isAuthed, isGuest, isPast, lang, listItems, logout, menuCat, menuCatLabel, menuCats, menuOpen, mesaNum, mesaPlaceholder, money, myOrderLines, myResLines, navDefs, navLinks, noSlot, onQTime, openCart, openLogin, orderCode, orderDone, orderDrink, orderMode, orderModes, partyChips, partyOptions, payAmount, payRef, payCashier, payQR, payState, photoItems, pricesNote, qDateI, qParty, qTime, qTurno, qrOpen, qrRef, quickReserve, requestBill, resCode, resEmail, resErr, resHRef, resInput, resName, resNote, resPhone, resStep, resSteps, resSummary, resSummaryTop, resTable, resetRes, rootRef, selectStyle, setAuEmail, setAuName, setAuPass, setAuPhone, setCarPaused, setMenuOpen, setMesaNum, setPayState, setQDateI, setQParty, setResEmail, setResName, setResNote, setResPhone, showActiveCart, showBill, showEmptyCart, showTab, splitBill, step1Bg, step1Color, step1Cursor, step2Bg, step2Color, step2Cursor, stopProp, subUsd, tabRounds, tabTotalFmt, takeSlot, theme, timeSlots, tip, tipOptions, tipUsd, toStep1, toStep2, toStep3, toast, toggleAcct, toggleTheme, totalUsd, turnoTabs, usd, user, userFirst, userInitial, view, weekMenu, zones }
 }
 
 export type BrasaCtx = ReturnType<typeof useBrasa>

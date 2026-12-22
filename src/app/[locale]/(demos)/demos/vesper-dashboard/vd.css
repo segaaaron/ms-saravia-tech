@@ -94,7 +94,8 @@ textarea.vd-in{padding:12px 14px;resize:vertical;line-height:1.55}
 .vd-g-3{grid-template-columns:1.25fr 1fr 1fr}
 .vd-g-2{grid-template-columns:1fr 1fr}
 .vd-g-form{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
-.vd-g-caja{grid-template-columns:1.3fr 1fr;align-items:start}
+.vd-g-caja{grid-template-columns:1.3fr 1fr}
+.vd-g-mov{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 40px;align-items:start}
 .vd-mb{margin-bottom:22px}
 .vd-card-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 18px}
 .vd-card-t h3{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--vd-mut)}
@@ -391,6 +392,8 @@ a.vd-r:hover,.vd-r.is-btn:hover,.vd-r.is-btn:focus-visible{background:rgba(255,2
 .vd-scrim{position:absolute;inset:0;background:rgba(32,24,14,.38)}
 .vd-sheet{position:relative;width:min(560px,100%);height:100%;border-radius:0;overflow-y:auto;animation:vdSheet .4s var(--vd-ease) both;display:flex;flex-direction:column}
 @keyframes vdSheet{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+/* opaco: a través del vidrio se leían los importes de la lista de atrás */
+.vd-sheet.vd-sheet{background:var(--g-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}
 .vd-sheet-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:22px 26px;border-bottom:1px solid var(--vd-line2);background:var(--g-fallback)}
 .vd-sheet-h>div{flex:1;min-width:0}
 .vd-sheet-h h2{margin:0;font-family:var(--f-bodoni),serif;font-weight:500;font-size:26px}
@@ -449,7 +452,7 @@ a.vd-r:hover,.vd-r.is-btn:hover,.vd-r.is-btn:focus-visible{background:rgba(255,2
   .vd-scu{grid-template-columns:260px minmax(0,1fr)}
 }
 @media (max-width:1023px){
-  .vd-g-form,.vd-g-caja,.vd-pnl{grid-template-columns:1fr}
+  .vd-g-form,.vd-g-caja,.vd-g-mov,.vd-pnl{grid-template-columns:1fr}
   .vd-pre{position:static}
   .vd-rh{display:none}
   .vd-o-grid{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id total" "who pay" "items items" "track track"}
@@ -475,7 +478,7 @@ a.vd-r:hover,.vd-r.is-btn:hover,.vd-r.is-btn:focus-visible{background:rgba(255,2
   .vd-g-3,.vd-g-2,.vd-f2,.vd-f3,.vd-newc{grid-template-columns:1fr}
   .vd-g-3>:first-child{grid-column:auto}
   .vd-slab,.vd-lite{padding:20px 18px}
-  .vd-figs{grid-template-columns:1fr 1fr}
+  .vd-figs,.vd-figs.is-4{grid-template-columns:1fr 1fr}
   .vd-fig{padding:2px 14px 2px 0;border-left:0}
   .vd-fig:nth-child(even){padding-left:16px;border-left:1px solid var(--vd-line)}
   .vd-fig:last-child:nth-child(odd){grid-column:1/-1}

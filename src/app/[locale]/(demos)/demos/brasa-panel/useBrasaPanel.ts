@@ -3,7 +3,7 @@
 import { useReducer, useState, useRef, useEffect } from 'react'
 import { useVisibleInterval } from '../useVisibleInterval'
 import { DemoLang } from '../types'
-import { CONTENT, ChangeEv, Corte, setEN, EventItem, EventRec, Expense, Item, MenuSeedItem, Order, Tone, Reservation, State, barCats, clock, defaultView, deriveStage, ensureStages, fmtDur, hhmm, liveMeta, makeInitialState, menuSeed, readArr, readObj, reanchorSeed, saveStages, seatOf, seedDemo, seedStaff, showEmail, staffOf, stages, statusMeta, syncStatus, tn, tnote, zonesSeed } from './panelShared'
+import { CONTENT, ChangeEv, Corte, setEN, EventItem, EventRec, Expense, Item, MenuSeedItem, Order, Tone, Reservation, State, barCats, clock, defaultView, deriveStage, ensureStages, fmtDur, hhmm, liveMeta, makeInitialState, menuSeed, readArr, readObj, reanchorSeed, saveStages, seedDemo, seedStaff, showEmail, staffOf, stages, statusMeta, syncStatus, tn, tnote, zonesSeed } from './panelShared'
 
 let BOOTED = false /* una sola entrada por carga de página, aunque el panel se monte otra vez */
 
@@ -210,9 +210,11 @@ export function useBrasaPanel({ lang }: { lang: DemoLang }) {
       mesero: [['board', c.nav.pedidos, '🧾', true], ['mesas', c.nav.mesas, '🍽️', true], ['reservas', c.nav.reservas, '📅', true], ['histm', c.nav.historial, '📜', false], ['menu', c.nav.disponibilidad, '📖', false]],
     }
     const activeCount = baseOrders.filter(o => o.status !== 'entregado').length
+    /* La insignia del mesero cuenta sus tarjetas (una por mesa), igual que el filtro «Todos»; las demás, comandas. */
+    const navCount = role === 'mesero' ? new Set(baseOrders.filter(o => !o.closed).map(o => o.mode === 'En mesa' && o.table ? 'mesa-' + o.table : o.code)).size : activeCount
     /* 3 pestañas principales + «Más» cuando el rol tiene más de 4 (a 390 px); con 4 o menos se ven todas. */
     const hasMore = (navDefs[role] || []).length > 4
-    const nav = (navDefs[role] || []).map(([vw, label, emoji, main], i) => { const on = S.view === vw; return { i, on, label, emoji, main: main || !hasMore, onClick: () => go(vw), badge: ((vw === 'board' || vw === 'cocina' || vw === 'barra') && activeCount) ? String(activeCount) : '' } })
+    const nav = (navDefs[role] || []).map(([vw, label, emoji, main], i) => { const on = S.view === vw; return { i, on, label, emoji, main: main || !hasMore, onClick: () => go(vw), badge: ((vw === 'board' || vw === 'cocina' || vw === 'barra') && navCount) ? String(navCount) : '' } })
     const moreItems = nav.filter(n => !n.main)
     const moreOn = moreItems.some(n => n.on)
     const isKanban = S.view === 'board' && role === 'admin'
@@ -243,13 +245,16 @@ export function useBrasaPanel({ lang }: { lang: DemoLang }) {
       const d = dayAt(0); if (n < d.getDate()) d.setMonth(d.getMonth() + 1); d.setDate(n); return isoOf(d)
     }
 
-    const ventas = orders.reduce((s, o) => s + (o.total || 0), 0)
-    const ticket = orders.length ? Math.round(ventas / orders.length) : 0
+    /* Ventas del día = comandas + cuentas cobradas antes, que ya no están en `orders`: así Resumen, Caja e Historial cuentan lo mismo. */
+    const prior = (S.events || []).filter(e => e.type === 'cobro' && !orders.some(o => o.closed && (o.code === e.code || 'MESA-' + o.table === e.code)))
+    const sales: Pick<Order, 'total' | 'mode' | 'ts' | 'items'>[] = [...orders, ...prior]
+    const ventas = sales.reduce((s, o) => s + (o.total || 0), 0)
+    const ticket = sales.length ? Math.round(ventas / sales.length) : 0
     const totalT = zonesSeed.reduce((s, z) => s + z.tables.length, 0)
     const occT: Record<string, boolean> = {}; orders.forEach(o => { if (o.table && !o.closed) occT[o.table] = true }); const occN = Object.keys(occT).length
     const kpis = [
-      { label: c.kpi.ventas, value: money(ventas), sub: orders.length + ' ' + c.kpi.pedidos, emoji: '💰' },
-      { label: c.kpi.activos, value: String(activeCount), sub: c.kpi.enPrep, emoji: '🔥' },
+      { label: c.kpi.ventas, value: money(ventas), sub: sales.length + ' ' + c.kpi.pedidos, emoji: '💰' },
+      { label: c.kpi.activos, value: String(activeCount), sub: orders.filter(o => o.status === 'preparando').length + ' ' + c.kpi.enPrep, emoji: '🔥' },
       { label: c.kpi.ticket, value: money(ticket), sub: c.kpi.porPedido, emoji: '📈' },
       { label: c.kpi.reservas, value: String((S.reservations || []).filter(r => resDay(r) === todayIso).length), sub: c.kpi.proximas, emoji: '📅' },
       { label: c.kpi.ocupacion, value: occN + '/' + totalT, sub: Math.round(occN / Math.max(1, totalT) * 100) + c.kpi.mesasPct, emoji: '🪑' },
@@ -257,16 +262,19 @@ export function useBrasaPanel({ lang }: { lang: DemoLang }) {
     ]
     const recentOrders = orders.slice(0, 6).map(o => { const st = statusMeta[o.status || 'nuevo']; return { chip: o.mode === 'En mesa' && o.table ? o.table : md(o.mode), dlv: dlv(o), mins: Math.max(0, Math.floor((Date.now() - (o.ts || Date.now())) / 60000)), done: o.status === 'entregado', code: o.code, customer: o.customer || c.guest, summary: (o.items || []).map(i => i.qty + '× ' + tn(i.name)).join(', '), totalFmt: money(o.total || 0), stLabel: c.statusLabels[o.status || 'nuevo'], tone: st.tone, fresh: !!S.fresh[o.code] } })
 
-    const agg: Record<string, number> = {}; orders.forEach(o => (o.items || []).forEach(i => { agg[i.name] = (agg[i.name] || 0) + (i.qty || 1) }))
+    const agg: Record<string, number> = {}; sales.forEach(o => (o.items || []).forEach(i => { agg[i.name] = (agg[i.name] || 0) + (i.qty || 1) }))
     const topArr = Object.keys(agg).map(n => ({ name: n, qty: agg[n] })).sort((a, b) => b.qty - a.qty).slice(0, 6)
     const maxQty = topArr.length ? topArr[0].qty : 1
     const topDishes = topArr.map(t => ({ name: t.name, qty: t.qty + ' u.', pct: Math.round(t.qty / maxQty * 100) + '%' }))
 
     const chanDefs: [string, string][] = [['all', es ? 'Todos' : 'All'], ['En mesa', md('En mesa')], ['Para llevar', md('Para llevar')], ['Delivery', md('Delivery')]]
     const poolOf = (list: Order[]) => list.filter(o => o.status !== 'entregado') /* mismo criterio que la pestaña (activeCount) y que los carriles */
-    const channelChips = chanDefs.map(([k, l]) => { const pool = poolOf(visibleOrders); return { label: l, count: String(k === 'all' ? pool.length : pool.filter(o => o.mode === k).length), on: S.channel === k, onClick: () => setChannel(k) } })
+    // Una cuenta por mesa; para llevar y delivery, una por pedido. El mesero cuenta tarjetas (también lo servido por cobrar); los demás, comandas.
+    const tKey = (o: Order) => (o.mode === 'En mesa' && o.table) ? ('mesa-' + o.table) : ('ord-' + o.code)
+    const chanN = (list: Order[]) => isMesero ? new Set(list.filter(o => !o.closed).map(tKey)).size : poolOf(list).length
+    const channelChips = chanDefs.map(([k, l]) => { return { label: l, count: String(chanN(k === 'all' ? visibleOrders : visibleOrders.filter(o => o.mode === k))), on: S.channel === k, onClick: () => setChannel(k) } })
     const stationDefs: [string, string, string][] = [['all', es ? 'Todas' : 'All', '🛰️'], ['cocina', c.station.cocina, '👨‍🍳'], ['bar', c.station.barra, '🍸']]
-    const stationChips = scope === 'all' ? stationDefs.map(([k, l, ic]) => ({ label: l, icon: ic, count: String(poolOf(orders.filter(o => k === 'all' ? true : (o.items || []).some(it => stOfItem(it) === k))).length), on: eff === k, onClick: () => setStationFilter(k) })) : []
+    const stationChips = role === 'admin' ? stationDefs.map(([k, l, ic]) => ({ label: l, icon: ic, count: String(poolOf(orders.filter(o => k === 'all' ? true : (o.items || []).some(it => stOfItem(it) === k))).length), on: eff === k, onClick: () => setStationFilter(k) })) : []
     const boardOrders = visibleOrders.filter(o => S.channel === 'all' || o.mode === S.channel)
 
 
@@ -281,7 +289,7 @@ export function useBrasaPanel({ lang }: { lang: DemoLang }) {
       let stLabel: string, tone: Tone
       if (working.length === 0) { stLabel = c.mon.tranquila; tone = 'muted' } else if (oldest > 12) { stLabel = c.mon.retrasada; tone = 'ember' } else if (oldest > 7 || working.length >= 4) { stLabel = c.mon.cargada; tone = 'brass' } else { stLabel = c.mon.alDia; tone = 'ok' }
       const crew = Object.keys(staffOf()).map(em => staffOf()[em]).filter(p => (key === 'cocina' ? p.role === 'chef' : p.role === 'bartender'))
-      return { key, label, cola: String(cola), prep: String(prep), ready: String(ready), oldestLabel: working.length ? (oldest + ' ' + c.minWord) : '—', stLabel, tone, crewNames: crew.map(p => p.name).join(', ') || c.mon.unassigned }
+      return { key, label, cola: String(cola), prep: String(prep), ready: String(ready), oldestLabel: cola ? (Math.max(...mine.filter(o => o.status === 'nuevo').map(o => minsSince(o.ts))) + ' ' + c.minWord) : '—', stLabel, tone, crewNames: crew.map(p => p.name).join(', ') || c.mon.unassigned }
     }
     const monStations = [buildStation('cocina', c.station.cocina), buildStation('bar', c.station.barra)]
     /* Una franja de una línea por estación (el scope del rol decide cuáles). */
@@ -297,10 +305,11 @@ export function useBrasaPanel({ lang }: { lang: DemoLang }) {
     const alertCodes = Object.keys(alertByCode).sort((a, b) => alertByCode[b].sev - alertByCode[a].sev)
     const alertCount = alertCodes.length
 
-    // Ingresos de los últimos 60 min en 12 tramos de 5 min (la curva del resumen) y cubiertos del servicio
+    // Ingresos de los últimos 60 min en 12 tramos de 5 min (la curva del resumen) y cubiertos: personas sentadas ahora, una vez por mesa aunque tenga varias comandas
     const nowMs = Date.now(); const hourly = Array.from({ length: 12 }, () => 0)
-    orders.forEach(o => { const ago = (nowMs - (o.ts || nowMs)) / 60000; if (ago >= 0 && ago < 60) hourly[11 - Math.floor(ago / 5)] += (o.total || 0) / 6.9 })
-    const covers = orders.reduce((s, o) => s + (o.party || 1), 0)
+    sales.forEach(o => { const ago = (nowMs - (o.ts || nowMs)) / 60000; if (ago >= 0 && ago < 60) hourly[11 - Math.floor(ago / 5)] += (o.total || 0) / 6.9 })
+    const seated: Record<string, number> = {}; orders.forEach(o => { if (o.mode === 'En mesa' && o.table && !o.closed) seated[o.table] = Math.max(seated[o.table] || 0, o.party || 1) })
+    const covers = Object.values(seated).reduce((s, n) => s + n, 0)
     const kitchenMon = monStations[scope === 'bar' ? 1 : 0]
 
     const kStates: [string, string, string, string][] = [['nuevo', 'pedido', c.kds.capCola, 'muted'], ['preparando', 'fuego', c.kds.capPrep, 'ember'], ['listo', 'listo', c.kds.capListo, 'ok']]
@@ -334,40 +343,46 @@ export function useBrasaPanel({ lang }: { lang: DemoLang }) {
 
     // ===== MESERO: cuenta por MESA (una mesa = una cuenta) =====
     const svcSrc = boardOrders.filter(o => !o.closed).sort((a, b) => (a.ts || 0) - (b.ts || 0))
-    const tKey = (o: Order) => (o.mode === 'En mesa' && o.table) ? ('mesa-' + o.table) : ('ord-' + o.code)
         const grp: Record<string, Order[]> = {}; svcSrc.forEach(o => { const k = tKey(o); (grp[k] = grp[k] || []).push(o) })
     // Lo que se puede servir ya va primero; después lo que está por cobrar.
     const rank = (t: { canDeliver: boolean; showDecision: boolean; canCharge: boolean }) => (t.canDeliver ? 3 : t.showDecision ? 2 : t.canCharge ? 1 : 0)
+    // Reparto sobre el total que se muestra: $77 entre 4 son $19.25, no $19.
+    const split = (bs: number, n: number) => { const x = Math.round(bs / 6.9) / n; return '$' + (Number.isInteger(x) ? x.toLocaleString('en-US') : x.toFixed(2)) }
     const meseroTables = Object.keys(grp).map(k => {
       const os = grp[k]; const first = os[0]; const isTable = first.mode === 'En mesa' && !!first.table
       const oldest = Math.min(...os.map(o => o.ts || Date.now())); const fullyServed = os.length > 0 && os.every(o => o.status === 'entregado'); const endTs = fullyServed ? Math.max(...os.map(o => o.deliveredAt || o.ts || Date.now())) : null; const tm = liveMeta(oldest, endTs, S.now); if (fullyServed) { tm.tone = 'muted'; tm.flag = ''; tm.urgent = false }
       const total = os.reduce((s, o) => s + (o.total || 0), 0)
       const guestsArr: string[] = []; os.forEach(o => { const g = o.guest || o.customer || c.guest; if (guestsArr.indexOf(g) < 0) guestsArr.push(g) })
       const party = first.party || guestsArr.length
-      const readyN = os.filter(o => o.status === 'listo').length; const kitchenN = os.filter(o => o.status === 'nuevo' || o.status === 'preparando').length; const delivN = os.filter(o => o.status === 'entregado').length
+      const readyN = os.filter(o => o.status === 'listo').length; const kitchenN = os.filter(o => o.status === 'nuevo' || o.status === 'preparando').length
       const dmap = S.delivered || {}
-      const guestLines = guestsArr.map(g => { const items: { it: Item; st: string; ord: Order; idx: number }[] = []; os.filter(o => (o.guest || o.customer || c.guest) === g).forEach(o => (o.items || []).forEach((it, i) => items.push({ it, st: o.status || 'nuevo', ord: o, idx: i }))); return { guest: g, single: guestsArr.length === 1, items: items.map(({ it, st, ord, idx }) => { const isDeliv = !!dmap[ord.code + '#' + idx]; const seat = isTable ? seatOf(ord.code, idx, party) : 0; const served = st === 'entregado' || isDeliv; const ready = st === 'listo' && !isDeliv; const isBar = (it.cat || 'cocina') === 'bar'; const prepping = st === 'preparando'; const place = isBar ? c.station.barra.toLowerCase() : c.station.cocina.toLowerCase(); let label: string, tone: Tone; if (served) { label = c.mesero.entregadoBadge; tone = 'muted' } else if (ready) { label = c.mesero.servirBadge; tone = 'ok' } else { label = prepping ? (c.mesero.preparandoEn + ' ' + place) : (c.mesero.enEstacion + ' ' + place); tone = 'brass' } return { qty: String(it.qty), name: tn(it.name), bar: isBar, priceFmt: money((it.price || 0) * (it.qty || 1)), badgeLabel: label, tone, tapTitle: ready ? (es ? 'Toca al servir este plato' : 'Tap when you serve this dish') : '', tap: ready ? (() => deliverItem(ord, idx)) : null, served, seat: String(seat), showSeat: !!seat } }) } })
-      const statusChips: { label: string; tone: Tone }[] = []; if (readyN) statusChips.push({ label: c.mesero.chipReady(readyN), tone: 'ok' }); if (kitchenN) statusChips.push({ label: c.mesero.chipKitchen(kitchenN), tone: 'brass' }); if (delivN) statusChips.push({ label: c.mesero.chipServed(delivN), tone: 'muted' })
+      const ready1 = (o: Order, i: number) => o.status === 'listo' && !dmap[o.code + '#' + i]; const served1 = (o: Order, i: number) => o.status === 'entregado' || !!dmap[o.code + '#' + i]
+      const guestLines = guestsArr.map((g, gi) => ({
+        guest: g, seat: isTable ? gi + 1 : 0,
+        items: os.filter(o => (o.guest || o.customer || c.guest) === g).flatMap(o => (o.items || []).map((it, i) => {
+          const served = served1(o, i); const ready = ready1(o, i)
+          const st: 'served' | 'ready' | 'prep' | 'queue' = served ? 'served' : ready ? 'ready' : o.status === 'preparando' ? 'prep' : 'queue'
+          return { qty: it.qty, name: tn(it.name), note: it.note ? tnote(it.note) : '', bar: (it.cat || 'cocina') === 'bar', priceFmt: money((it.price || 0) * (it.qty || 1)), st, stLabel: c.mesero.st[st], tap: ready ? () => deliverItem(o, i) : null }
+        })),
+      }))
+      // Avance de la mesa por unidades (2 cervezas cuentan 2), en el orden en que se recorre: servido, listo, preparando, en cola.
+      const units = guestLines.flatMap(g => g.items); const progress = (['served', 'ready', 'prep', 'queue'] as const).map(st => ({ st, n: units.filter(i => i.st === st).reduce((x, i) => x + (i.qty || 1), 0) })).filter(x => x.n > 0).map(x => ({ ...x, label: c.mesero.stN[x.st](x.n) }))
       const mixed = readyN > 0 && kitchenN > 0; const smode = (S.serveModes || {})[k]; const decided = (smode === 'asready' || smode === 'together')
       const canDeliver = kitchenN === 0 ? readyN > 0 : (mixed && smode === 'asready'); const canCharge = kitchenN === 0 && os.length > 0; const isTender = S.tenderFor === k
       const kind = isTable ? 'table' : (first.mode === 'Delivery' ? 'delivery' : 'takeaway')
-      const headerIcon = kind === 'table' ? '🍽️' : (kind === 'delivery' ? '🛵' : '🛍️')
-      const kindHint = kind === 'delivery' ? c.mesero.kindDelivery : (kind === 'takeaway' ? c.mesero.kindTakeaway : '')
       return {
-        key: k, isTable, kind, headerIcon,
+        key: k,
         title: isTable ? (c.tableWord + ' ' + first.table) : (first.customer || c.guest),
-        sub: isTable ? (party + ' ' + c.personWord) : (md(first.mode) || c.orderWord),
-        guestsSub: isTable ? guestsArr.join(', ') : kindHint, dlv: isTable ? '' : dlv(first),
+        sub: isTable ? (party + ' ' + c.personWord + (guestsArr.length === 1 ? ', ' + c.mesero.under + ' ' + guestsArr[0] : '')) : (kind === 'delivery' ? [md('Delivery'), dlv(first).replace(/^\p{Lu}(?=\p{Ll})/u, l => l.toLowerCase())].filter(Boolean).join(', ') : c.mesero.kindTakeaway),
         billLabel: isTable ? c.mesero.cuentaMesa : c.mesero.totalPedido,
         deliverLabel: kind === 'table' ? c.mesero.servirListos : (kind === 'delivery' ? c.mesero.entregarRepartidor : c.mesero.entregarCliente),
         chargeLabel: isTable ? c.mesero.cobrarMesa : c.mesero.cobrarPedido,
-        timerLabel: fullyServed ? (isTable ? c.mesero.servida : c.mesero.entregada) : tm.label, tone: tm.tone, flag: tm.flag, statusChips, guestLines, totalFmt: money(total),
-        splitFmt: (isTable && party > 1) ? ('$' + Math.round(total / party / 6.9).toLocaleString('en-US') + ' ' + c.mesero.ea) : '', showSplit: isTable && party > 1,
+        timerLabel: fullyServed ? (isTable ? c.mesero.servida : c.mesero.entregada) : tm.label, tone: tm.tone, flag: tm.flag, progress, guestLines, totalFmt: money(total),
+        splitFmt: isTable && party > 1 ? c.mesero.each(split(total, party)) : '',
         canDeliver, deliver: () => deliverTable(os), canCharge, showChargeBtn: canCharge && !isTender, openCharge: () => openTender(k),
         showDecision: mixed && !decided, showHold: mixed && smode === 'together', setAsReady: () => setServeMode(k, 'asready'), setTogether: () => setServeMode(k, 'together'),
         isTender, payEfectivo: () => chargeTable(os, 'Efectivo'), payTarjeta: () => chargeTable(os, 'Tarjeta'), payQR: () => chargeTable(os, 'QR'), cancelTender,
-        waitLabel: canDeliver ? c.mesero.recoger : (canCharge ? c.mesero.porCobrar : c.mesero.enPrep),
-        cardTone: (canDeliver ? 'ok' : (canCharge ? 'ember' : 'muted')) as Tone,
+        attend: canDeliver || canCharge || (mixed && !decided),
       }
     }).sort((a, b) => (rank(b) - rank(a)))
     const meseroEmpty = meseroTables.length === 0
@@ -441,10 +456,10 @@ export function useBrasaPanel({ lang }: { lang: DemoLang }) {
     const rendEmpty = events.length === 0
 
     const modeList = ['En mesa', 'Para llevar', 'Delivery']
-    const chTotals = modeList.map(m => ({ mode: m, total: orders.filter(o => o.mode === m).reduce((s, o) => s + (o.total || 0), 0), n: orders.filter(o => o.mode === m).length }))
+    const chTotals = modeList.map(m => ({ mode: m, total: sales.filter(o => o.mode === m).reduce((s, o) => s + (o.total || 0), 0), n: sales.filter(o => o.mode === m).length }))
     const chMax = Math.max(1, ...chTotals.map(ct => ct.total))
     const byChannel = chTotals.map(ct => ({ mode: md(ct.mode), amount: money(ct.total), n: ct.n + ' ' + (es ? 'ped.' : 'ord.'), pct: Math.round(ct.total / chMax * 100) + '%' }))
-    let qCoc = 0, qBar = 0; orders.forEach(o => (o.items || []).forEach(i => { if ((i.cat || 'cocina') === 'bar') qBar += (i.qty || 1); else qCoc += (i.qty || 1) }))
+    let qCoc = 0, qBar = 0; sales.forEach(o => (o.items || []).forEach(i => { if ((i.cat || 'cocina') === 'bar') qBar += (i.qty || 1); else qCoc += (i.qty || 1) }))
     const qTot = Math.max(1, qCoc + qBar)
     const byStation = [{ label: c.station.cocina, qty: qCoc, pct: Math.round(qCoc / qTot * 100) + '%', tone: 'ember' as Tone }, { label: c.station.barra, qty: qBar, pct: Math.round(qBar / qTot * 100) + '%', tone: 'brass' as Tone }]
 

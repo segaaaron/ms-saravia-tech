@@ -6,7 +6,7 @@ import { BpEmo as Emo } from './BpEmo'
 import { useGlbMount } from '../_fx/useGlbMount'
 import { BP, BP_READY } from './bpAssets'
 import { BPL } from './bpCopy'
-import { ix } from './bpUtil'
+import { ix, one } from './bpUtil'
 import type { TableKind } from './SalaScene'
 import type { PanelCtx } from './useBrasaPanel'
 
@@ -67,7 +67,7 @@ export default function SalaView({ ctx, tall = false }: { ctx: PanelCtx; tall?: 
           <p className="bp-hint bp-hint-l">{room3d}</p>
           {v.zonesView.map((z, zi) => (
             <div key={zi}>
-              <div className="bp-flat-h"><h3 className="serif">{z.name}</h3><span>{z.free} {t.zoneFree}</span></div>
+              <div className="bp-flat-h"><h3 className="serif">{z.name}</h3><span>{z.free} {one(z.free, t.zoneFree)}</span></div>
               <div className="bp-flat-g">
                 {z.tables.map(tb => (
                   <button key={tb.id} type="button" onClick={tb.onClick} aria-pressed={tb.sel} className={`bp-ft bp-k-${tb.kind}${tb.sel ? ' is-sel' : ''}`}>
