@@ -120,7 +120,7 @@ export default async function SolutionPage({
                 <Link
                   key={d}
                   href={`${locale === 'es' ? '/es' : ''}/demos/${d}`}
-                  className="group inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="group relative inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 >
                   {d}
@@ -138,7 +138,7 @@ export default async function SolutionPage({
             <div className="mt-6" style={{ borderTop: '1px solid var(--color-line)' }}>
               {faq.map((f) => (
                 <details key={f.q} className="group px-1 py-5" style={{ borderBottom: '1px solid var(--color-line)' }}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                     <h3 className="font-display-m text-base transition-colors" style={{ color: 'var(--color-ink-900)' }}>{f.q}</h3>
                     <ChevronDown size={18} className="shrink-0 transition-transform duration-300 group-open:rotate-180" style={{ color: 'var(--color-indigo-600)' }} aria-hidden="true" />
                   </summary>

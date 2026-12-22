@@ -30,7 +30,26 @@ export function uns(id: string, w = 828, q = 70) {
   return optimized(`https://images.unsplash.com/photo-${id}`, w, q)
 }
 
-// Asset local de /public ya optimizado (ej: '/showcase/img/despacho.webp').
+// Asset local de /public ya optimizado (ej: '/demos/roman-ashford/ra-despacho.webp').
 export function local(path: string, w = 828, q = 70) {
   return optimized(path, w, q)
 }
+
+// Densidad: `optimized()` pide el ancho que se le da. Los callers pasan el ancho CSS, así que en
+// pantallas de DPR 2 se servía la mitad de resolución. Estas dos devuelven el par 1x/2x y el
+// navegador elige (el optimizador no amplía: si el origen no alcanza, sirve el origen).
+// Fondo CSS (LazyBg / useLazyBg aceptan capas que ya empiezan por `image-set(`).
+export const bgSet = (src: string, cssW: number, q = 70) =>
+  `image-set(url("${optimized(src, cssW, q)}") 1x, url("${optimized(src, cssW * 2, q)}") 2x)`
+
+// Atributo `srcSet` de un <img>.
+export const imgSet = (src: string, cssW: number, q = 70) =>
+  `${optimized(src, cssW, q)} 1x, ${optimized(src, cssW * 2, q)} 2x`
+
+// Id de unsplash -> URL de origen, para bgSet / imgSet.
+export const unsSrc = (id: string) => `https://images.unsplash.com/photo-${id}`
+
+// `sizes` de héroes `cover` de foto apaisada: en vertical la caja es más alta que ancha y `cover`
+// escala por la ALTURA (~2,3x el ancho de pantalla). Con `100vw` se servían 828 px para una foto
+// pintada a ~1700. Hasta tener el recorte vertical (<picture>), se pide el ancho real.
+export const PORTRAIT_SIZES = '(max-aspect-ratio: 1/1) 230vw, 100vw'

@@ -1344,16 +1344,16 @@
         "pulse": {
           "type": "Gym · SaaS",
           "desc": "Software de gimnasio conectado: check-in, pago y reserva actualizan el panel en vivo.",
-          "alt": "Captura real de Pulse: landing «Todo tu gimnasio, en una sola pantalla»"
+          "alt": "Captura real de Pulse: landing «Tu gimnasio funciona solo»"
         },
         "vesper": {
           "type": "E-commerce",
           "desc": "Tienda online con lista de deseos, catálogo y envío gratis desde $80.",
-          "alt": "Captura real de Vesper: tienda con oferta flash de calzado"
+          "alt": "Captura real de Vesper: portada de la tienda con el look «Edición Ciudad»"
         },
         "brasa": {
           "type": "Restaurante",
-          "desc": "Brasería boliviana: reserva de mesas, historial y pago con QR sin filas.",
+          "desc": "Parrilla de autor: reserva de mesas, historial y pago con QR sin filas.",
           "alt": "Captura real de Brasa: web del comensal con buscador de mesa"
         },
         "savera-gt": {
@@ -1364,7 +1364,7 @@
         "aura": {
           "type": "Estética",
           "desc": "Landing de clínica dermoestética con escena 3D, resultados, doctora y agenda por WhatsApp.",
-          "alt": "Captura real de Aura: recepción de la clínica"
+          "alt": "Captura real de Aura: puertas de entrada de la clínica"
         },
         "roman-ashford": {
           "type": "Legal",
@@ -1618,5 +1618,11 @@
         "Mejoras"
       ]
     }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "La página que buscas no existe o fue movida.",
+    "home": "Volver al inicio",
+    "estimate": "Cotizar mi app"
   }
 }

@@ -43,22 +43,22 @@ export default function Breadcrumbs({
   return (
     <nav aria-label={ariaLabel} className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pt-24">
       <JsonLdScript data={jsonLd} />
-      <ol className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--color-ink-600)' }}>
+      <ol className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--color-ink-600)' }}>
         {items.map((c, i) => {
           const last = i === items.length - 1
           const href = crumbHref(locale, c.path)
           return (
-            <li key={c.name} className="flex items-center gap-2">
+            <li key={c.name} className={`flex items-center gap-2 ${last ? 'min-w-0' : 'shrink-0'}`}>
               {href && !last ? (
                 <Link
                   href={href}
-                  className="inline-flex min-h-[44px] items-center rounded-sm transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue,#2548E8)]"
+                  className="relative inline-flex min-h-[44px] min-w-[44px] items-center rounded-sm before:absolute before:inset-y-0 before:-inset-x-1.5 before:content-[''] transition-colors hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue,#2548E8)]"
                   style={{ color: 'var(--color-ink-600)' }}
                 >
                   {c.name}
                 </Link>
               ) : (
-                <span className="inline-flex min-h-[44px] items-center" aria-current={last ? 'page' : undefined} style={last ? { color: 'var(--color-ink-900)' } : undefined}>
+                <span className="block min-w-0 truncate leading-[44px]" aria-current={last ? 'page' : undefined} style={last ? { color: 'var(--color-ink-900)' } : undefined}>
                   {c.name}
                 </span>
               )}

@@ -1,0 +1,133 @@
+{
+ "lienzo_maestra": [
+  2172,
+  1004
+ ],
+ "ensamblado_recorte": [
+  985,
+  111,
+  1116,
+  748
+ ],
+ "piezas": [
+  {
+   "id": "01",
+   "archivo": "e-despiece-broca.png",
+   "z": 5,
+   "bbox_despiece": [
+    99,
+    275,
+    315,
+    39
+   ],
+   "dx": 927,
+   "dy": -26,
+   "ancla": [
+    256,
+    294
+   ]
+  },
+  {
+   "id": "02",
+   "archivo": "e-despiece-portabrocas.png",
+   "z": 6,
+   "bbox_despiece": [
+    431,
+    178,
+    324,
+    228
+   ],
+   "dx": 813,
+   "dy": -23,
+   "ancla": [
+    593,
+    292
+   ]
+  },
+  {
+   "id": "03",
+   "archivo": "e-despiece-embrague.png",
+   "z": 4,
+   "bbox_despiece": [
+    793,
+    174,
+    177,
+    233
+   ],
+   "dx": 731,
+   "dy": -22,
+   "ancla": [
+    881,
+    290
+   ]
+  },
+  {
+   "id": "04",
+   "archivo": "e-despiece-caja-engranes.png",
+   "z": 2,
+   "bbox_despiece": [
+    1000,
+    193,
+    270,
+    205
+   ],
+   "dx": 585,
+   "dy": -26,
+   "ancla": [
+    1135,
+    295
+   ]
+  },
+  {
+   "id": "05",
+   "archivo": "e-despiece-motor.png",
+   "z": 1,
+   "bbox_despiece": [
+    1296,
+    190,
+    301,
+    206
+   ],
+   "dx": 383,
+   "dy": -24,
+   "ancla": [
+    1446,
+    293
+   ]
+  },
+  {
+   "id": "06",
+   "archivo": "e-despiece-carcasa.png",
+   "z": 3,
+   "bbox_despiece": [
+    1639,
+    161,
+    421,
+    517
+   ],
+   "dx": 0,
+   "dy": 0,
+   "ancla": [
+    1849,
+    419
+   ]
+  },
+  {
+   "id": "07",
+   "archivo": "e-despiece-bateria.png",
+   "z": 0,
+   "bbox_despiece": [
+    1636,
+    678,
+    400,
+    170
+   ],
+   "dx": 0,
+   "dy": -30,
+   "ancla": [
+    1836,
+    763
+   ]
+  }
+ ]
+}

@@ -1,75 +1,56 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import { isStill } from '@/components/home/fx/caps'
+import { bgSet, PORTRAIT_SIZES } from '../unsplash'
+import { LazyBg } from '../useLazyBg'
+import { LoopProvider } from '../_fx/loop'
+import Expediente, { expCss } from './Expediente'
+import Balanza from './Balanza'
 import type { DemoLang } from '../types'
 
 /* ============================================================
-   ROMÁN & ASHFORD — Abogados (demo). Port nativo Next.js del
-   diseño original .dc.html. Bilingüe (es/en) según el sitio.
-   Assets locales viven en /showcase/img (public).
+   ROMÁN & ASHFORD — Abogados (demo). Bilingüe (es/en).
+   Un solo eje: `.ra-w` (máx. 1200 + gutter) en cabecera, secciones y pie.
+   Tokens de movimiento `--d-*` de demos.css. Sin intro por scroll (plan R3).
    ============================================================ */
 
-// opacity con calc/clamp → CSS acepta string, React tipa number
-import { uns, local } from '../unsplash'
-import { LazyBg } from '../useLazyBg'
+// R1: cada cifra se define aquí y se pinta una sola vez (Resultados; abogados en La Firma).
+// `years` = año del demo (2026) menos `since`; es un dato de demo, no se recalcula.
+const FACTS = { since: 1998, years: 28, cases: 500, success: 98, recovered: 120, attorneys: 40 }
 
-const op = (v: string) => v as unknown as CSSProperties['opacity']
-
-// Datos estructurales (no traducibles): índice, retraso, imágenes, nombres.
-const AREA_META = [
-  { n: '01', delay: undefined as string | undefined },
-  { n: '02', delay: '60' },
-  { n: '03', delay: '120' },
-  { n: '04', delay: '180' },
-  { n: '05', delay: undefined },
-  { n: '06', delay: '60' },
-  { n: '07', delay: '120' },
-  { n: '08', delay: '180' },
-]
-
+const AREA_NUMS = ['01', '02', '03', '04', '05', '06', '07', '08']
+// Retratos ficticios (solicitud 039). Nombre y rol coherentes con cada retrato: 4 = socio fundador, 2 = socia directora.
 const ATTORNEY_META = [
-  { name: 'Alejandro Román', img: uns('1560250097-0b93528c311a', 640), delay: undefined as string | undefined },
-  { name: 'Katherine Ashford', img: uns('1573497019940-1c28c88b4f3e', 640), delay: '120' },
-  { name: 'Diego Fuentes', img: uns('1507003211169-0a1dd7228f2d', 640), delay: '240' },
+  { name: 'Alejandro Román', img: '/demos/roman-ashford/ra-socio-4.webp', delay: undefined as string | undefined },
+  { name: 'Katherine Ashford', img: '/demos/roman-ashford/ra-socio-2.webp', delay: '100' },
+  { name: 'Elena Ferrer', img: '/demos/roman-ashford/ra-socio-1.webp', delay: '200' },
+  { name: 'Daniel Okada', img: '/demos/roman-ashford/ra-socio-3.webp', delay: '300' },
 ]
-
-const PROCESS_META = [
-  { n: '01', delay: undefined as string | undefined },
-  { n: '02', delay: '80' },
-  { n: '03', delay: '160' },
-  { n: '04', delay: '240' },
-]
-
 const TESTIMONIAL_META = [
   { name: 'Grupo Meridiano', delay: undefined as string | undefined },
   { name: 'María Elena V.', delay: '120' },
   { name: 'Daniel R.', delay: '240' },
 ]
 
-const RECOGNITIONS = ['Chambers', 'The Legal 500', 'Best Lawyers', 'Latin Lawyer', "Who's Who Legal"]
-
-const cardBase: CSSProperties = { background: 'linear-gradient(180deg,#0f141b,#0b0e13)', padding: '34px 28px', minHeight: 230, display: 'flex', flexDirection: 'column', gap: 24, border: '1px solid rgba(255,255,255,.07)', borderRadius: 3, position: 'relative', overflow: 'hidden', transition: 'transform .5s cubic-bezier(.2,.7,.2,1),border-color .5s,box-shadow .5s' }
-
-const navLink: CSSProperties = { fontSize: 13, letterSpacing: '.05em', color: 'rgba(236,231,221,.72)', textDecoration: 'none' }
-const inputBase: CSSProperties = { padding: '15px 16px', background: '#0c0f14', border: '1px solid rgba(255,255,255,.12)', color: '#ece7dd', fontSize: 14, fontFamily: "'Manrope',sans-serif", outline: 'none' }
-
 type Content = {
   attorneysAtLaw: string
   since: string
-  heroHeadline: string
+  heroLines: string[]
+  play: string
+  pause: string
+  closeLines: string[]
+  closeCta: string
+  heroStats: string[]
   heroSub: string
   bookConsult: string
   practiceAreasCta: string
-  statYears: string
-  statCasesWon: string
-  statSuccess: string
-  scrollHint: string
   nav: { firm: string; practice: string; attorneys: string; results: string; contact: string }
   firmEyebrow: string
   firmTitle: string
   firmP1: string
   firmP2: string
-  firmStatRecovered: string
   firmStatAttorneys: string
   firmBadgeTitle: string
   firmBadgeDesc: string
@@ -78,17 +59,23 @@ type Content = {
   areasNote: string
   areas: { t: string; d: string }[]
   casosEyebrow: string
+  balanzaAlt: string
   casosTitle: string
   casosStats: string[]
+  fileLbl: { no: string; area: string; outcome: string; span: string; stamp: string }
+  cases: { no: string; area: string; t: string; res: string; span: string }[]
   abogadosEyebrow: string
   abogadosTitle: string
   attorneys: { role: string; d: string }[]
   procesoEyebrow: string
   procesoTitle: string
+  exp: { doc: string; term: string }[]
+  termLabel: string
+  stepsLabel: string
+  stepWord: string
   process: { t: string; d: string }[]
   testimonialsTitle: string
   testimonials: { q: string; role: string }[]
-  recognizedBy: string
   faqEyebrow: string
   faqTitle: string
   faqs: { q: string; a: string }[]
@@ -114,33 +101,38 @@ type Content = {
   getDirections: string
   footerTagline: string
   footerRights: string
-  waIntro: string
   numLocale: string
+  menu: string
+  reqNote: string
+  errName: string
+  errEmail: string
+  sentTitle: string
+  sentDesc: string
 }
 
 const CONTENT: Record<DemoLang, Content> = {
   es: {
     attorneysAtLaw: 'Abogados',
-    since: 'Desde 1998 · Ciudad de México',
-    heroHeadline: 'Defendemos lo que más le importa.',
-    heroSub: 'Una firma de servicio integral con 25 años representando a personas y empresas con rigor, discreción y resultados.',
+    since: 'Desde 1998',
+    play: 'Reanudar',
+    pause: 'Pausar',
+    heroLines: ['Defendemos', 'lo que más', '*le importa.*'],
+    closeLines: ['Su caso, en', '*buenas manos.*'],
+    closeCta: 'Cuéntenos su caso',
+    heroStats: ['Años de práctica', 'Casos ganados', 'Tasa de éxito'],
+    heroSub: 'Una firma de servicio integral que representa a personas y empresas con rigor, discreción y resultados.',
     bookConsult: 'Agendar consulta',
     practiceAreasCta: 'Áreas de práctica',
-    statYears: 'Años',
-    statCasesWon: 'Casos ganados',
-    statSuccess: 'de éxito',
-    scrollHint: 'Desliza para salir',
     nav: { firm: 'La Firma', practice: 'Áreas', attorneys: 'Abogados', results: 'Casos', contact: 'Contacto' },
     firmEyebrow: 'La Firma',
-    firmTitle: 'Una tradición de excelencia, una obsesión por los resultados.',
+    firmTitle: 'Una tradición de excelencia, una obsesión por los *resultados.*',
     firmP1: 'Fundada en 1998, Román & Ashford reúne a abogados reconocidos en sus áreas. Combinamos un profundo conocimiento jurídico con un enfoque personal, discreto y estratégico en cada asunto.',
     firmP2: 'Representamos a personas, familias y empresas ante todo tribunal y autoridad, con la seriedad que su caso merece.',
-    firmStatRecovered: 'Recuperados para clientes',
     firmStatAttorneys: 'Abogados',
     firmBadgeTitle: 'Rigor y discreción',
     firmBadgeDesc: 'Cada caso es atendido por un socio senior.',
     areasEyebrow: 'Áreas de práctica',
-    areasTitle: 'Asesoría integral, experiencia real.',
+    areasTitle: 'Asesoría integral, *experiencia real.*',
     areasNote: 'Ocho áreas de práctica cubiertas por socios especializados.',
     areas: [
       { t: 'Corporativo y Mercantil', d: 'Constitución, contratos, fusiones y gobierno corporativo.' },
@@ -153,41 +145,52 @@ const CONTENT: Record<DemoLang, Content> = {
       { t: 'Fiscal', d: 'Planeación, auditorías y litigio fiscal.' },
     ],
     casosEyebrow: 'Casos y resultados',
-    casosTitle: 'Un historial que habla por sí solo.',
+    balanzaAlt: 'Balanza de latón sobre base de mármol que se inclina a favor del resultado.',
+    casosTitle: 'Un historial que *habla por sí solo.*',
     casosStats: ['Casos ganados', 'Recuperados', 'Tasa de éxito', 'Años de práctica'],
+    fileLbl: { no: 'Expediente', area: 'Área', outcome: 'Resultado', span: 'Duración', stamp: 'Cerrado' },
+    cases: [
+      { no: '2019-0417', area: 'Litigio comercial', t: 'Disputa de un contrato de distribución', res: '$42 M recuperados', span: '14 meses' },
+      { no: '2021-0233', area: 'Corporativo', t: 'Adquisición entre dos países', res: 'Cierre en la fecha pactada', span: '7 meses' },
+      { no: '2022-0881', area: 'Familia y sucesiones', t: 'Herencia en disputa', res: 'Acuerdo sin juicio', span: '5 meses' },
+    ],
     abogadosEyebrow: 'Nuestros abogados',
-    abogadosTitle: 'Dirigidos por socios de reconocido prestigio.',
+    abogadosTitle: 'Dirigidos por socios de *reconocido prestigio.*',
     attorneys: [
-      { role: 'Socio Fundador · Corporativo', d: '30 años asesorando a empresas en transacciones complejas y gobierno corporativo.' },
+      { role: 'Socio Fundador · Corporativo', d: 'Décadas asesorando a empresas en transacciones complejas y gobierno corporativo.' },
       { role: 'Socia Directora · Litigio', d: 'Litigante de referencia en disputas civiles y mercantiles de alto impacto.' },
-      { role: 'Socio · Migratorio y Penal', d: 'Especialista en asuntos migratorios y defensa penal estratégica.' },
+      { role: 'Socia · Migratorio', d: 'Especialista en visas, residencia y movilidad corporativa para personas y empresas.' },
+      { role: 'Socio · Penal', d: 'Defensa estratégica en todo proceso penal, con enfoque en prevención y cumplimiento.' },
     ],
     procesoEyebrow: 'Nuestro proceso',
-    procesoTitle: 'Claridad desde la primera reunión.',
+    procesoTitle: 'Claridad desde la *primera reunión.*',
+    exp: [{ doc: 'Carta de confidencialidad', term: '24–48 horas' }, { doc: 'Memorando de estrategia', term: '1–2 semanas' }, { doc: 'Escritos y audiencias', term: 'Según el asunto' }, { doc: 'Resolución y cierre', term: 'Al cierre del caso' }],
+    termLabel: 'Plazo orientativo',
+    stepsLabel: 'Pasos del proceso',
+    stepWord: 'Paso',
     process: [
       { t: 'Consulta confidencial', d: 'Escuchamos su caso con total discreción y sin compromiso.' },
       { t: 'Análisis y estrategia', d: 'Estudiamos cada detalle y diseñamos un plan de acción claro.' },
       { t: 'Representación', d: 'Le representamos con firmeza ante toda autoridad y tribunal.' },
       { t: 'Resolución', d: 'Buscamos el mejor resultado posible y protegemos sus intereses.' },
     ],
-    testimonialsTitle: 'Lo que dicen nuestros clientes.',
+    testimonialsTitle: 'Lo que dicen *nuestros clientes.*',
     testimonials: [
       { q: 'Resolvieron una disputa corporativa que parecía imposible. Estrategia y comunicación impecables.', role: 'Cliente corporativo' },
       { q: 'Me sentí acompañada en cada paso de mi caso. Humanos, profesionales y efectivos.', role: 'Derecho familiar' },
       { q: 'Obtuvieron mi residencia en tiempo récord. Guía clara desde el primer día.', role: 'Migratorio' },
     ],
-    recognizedBy: 'Reconocidos por',
     faqEyebrow: 'Preguntas frecuentes',
-    faqTitle: 'Respuestas antes de comenzar.',
+    faqTitle: 'Respuestas antes de *comenzar.*',
     faqs: [
       { q: '¿La primera consulta tiene costo?', a: 'La primera consulta es confidencial y sin costo, sin ningún compromiso.' },
       { q: '¿Cómo se estructuran los honorarios?', a: 'Ofrecemos cuotas fijas, por hora o esquemas por resultado según el asunto. Todo se acuerda por escrito de antemano.' },
-      { q: '¿Atienden casos fuera de la Ciudad de México?', a: 'Sí. Litigamos en todo el país y coordinamos asuntos internacionales con firmas aliadas.' },
+      { q: '¿Atienden casos fuera de nuestra ciudad?', a: 'Sí. Litigamos en todo el país y coordinamos asuntos internacionales con firmas aliadas.' },
       { q: '¿Mi información se mantiene confidencial?', a: 'Absolutamente. El secreto profesional protege cada conversación desde el primer contacto.' },
       { q: '¿Qué tan rápido pueden atenderme?', a: 'Los asuntos urgentes se atienden en menos de 24 horas. Agende una consulta y le confirmamos de inmediato.' },
     ],
     consultaEyebrow: 'Agendar consulta',
-    consultaTitle: 'Cuéntenos su caso.',
+    consultaTitle: 'Cuéntenos *su caso.*',
     consultaSub: 'Complete el formulario y un socio le contactará en menos de 24 horas. Confidencial y sin compromiso.',
     directLine: 'Línea directa',
     emailLabel: 'Correo',
@@ -201,38 +204,43 @@ const CONTENT: Record<DemoLang, Content> = {
     contactEyebrow: 'Visítenos',
     contactTitle: 'Oficinas y contacto',
     addrLabel: 'Dirección',
-    addr: 'Torre Reforma, Av. Paseo de la Reforma 483, Piso 32|Cuauhtémoc, CDMX',
+    addr: 'Av. Central 200, piso 8',
     hoursLabel: 'Horario',
     hours: 'Lun – Vie · 9:00 – 19:00',
     contactLabel: 'Contacto',
-    getDirections: 'Cómo llegar →',
-    footerTagline: 'Abogados · Ciudad de México',
+    getDirections: 'Cómo llegar: a dos cuadras de la estación central, con estacionamiento para clientes.',
+    footerTagline: 'Abogados',
     footerRights: '© 2026 Román & Ashford. Todos los derechos reservados.',
-    waIntro: 'Hola Roman & Ashford, quiero agendar una consulta.',
-    numLocale: 'es-MX',
+    numLocale: 'es',
+    menu: 'Menú',
+    reqNote: 'Los campos con * son obligatorios.',
+    errName: 'Escriba su nombre completo.',
+    errEmail: 'Escriba un correo válido, por ejemplo nombre@dominio.com.',
+    sentTitle: 'Solicitud recibida',
+    sentDesc: 'Un socio le contactará en menos de 24 horas. Esto es una demo: no se envió ningún dato.',
   },
   en: {
     attorneysAtLaw: 'Attorneys at Law',
-    since: 'Since 1998 · Mexico City',
-    heroHeadline: 'We defend what matters most to you.',
-    heroSub: 'A full-service firm with 25 years representing individuals and companies with rigor, discretion and results.',
+    since: 'Since 1998',
+    play: 'Play',
+    pause: 'Pause',
+    heroLines: ['We defend', 'what matters', '*most to you.*'],
+    closeLines: ['Your case, in', '*good hands.*'],
+    closeCta: 'Tell us about your case',
+    heroStats: ['Years of practice', 'Cases won', 'Success rate'],
+    heroSub: 'A full-service firm representing individuals and companies with rigor, discretion and results.',
     bookConsult: 'Book a consultation',
     practiceAreasCta: 'Practice areas',
-    statYears: 'Years',
-    statCasesWon: 'Cases won',
-    statSuccess: 'Success rate',
-    scrollHint: 'Scroll to step outside',
     nav: { firm: 'Firm', practice: 'Practice', attorneys: 'Attorneys', results: 'Results', contact: 'Contact' },
     firmEyebrow: 'The Firm',
-    firmTitle: 'A tradition of excellence, an obsession with results.',
+    firmTitle: 'A tradition of excellence, an obsession with *results.*',
     firmP1: 'Founded in 1998, Román & Ashford brings together attorneys recognized in their fields. We combine deep legal knowledge with a personal, discreet and strategic approach to each matter.',
     firmP2: 'We represent individuals, families and companies before every court and authority, with the seriousness your case deserves.',
-    firmStatRecovered: 'Recovered for clients',
     firmStatAttorneys: 'Attorneys',
     firmBadgeTitle: 'Rigor & discretion',
     firmBadgeDesc: 'Every case is handled by a senior partner.',
     areasEyebrow: 'Practice areas',
-    areasTitle: 'Comprehensive counsel, real expertise.',
+    areasTitle: 'Comprehensive counsel, *real expertise.*',
     areasNote: 'Eight practice areas covered by specialized partners.',
     areas: [
       { t: 'Corporate & Commercial', d: 'Incorporation, contracts, M&A and corporate governance.' },
@@ -245,41 +253,52 @@ const CONTENT: Record<DemoLang, Content> = {
       { t: 'Tax', d: 'Planning, audits and tax litigation.' },
     ],
     casosEyebrow: 'Results',
-    casosTitle: 'A record that speaks for itself.',
+    balanzaAlt: 'Brass scales on a marble base tipping toward the result.',
+    casosTitle: 'A record that *speaks for itself.*',
     casosStats: ['Cases won', 'Recovered', 'Success rate', 'Years of practice'],
+    fileLbl: { no: 'Case file', area: 'Area', outcome: 'Outcome', span: 'Duration', stamp: 'Closed' },
+    cases: [
+      { no: '2019-0417', area: 'Commercial litigation', t: 'Distribution contract dispute', res: '$42M recovered', span: '14 months' },
+      { no: '2021-0233', area: 'Corporate', t: 'Cross-border acquisition', res: 'Closed on schedule', span: '7 months' },
+      { no: '2022-0881', area: 'Family & estates', t: 'Contested estate', res: 'Settled out of court', span: '5 months' },
+    ],
     abogadosEyebrow: 'Attorneys',
-    abogadosTitle: 'Led by partners of recognized prestige.',
+    abogadosTitle: 'Led by partners of *recognized prestige.*',
     attorneys: [
-      { role: 'Founding Partner · Corporate', d: '30 years advising companies on complex transactions and governance.' },
+      { role: 'Founding Partner · Corporate', d: 'Decades advising companies on complex transactions and governance.' },
       { role: 'Managing Partner · Litigation', d: 'A leading litigator in high-stakes civil and commercial disputes.' },
-      { role: 'Partner · Immigration & Criminal', d: 'Specialist in immigration matters and strategic criminal defense.' },
+      { role: 'Partner · Immigration', d: 'Specialist in visas, residency and corporate mobility for individuals and companies.' },
+      { role: 'Partner · Criminal Defense', d: 'Strategic defense in all criminal proceedings, with a focus on prevention and compliance.' },
     ],
     procesoEyebrow: 'Our process',
-    procesoTitle: 'Clear from the first meeting.',
+    procesoTitle: 'Clear from the *first meeting.*',
+    exp: [{ doc: 'Confidentiality letter', term: '24–48 hours' }, { doc: 'Strategy memorandum', term: '1–2 weeks' }, { doc: 'Filings and hearings', term: 'Depends on the matter' }, { doc: 'Resolution and close-out', term: 'At case close' }],
+    termLabel: 'Typical timeline',
+    stepsLabel: 'Process steps',
+    stepWord: 'Step',
     process: [
       { t: 'Confidential consultation', d: 'We listen to your case with total discretion and no commitment.' },
       { t: 'Analysis & strategy', d: 'We study every detail and design a clear plan of action.' },
       { t: 'Representation', d: 'We represent you firmly before every authority and court.' },
       { t: 'Resolution', d: 'We pursue the best possible outcome and protect your interests.' },
     ],
-    testimonialsTitle: 'What our clients say.',
+    testimonialsTitle: 'What our *clients say.*',
     testimonials: [
       { q: 'They resolved a corporate dispute that seemed impossible. Impeccable strategy and communication.', role: 'Corporate client' },
       { q: 'I felt accompanied at every step of my case. Human, professional and effective.', role: 'Family law' },
       { q: 'They obtained my residency in record time. Clear guidance from day one.', role: 'Immigration' },
     ],
-    recognizedBy: 'Recognized by',
     faqEyebrow: 'FAQ',
-    faqTitle: 'Answers before we begin.',
+    faqTitle: 'Answers before *we begin.*',
     faqs: [
       { q: 'Does the first consultation have a cost?', a: 'The first consultation is confidential and free of charge, with no obligation.' },
       { q: 'How are your fees structured?', a: 'We offer flat fees, hourly rates or success-based schemes depending on the matter. Everything is agreed in writing beforehand.' },
-      { q: 'Do you handle cases outside Mexico City?', a: 'Yes. We litigate nationwide and coordinate international matters with allied firms.' },
+      { q: 'Do you handle cases outside our city?', a: 'Yes. We litigate nationwide and coordinate international matters with allied firms.' },
       { q: 'Is my information kept confidential?', a: 'Absolutely. Attorney–client privilege protects every conversation from the first contact.' },
       { q: 'How soon can I be seen?', a: 'Urgent matters are attended within 24 hours. Book a consultation and we will confirm right away.' },
     ],
     consultaEyebrow: 'Book a consultation',
-    consultaTitle: 'Tell us about your case.',
+    consultaTitle: 'Tell us about *your case.*',
     consultaSub: 'Complete the form and a partner will contact you within 24 hours. Confidential and no obligation.',
     directLine: 'Direct line',
     emailLabel: 'Email',
@@ -293,423 +312,558 @@ const CONTENT: Record<DemoLang, Content> = {
     contactEyebrow: 'Visit us',
     contactTitle: 'Offices & contact',
     addrLabel: 'Address',
-    addr: 'Torre Reforma, Av. Paseo de la Reforma 483, Floor 32|Cuauhtémoc, Mexico City',
+    addr: '200 Market Street, Suite 8',
     hoursLabel: 'Hours',
     hours: 'Mon – Fri · 9:00 – 19:00',
     contactLabel: 'Contact',
-    getDirections: 'Get directions →',
-    footerTagline: 'Attorneys at Law · Mexico City',
+    getDirections: 'Getting here: two blocks from the central station, with client parking.',
+    footerTagline: 'Attorneys at Law',
     footerRights: '© 2026 Román & Ashford. All rights reserved.',
-    waIntro: 'Hello Roman & Ashford, I would like a consultation.',
     numLocale: 'en-US',
+    menu: 'Menu',
+    reqNote: 'Fields marked * are required.',
+    errName: 'Enter your full name.',
+    errEmail: 'Enter a valid email, for example name@domain.com.',
+    sentTitle: 'Request received',
+    sentDesc: 'A partner will contact you within 24 hours. This is a demo: no data was sent.',
   },
 }
 
-export default function RomanClient({ lang }: { lang: DemoLang }) {
+const NAV_IDS = ['firma', 'areas', 'abogados', 'casos', 'contacto'] as const
+const EMAIL_RE = /^[^\s@]+@([^\s@.]+\.)+[A-Za-z]{2,}$/ // dominio con TLD de 2+ letras
+
+// Cifra que cuenta al entrar en pantalla. El HTML ya trae el valor final (SSR, movimiento reducido).
+const Num = ({ n, pre = '', suf = '' }: { n: number; pre?: string; suf?: string }) => (
+  <span data-count={n} data-prefix={pre} data-suffix={suf}>{pre}{n}{suf}</span>
+)
+
+/* Odómetro: cada cifra es una columna 0-9 que rueda hasta su valor al entrar en pantalla (movimiento reducido: valor final directo). */
+function Odo({ value, pre = '', suf = '', locale }: { value: number; pre?: string; suf?: string; locale: string }) {
+  const [on, setOn] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (isStill() || typeof IntersectionObserver === 'undefined') { setOn(true); return }
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setOn(true); io.disconnect() } }, { threshold: 0.5 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const txt = value.toLocaleString(locale)
+  return (
+    <span ref={ref} className="ra-odo" role="text" aria-label={pre + txt + suf}>
+      {pre}
+      {[...txt].map((ch, i) => /\d/.test(ch)
+        ? <span key={i} className="ra-odo-d" aria-hidden><span className="ra-odo-c" style={{ transform: `translateY(${on ? -Number(ch) * 10 : 0}%)`, ['--i' as string]: i }}>{'0123456789'.split('').map((d) => <span key={d}>{d}</span>)}</span></span>
+        : <span key={i} aria-hidden>{ch}</span>)}
+      {suf}
+    </span>
+  )
+}
+
+// `*palabra*` → cursiva de acento (Halcyon/Northbank): la palabra clave del titular.
+const rich = (t: string) => t.split('*').map((p, i) => (i % 2 ? <em key={i} className="ra-it">{p}</em> : p))
+
+const Eyebrow = ({ children, center }: { children: string; center?: boolean }) => (
+  <div className={center ? 'ra-eyebrow ra-eyebrow-c' : 'ra-eyebrow'}>{children}</div>
+)
+
+/* Sello de lacre que se estampa al confirmar. Con la secuencia de 12 fotogramas (Blender, ra-sello-00..11) los recorre;
+   mientras no exista, el sello estático ya entregado cae con una sola animación CSS. */
+function Stamp({ frames, size }: { frames: number; size: number }) {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    if (!frames) return
+    if (isStill()) { setI(frames - 1); return }
+    let f = 0
+    const id = setInterval(() => { f += 1; setI(f); if (f >= frames - 1) clearInterval(id) }, 55)
+    return () => clearInterval(id)
+  }, [frames])
+  const src = '/demos/roman-ashford/' + (frames ? `ra-sello-${String(i).padStart(2, '0')}.webp` : 'ra-sello.webp')
+  return <Image className={frames ? 'ra-stamp-img' : 'ra-stamp-img ra-stamp-fall'} src={src} alt="" width={size} height={size} unoptimized aria-hidden />
+}
+
+export default function RomanClient({ lang, sheets, sealFrames, fachada, mapa }: { lang: DemoLang; sheets: string[]; sealFrames: number; fachada: string; mapa: boolean }) {
   const c = CONTENT[lang]
   const rootEl = useRef<HTMLDivElement>(null)
-  const navEl = useRef<HTMLElement>(null)
-  const stageEl = useRef<HTMLDivElement>(null)
+  const headEl = useRef<HTMLElement>(null)
+  const sentEl = useRef<HTMLHeadingElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [faqOpen, setFaqOpen] = useState<number | null>(null)
+  const [errs, setErrs] = useState<{ nombre?: boolean; email?: boolean }>({})
+  const [sent, setSent] = useState(false)
+  const [quote, setQuote] = useState(0)
+  const [quotePause, setQuotePause] = useState(false)
+  // Cita que rota cada 6 s; con movimiento reducido no rota sola (se navega con los puntos).
+  useEffect(() => {
+    if (quotePause || isStill()) return
+    const id = setInterval(() => setQuote((q) => (q + 1) % TESTIMONIAL_META.length), 6000)
+    return () => clearInterval(id)
+  }, [quotePause, quote])
 
   useEffect(() => {
     const root = rootEl.current
     if (!root) return
+    const still = isStill()
+    const cleanups: Array<() => void> = []
 
-    // scroll reveal
-    const els = [...root.querySelectorAll<HTMLElement>('[data-reveal]')]
-    els.forEach((el) => {
-      el.style.opacity = '0'
-      el.style.transform = 'translateY(34px)'
-      el.style.transition = 'opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1)'
-    })
-    const io = new IntersectionObserver((ents) => {
-      ents.forEach((en) => {
-        if (en.isIntersecting) {
+    // Cabecera: transparente sobre el héroe, sólida al bajar (legible sobre las secciones crema).
+    let solid = false
+    const setSolid = () => {
+      const s = window.scrollY > 40
+      if (s !== solid) { solid = s; headEl.current?.setAttribute('data-solid', String(s)) }
+    }
+    window.addEventListener('scroll', setSolid, { passive: true })
+    setSolid()
+    cleanups.push(() => window.removeEventListener('scroll', setSolid))
+
+    if (!still) {
+      // Reveal al entrar en pantalla (solo opacity/transform, ver .ra-rv).
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (!en.isIntersecting) return
           const el = en.target as HTMLElement
           el.style.transitionDelay = parseFloat(el.dataset.delay || '0') + 'ms'
-          el.style.opacity = '1'
-          el.style.transform = 'none'
+          el.classList.add('ra-rv-on')
           io.unobserve(el)
-        }
-      })
-    }, { threshold: 0.14 })
-    els.forEach((el) => io.observe(el))
+        })
+      }, { threshold: 0.14 })
+      root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => { el.classList.add('ra-rv'); io.observe(el) })
+      cleanups.push(() => io.disconnect())
 
-    // counters
-    const numLocale = CONTENT[lang].numLocale
-    const runCount = (el: HTMLElement) => {
-      const target = parseFloat(el.dataset.count || '0')
-      const suf = el.dataset.suffix || ''
-      const pre = el.dataset.prefix || ''
-      const dur = 1500
-      const t0 = performance.now()
-      const step = (t: number) => {
-        const p = Math.min(1, (t - t0) / dur)
-        const e = 1 - Math.pow(1 - p, 3)
-        el.textContent = pre + Math.round(target * e).toLocaleString(numLocale) + suf
-        if (p < 1) requestAnimationFrame(step)
-      }
-      requestAnimationFrame(step)
-    }
-    const cio = new IntersectionObserver((ents) => {
-      ents.forEach((en) => {
-        if (en.isIntersecting) { runCount(en.target as HTMLElement); cio.unobserve(en.target) }
+      // Contadores: 0 → valor final al entrar (están bajo el pliegue).
+      const numLocale = CONTENT[lang].numLocale
+      const cio = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (!en.isIntersecting) return
+          const el = en.target as HTMLElement
+          cio.unobserve(el)
+          const target = parseFloat(el.dataset.count || '0')
+          const t0 = performance.now()
+          const step = (t: number) => {
+            const p = Math.min(1, (t - t0) / 1500)
+            el.textContent = (el.dataset.prefix || '') + Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString(numLocale) + (el.dataset.suffix || '')
+            if (p < 1) requestAnimationFrame(step)
+          }
+          requestAnimationFrame(step)
+        })
+      }, { threshold: 0.5 })
+      root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+        el.textContent = (el.dataset.prefix || '') + '0' + (el.dataset.suffix || '')
+        cio.observe(el)
       })
-    }, { threshold: 0.5 })
-    root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => cio.observe(el))
-
-    // parallax + nav bg
-    let ticking = false
-    const onScroll = () => {
-      if (ticking) return
-      ticking = true
-      requestAnimationFrame(() => {
-        const y = window.scrollY
-        root.style.setProperty('--sy', y.toFixed(1))
-        const it = document.getElementById('introTrack')
-        if (it) {
-          // Altura del stage sticky REAL (svh constante), no window.innerHeight: evita que la
-          // barra de URL móvil desincronice el progreso y haga saltar la apertura de puertas.
-          const stageH = stageEl.current?.offsetHeight || window.innerHeight
-          const tot = it.offsetHeight - stageH
-          const sc = Math.min(Math.max(-it.getBoundingClientRect().top, 0), Math.max(tot, 1))
-          root.style.setProperty('--intro', (tot > 0 ? sc / tot : 0).toFixed(4))
-        }
-        const nav = navEl.current
-        if (nav) {
-          nav.style.background = y > 60 ? 'rgba(10,13,18,.9)' : 'rgba(10,13,18,0)'
-          nav.style.borderBottomColor = y > 60 ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,0)'
-          nav.style.backdropFilter = y > 60 ? 'blur(14px)' : 'none'
-        }
-        ticking = false
-      })
+      cleanups.push(() => cio.disconnect())
     }
-    // Reduced-motion: sin scroll-hijack. Poster estático (puertas cerradas + marca visible en
-    // --intro 0.3) y colapsa el track a una pantalla. Los reveals quedan instantáneos por el
-    // reset CSS de reduced-motion.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const it = document.getElementById('introTrack')
-      if (it) it.style.height = '100svh'
-      root.style.setProperty('--intro', '0.3')
-      root.style.setProperty('--sy', '0')
-    } else {
-      window.addEventListener('scroll', onScroll, { passive: true })
-      onScroll()
-    }
-
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      io.disconnect()
-      cio.disconnect()
-    }
+    return () => cleanups.forEach((f) => f())
   }, [lang])
 
-  const toggleFaq = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const btn = e.currentTarget
-    const item = btn.parentElement
-    if (!item) return
-    const ans = item.querySelector<HTMLElement>('[data-answer]')
-    const icon = btn.querySelector<HTMLElement>('[data-icon]')
-    if (!ans) return
-    const open = !!ans.style.maxHeight && ans.style.maxHeight !== '0px'
-    ans.style.maxHeight = open ? '0px' : ans.scrollHeight + 20 + 'px'
-    if (icon) icon.style.transform = open ? 'rotate(0deg)' : 'rotate(45deg)'
-  }
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
+  useEffect(() => { if (sent) sentEl.current?.focus() }, [sent])
 
   const submitForm = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = e.currentTarget
-    const g = (n: string) => {
-      const el = f.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name="' + n + '"]')
-      return el ? el.value : ''
-    }
-    const msg = c.waIntro
-      + '\n' + g('nombre') + '\n' + g('area') + '\n' + g('telefono') + '\n' + g('mensaje')
-    window.open('https://wa.me/525599887766?text=' + encodeURIComponent(msg), '_blank')
+    const nombre = f.elements.namedItem('nombre') as HTMLInputElement
+    const email = f.elements.namedItem('email') as HTMLInputElement
+    const bad = { nombre: !nombre.value.trim(), email: !EMAIL_RE.test(email.value.trim()) }
+    setErrs(bad)
+    if (bad.nombre) nombre.focus()
+    else if (bad.email) email.focus()
+    else setSent(true) // demo: no se envía nada
   }
+  const clearErr = (k: 'nombre' | 'email') => { if (errs[k]) setErrs((s) => ({ ...s, [k]: false })) }
 
-  // overflow-x: CLIP (no 'hidden') — 'hidden' convierte a #top en contenedor de scroll
-  // y ROMPE el position:sticky del intro cinemático (las puertas se abrían fuera de
-  // pantalla → solo se veía negro). 'clip' recorta el overflow horizontal sin crear
-  // scroll container, así el sticky se ancla al viewport.
+  const navLabels = [c.nav.firm, c.nav.practice, c.nav.attorneys, c.nav.results, c.nav.contact]
+
   return (
-    <div ref={rootEl} id="top" style={{ position: 'relative', background: '#0c0f14', color: '#ece7dd', fontFamily: "'Manrope',system-ui,sans-serif", WebkitFontSmoothing: 'antialiased', overflowX: 'clip' }}>
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <LoopProvider><div ref={rootEl} id="top" className="ra">
+      <style>{expCss}</style>
       <style>{`
-        @keyframes kenBurns { 0%{ transform:scale(1.02) translate(0,0);} 100%{ transform:scale(1.16) translate(-1.5%,-1.5%);} }
-        @keyframes scrollDot { 0%{ transform:translateY(0); opacity:0;} 30%{opacity:1;} 70%{opacity:1;} 100%{ transform:translateY(18px); opacity:0;} }
-        .ra-nav:hover{ color:#ece7dd; }
-        .ra-gold:hover{ background:#d9c088; }
-        .ra-outline:hover{ border-color:#c2a15a; }
-        .ra-card:hover{ transform:translateY(-6px); border-color:rgba(194,161,90,.45); box-shadow:0 22px 45px -25px rgba(0,0,0,.85); }
-        .ra-att:hover{ filter:grayscale(0); transform:scale(1.04); }
-        .ra-maps:hover{ background:#1a1f28; }
-        .ra-form-input::selection{ background:#c2a15a; color:#0c0f14; }
+        .ra{--ra-g:clamp(20px,4vw,40px);--ra-pad:clamp(72px,9vw,130px);position:relative;background:#0c0f14;color:#ece7dd;font-family:var(--f-franklin),system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+        .ra-w{width:100%;max-width:calc(1200px + 2 * var(--ra-g));margin-inline:auto;padding-inline:var(--ra-g)}
+        .ra-dark{background:#0c0f14;color:#ece7dd}
+        .ra-light{background:#f3efe8;color:#1a1c20}
+        .ra-sec{padding-block:var(--ra-pad);scroll-margin-top:56px}
+        #areas.ra-sec{padding-bottom:calc(var(--ra-pad)*.3)}
+        #casos.ra-sec{padding-top:calc(var(--ra-pad)*.25)}
+        .ra-quote-sec{background:#0c0f14 url(/demos/roman-ashford/ra-fondo-vidrio-noche.webp) center/cover}
+        @media (max-width:667px){.ra-quote-sec{background-image:url(/demos/roman-ashford/ra-fondo-vidrio-m.webp)}}
+        .ra-faq-sec{background:linear-gradient(rgba(243,239,232,.78),rgba(243,239,232,.78)),url(/demos/roman-ashford/ra-tex-papel-verjurado.webp) center/768px auto #f3efe8}
+        .ra-faq-sep{display:block;height:24px;margin:0 0 56px;background:#9c7f3f;-webkit-mask:url(/demos/roman-ashford/svg/ra-separador-asterismo.svg) center/1440px 24px no-repeat;mask:url(/demos/roman-ashford/svg/ra-separador-asterismo.svg) center/1440px 24px no-repeat}
+        .ra-dark :focus-visible{outline:2px solid #c2a15a;outline-offset:3px}
+        .ra-light :focus-visible{outline:2px solid #7f6129;outline-offset:3px}
+        .ra-serif{font-family:var(--f-caslon),serif}
+        .ra-num{font-family:var(--f-caslon),serif;font-variant-numeric:lining-nums tabular-nums}
+        .ra-h2{font-family:var(--f-caslon),serif;font-size:clamp(34px,2.6vw + 14px,60px);line-height:1.08;font-weight:500;letter-spacing:-.012em;text-wrap:balance}
+        .ra-dark .ra-h2{color:#f3efe8}
+        .ra-h3{font-family:var(--f-caslon),serif;font-weight:500}
+        .ra-eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:22px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;font-weight:600}
+        .ra-eyebrow::before{content:'';width:36px;height:1px;background:#c2a15a;flex:none}
+        .ra-eyebrow-c{justify-content:center}
+        .ra-eyebrow-c::after{content:'';width:36px;height:1px;background:#c2a15a;flex:none}
+        .ra-dark .ra-eyebrow{color:#c2a15a}
+        .ra-light .ra-eyebrow{color:#7f6129}
+        .ra-p{font-size:17px;line-height:1.7;font-weight:400}
+        .ra-light .ra-p{color:#3a3f48}
+        .ra-dark .ra-p{color:#b8bfca}
+        .ra-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;font-size:14px;letter-spacing:.05em;font-weight:600;white-space:nowrap;text-decoration:none;transition:background var(--d-ui) var(--d-ease-out),border-color var(--d-ui) var(--d-ease-out),transform var(--d-press) var(--d-ease-out)}
+        .ra-btn:active{transform:scale(.97)}
+        .ra-gold{background:#c2a15a;color:#0c0f14;border:0}
+        .ra-gold:hover{background:#d9c088}
+        .ra-outline{color:#ece7dd;border:1px solid rgba(236,231,221,.55)}
+        .ra-outline:hover{border-color:#c2a15a}
+        /* Cabecera */
+        .ra-hd{position:fixed;top:0;left:0;right:0;z-index:60;border-bottom:1px solid transparent;transition:background var(--d-theme) var(--d-ease-out),border-color var(--d-theme) var(--d-ease-out)}
+        .ra-hd[data-solid=true]{background:rgba(10,13,18,.94);border-bottom-color:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+        .ra-hd-in{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
+        .ra-nav{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:13px;letter-spacing:.05em;color:rgba(236,231,221,.9);text-decoration:none;padding:0 4px;transition:color var(--d-ui) var(--d-ease-out)}
+        .ra-nav:hover{color:#c2a15a}
+        /* Héroe */
+        .ra-hero{position:relative;overflow:hidden;isolation:isolate;min-height:100svh;display:flex;align-items:center;padding-block:104px 56px}
+        .ra-hero-bg{position:absolute;inset:0;z-index:-2}
+        .ra-hero-veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(12,15,20,.62) 0%,rgba(12,15,20,.5) 48%,rgba(12,15,20,.9) 100%)}
+        @media (min-width:900px){.ra-hero-veil{background:linear-gradient(180deg,rgba(12,15,20,.8) 0,rgba(12,15,20,0) 160px),linear-gradient(0deg,rgba(12,15,20,.78) 0,rgba(12,15,20,0) 30%),linear-gradient(90deg,rgba(12,15,20,.9) 0%,rgba(12,15,20,.62) 24%,rgba(12,15,20,.12) 44%,rgba(12,15,20,0) 56%)}}
+        @media (max-aspect-ratio:1/1){.ra-hero-bg{inset:0 0 auto;height:min(100%,125vw);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}}
+        .ra-hero-bg>div{position:absolute;inset:0;animation:ra-dolly 2400ms cubic-bezier(.16,1,.3,1) both}
+        @keyframes ra-dolly{from{transform:scale(1.08)}to{transform:none}}
+        .ra-ln{display:block;overflow:hidden;padding:0 .08em .1em;margin:0 -.08em -.1em}
+        .ra-ln>span{display:block;animation:ra-ln 900ms cubic-bezier(.16,1,.3,1) both;animation-delay:calc(260ms + var(--i,0) * 130ms)}
+        @keyframes ra-ln{from{transform:translateY(108%)}to{transform:none}}
+        .ra-it{font-family:var(--f-caslon-i),var(--f-caslon),serif;font-style:italic;font-weight:400;color:#d9bb72}
+        .ra-light .ra-it{color:#7f6129}
+        .ra-hero .ra-h1,.ra-hero .ra-p{text-shadow:0 2px 28px rgba(0,0,0,.45)}
+        .ra-hstats{display:flex;flex-wrap:wrap;gap:clamp(24px,5vw,64px);margin-top:56px;padding-top:26px;border-top:1px solid rgba(236,231,221,.22);width:fit-content;max-width:100%}
+        @media (max-width:520px){.ra-hstats{display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:16px;width:100%;justify-content:space-between}.ra-hstats .ra-stat-l{font-size:12px;line-height:1.3}}
+        .ra-hstats .ra-num{font-size:clamp(36px,3.4vw,52px);line-height:1;color:#e3cd96}
+        .ra-hstats .ra-stat-l{margin-top:8px;font-size:13px;color:#d6dbe2}
+        .ra-qt{font-family:var(--f-caslon-i),var(--f-caslon),serif;font-style:italic;font-weight:400;font-size:clamp(28px,3.4vw,52px);line-height:1.2;color:#f3efe8;margin:0;text-wrap:balance;min-height:3.6em}
+        .ra-qctl{display:flex;align-items:center;gap:6px;margin-top:36px}
+        .ra-qdot{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+        .ra-qdot i{display:block;width:28px;height:2px;background:rgba(236,231,221,.3);transition:background var(--d-ui) var(--d-ease-out)}
+        .ra-qdot[aria-current=true] i{background:#c2a15a}
+        .ra-qpause{margin-left:auto;min-height:44px;padding:0 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b8bfca;cursor:pointer}
+        .ra-qpause:hover{color:#c2a15a}
+        @keyframes ra-qin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+        @media (prefers-reduced-motion:no-preference){.ra-quote{animation:ra-qin 700ms var(--d-ease-out) both}}
+        /* Cierre de marca */
+        .ra-close{position:relative;overflow:hidden;padding:clamp(48px,6vw,88px) 0 clamp(40px,6vw,88px);background:#0c0f14}
+        .ra-close-t{font-family:var(--f-caslon),serif;font-weight:500;font-size:clamp(40px,5.4vw,88px);line-height:1.02;letter-spacing:-.012em;color:#f3efe8;margin:0 0 28px}
+        /* Pie: hoja con membrete (monograma, señas en versalitas, línea de firma y sello) */
+        .ra-memb{position:relative;margin:clamp(28px,4vw,48px) auto 0;max-width:1000px;padding:clamp(28px,5vw,64px);color:#1a1c20;background:url(/demos/roman-ashford/ra-hoja.webp) center/cover #f3efe8;box-shadow:0 40px 70px -30px rgba(0,0,0,.85),0 2px 0 rgba(255,255,255,.4) inset}
+        .ra-memb-hd{display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:space-between;align-items:flex-start;padding-bottom:28px;border-bottom:1px solid rgba(20,25,30,.22)}
+        .ra-memb-mono{width:56px;height:56px;border:1px solid #7f6129;display:inline-flex;align-items:center;justify-content:center;font-family:var(--f-caslon),serif;font-size:24px;color:#7f6129;flex:none}
+        .ra-memb-name{font-family:var(--f-caslon),serif;font-size:clamp(17px,5vw,38px);letter-spacing:.08em;line-height:1.1;color:#1a1c20}
+        .ra-memb-sc{overflow-wrap:anywhere;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#4a4f57;line-height:1.9}
+        @media (max-width:480px){.ra-memb-sc{letter-spacing:.08em}}
+        .ra-memb-sc b{display:block;font-weight:600;color:#7f6129}
+        .ra-memb-sign{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;padding-top:clamp(32px,6vw,72px)}
+        .ra-memb-line{flex:1 1 260px;max-width:420px;border-top:1px solid #1a1c20;padding-top:10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#4a4f57}
+        .ra-memb-line b{display:block;font-family:var(--f-caslon),serif;font-size:20px;letter-spacing:.04em;text-transform:none;color:#1a1c20;font-weight:400}
+        .ra-memb-seal{position:relative;width:clamp(84px,11vw,120px);aspect-ratio:1;margin:0 clamp(0px,3vw,36px) -8px 0;flex:none}
+        .ra-memb .ra-memb-seal{transition:opacity 220ms var(--d-ease-out),transform 420ms cubic-bezier(.3,1.4,.5,1) 500ms}
+        .ra-memb.ra-rv:not(.ra-rv-on) .ra-memb-seal{opacity:0;transform:scale(1.5) rotate(-12deg);transition:none}
+        .ra-memb-seal .ra-stamp-img{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));transform:rotate(-6deg)}
+        .ra-stamp-fall{animation:ra-stamp 520ms cubic-bezier(.3,1.5,.5,1) both}
+        @keyframes ra-stamp{from{opacity:0;transform:scale(1.6) rotate(-14deg)}60%{opacity:1}to{opacity:1;transform:rotate(-6deg)}}
+        .ra-memb-base{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;margin-top:28px;padding-top:18px;border-top:1px solid rgba(20,25,30,.14);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#4a4f57}
+        /* Consulta: cristal biselado sobre foto de biblioteca */
+        .ra-cons{position:relative;overflow:hidden;isolation:isolate}
+        .ra-cons-bg{position:absolute;inset:0;z-index:-2;opacity:.6;filter:saturate(.85)}
+        .ra-cons-veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,15,20,.94) 0,rgba(12,15,20,.7) 45%,rgba(12,15,20,.45) 100%)}
+        .ra-cons-card{padding:clamp(24px,4vw,44px)}
+        .ra-cons-card .ra-field{background:rgba(8,10,14,.55);border-color:rgba(236,231,221,.46)}
+        .ra-sent{position:relative;text-align:center;padding:24px 0}
+        .ra-sent .ra-memb-seal{margin:20px auto 0}
+        .ra-h1{font-family:var(--f-caslon),serif;font-size:clamp(48px,6vw + 8px,112px);line-height:.96;letter-spacing:-.012em;font-weight:500;color:#f3efe8;max-width:15ch;text-wrap:balance}
+        .ra-ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+        .ra-in{opacity:1}
+        @keyframes ra-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+        .ra-up{animation:ra-up 700ms var(--d-ease-out) both;animation-delay:calc(var(--i,0) * 90ms)}
+        /* Reveal */
+        .ra-rv{opacity:0;transform:translateY(24px);transition:opacity 700ms var(--d-ease-out),transform 700ms var(--d-ease-out)}
+        .ra-rv.ra-rv-on{opacity:1;transform:none}
+        /* Áreas (R5) */
+        .ra-areas-sec{position:relative;overflow:hidden;isolation:isolate}
+        .ra-areas-bg{position:absolute;inset:-40px;z-index:-2;opacity:.5;filter:blur(18px) saturate(.9)}
+        .ra-areas-sec::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0c0f14 0,rgba(12,15,20,.55) 30%,rgba(12,15,20,.55) 70%,#0c0f14 100%)}
+        .ra-areas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+        .ra-area{display:flex;flex-direction:column;gap:10px;padding:28px 24px 30px;min-height:230px;background:rgba(10,13,18,.62);transition:border-color var(--d-ui) var(--d-ease-out)}
+        .ra-area::after{content:'';position:absolute;left:24px;right:24px;bottom:0;height:1px;background:#c2a15a;transform:scaleX(0);transform-origin:left}
+        .ra-area-n{font-family:var(--f-caslon),serif;font-size:20px;line-height:1.2;color:#c2a15a;font-variant-numeric:lining-nums}
+        .ra-area-t{font-family:var(--f-caslon),serif;font-size:25px;line-height:1.15;font-weight:400;color:#f3efe8;margin:0}
+        .ra-area-d{font-size:14.5px;line-height:1.6;color:#b8bfca;margin:0}
+        @media (max-width:1100px){.ra-areas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        /* Casos: odómetros y expedientes */
+        .ra-cas-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;margin:0 0 clamp(36px,5vw,56px)}
+        .ra-bal{--bw:min(42vw,540px);position:relative;width:var(--bw);aspect-ratio:700/595;margin-top:calc(var(--bw)*-.175);pointer-events:none} /* mismo aspecto que el póster (700×595): el encuadre no cambia; deja ~21 % vacío arriba, compensado por el margen */
+        @media (max-width:900px){.ra-cas-head{grid-template-columns:minmax(0,1fr)}.ra-bal{width:100%;height:300px;aspect-ratio:auto;margin-top:0}}
+        .ra-odos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-bottom:clamp(40px,6vw,72px);padding-bottom:clamp(28px,4vw,48px);border-bottom:1px solid rgba(236,231,221,.14)}
+        .ra-odos .ra-num{font-size:clamp(40px,5vw,84px);line-height:1;color:#c2a15a;white-space:nowrap}
+        .ra-odo{display:inline-flex;align-items:flex-start;line-height:1}
+        .ra-odo-d{display:inline-block;width:.6em;text-align:center;height:1em;overflow:hidden}
+        .ra-odo-c{display:flex;flex-direction:column;transition:transform 1.8s cubic-bezier(.16,1,.3,1) calc(var(--i,0) * 110ms)}
+        .ra-odo-c>span{display:block;height:1em;line-height:1}
+        .ra-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,32px)}
+        .ra-file{position:relative;margin-top:22px;padding:clamp(24px,2.4vw,34px);color:#1a1c20;background:var(--hoja,url(/demos/roman-ashford/ra-hoja.webp)) center/cover #f3efe8;box-shadow:0 24px 40px -22px rgba(0,0,0,.8);transition:transform 500ms var(--d-ease-out)}
+        .ra-file::before{content:attr(data-no);position:absolute;left:0;top:-22px;height:22px;padding:0 16px;display:flex;align-items:center;background:#c9b07a;color:#2b2415;font:600 11px/1 var(--f-franklin),sans-serif;letter-spacing:.16em;text-transform:uppercase}
+        .ra-file h3{font-family:var(--f-caslon),serif;font-weight:400;font-size:clamp(21px,1.7vw,27px);line-height:1.2;margin:0 0 18px;padding-right:112px} /* ≥ ancho del sello «CERRADO» (~98 px + 20 de margen) */
+        .ra-file dl{margin:0;display:grid;gap:10px}
+        .ra-file dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5a5e64}
+        .ra-file dd{margin:2px 0 0;font-size:15px;font-weight:500}
+        .ra-file-stamp{position:absolute;right:20px;top:22px;padding:5px 10px;border:2px solid rgba(138,42,42,.75);color:rgba(138,42,42,.85);font:700 12px/1 var(--f-franklin),sans-serif;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-8deg)}
+        @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.ra-file:hover{transform:translateY(-6px) rotate(-.6deg)}}
+        @media (max-width:900px){.ra-odos{grid-template-columns:repeat(2,minmax(0,1fr))}.ra-files{grid-template-columns:minmax(0,1fr)}}
+        /* Abogados: retrato editorial */
+        .ra-att-fr{position:relative;aspect-ratio:4/5;overflow:hidden;background:#e9e3d8;margin-bottom:20px}
+        .ra-att-fr::after{content:'';position:absolute;inset:10px;border:1px solid rgba(255,255,255,.55);pointer-events:none;transition:inset 500ms var(--d-ease-out),border-color 500ms}
+        .ra-att{filter:grayscale(.5) contrast(1.04);transition:transform 900ms var(--d-ease-out),filter 600ms var(--d-ease-out)}
+        .ra-att-n{position:absolute;left:18px;bottom:14px;z-index:1;font-family:var(--f-caslon),serif;font-size:34px;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+        .ra-att-w:hover .ra-att,.ra-att-w:focus-within .ra-att{filter:none;transform:scale(1.05)}
+        .ra-att-w:hover .ra-att-fr::after{inset:16px;border-color:#e3cd96}
+        /* Oficinas y contacto */
+        .ra-off{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,80px);align-items:stretch}
+        .ra-off-ph{position:relative;min-height:clamp(320px,38vw,520px);overflow:hidden;background:#dcd6ca}
+        .ra-plaque{position:absolute;left:clamp(14px,2vw,28px);bottom:clamp(14px,2vw,28px);padding:20px 26px;color:#ece7dd;max-width:calc(100% - 28px)}
+        .ra-plaque dt{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#e3cd96;margin-bottom:6px}
+        .ra-plaque dd{margin:0;font-family:var(--f-caslon),serif;font-size:clamp(20px,2vw,26px);line-height:1.2}
+        .ra-map{position:absolute;right:clamp(14px,2vw,28px);top:clamp(14px,2vw,28px);width:clamp(120px,24%,200px);aspect-ratio:1;border:1px solid rgba(255,255,255,.6);outline:1px solid rgba(255,255,255,.3);outline-offset:-5px;background:center/cover}
+        /* Sin foto (hasta que llegue ra-fachada.webp): papel con filete de latón y la placa de cristal centrada */
+        .ra-off-paper{display:grid;place-items:center;background:var(--hoja,url(/demos/roman-ashford/ra-hoja.webp)) center/cover #ece6da;border-top:2px solid #c9b07a;border-bottom:2px solid #c9b07a;min-height:clamp(240px,26vw,340px)}
+        .ra-plaque-c{position:relative;left:auto;bottom:auto;background:#12161d;-webkit-backdrop-filter:none;backdrop-filter:none}
+        @media (max-width:900px){.ra-off{grid-template-columns:minmax(0,1fr)}}
+        /* Resultados, abogados, testimonios */
+        .ra-stat-l{font-size:14px;color:#b8bfca;margin-top:10px;letter-spacing:.04em}
+        /* FAQ */
+        .ra-q{width:100%;min-height:64px;text-align:left;padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:20px;font-family:var(--f-franklin),system-ui,sans-serif;color:#1a1c20;font-size:18px;font-weight:500;cursor:pointer}
+        .ra-plus{font-family:var(--f-caslon),serif;font-size:30px;line-height:1;color:#7f6129;flex:none;transition:transform var(--d-ui) var(--d-ease-out)}
+        .ra-q[aria-expanded=true] .ra-plus{transform:rotate(45deg)}
+        .ra-ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows 300ms var(--d-ease-out)}
+        .ra-ans>div{overflow:hidden;visibility:hidden;transition:visibility 0s linear 300ms}
+        .ra-ans[data-open=true]{grid-template-rows:1fr}
+        .ra-ans[data-open=true]>div{visibility:visible;transition-delay:0s}
+        /* Formulario */
+        .ra-label{display:block;font-size:12px;letter-spacing:.08em;color:#b8bfca;margin-bottom:8px}
+        .ra-field{display:block;width:100%;padding:14px 16px;background:#0c0f14;border:1px solid rgba(236,231,221,.42);border-radius:2px;color:#ece7dd;font:400 15px/1.4 var(--f-franklin),system-ui,sans-serif}
+        .ra-field[aria-invalid=true]{border-color:#f0907f}
+        .ra-field::selection{background:#c2a15a;color:#0c0f14}
+        .ra-err{margin:8px 0 0;font-size:13px;line-height:1.4;color:#f0907f}
+        .ra-info{border-top:1px solid rgba(20,25,30,.14);padding-top:20px}
+        .ra-info dt{font-size:13px;color:#5a5e64;margin-bottom:5px;letter-spacing:.04em}
+        .ra-info dd{margin:0;font-size:16px}
+        @media (max-width:600px){
+          .ra-areas{grid-template-columns:minmax(0,1fr)}
+          .ra-ctas .ra-btn{flex:1 1 100%}
+        }
+        @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+          .ra-area::after{transition:transform 300ms var(--d-ease-out)}
+          .ra-area:hover::after{transform:scaleX(1)}
+          .ra-area:hover{border-color:rgba(201,168,106,.55)}
+        }
+        @media (prefers-reduced-motion:reduce){.ra-up,.ra-rv,.ra-hero-bg>div,.ra-ln>span,.ra-stamp-fall{animation:none;transition:none}}
       `}</style>
 
-      {/* CINEMATIC INTRO (scroll-driven): the court doors open and you step outside */}
-      <section id="introTrack" style={{ position: 'relative', height: '280svh', background: '#0c0f14', zIndex: 5 }}>
-        <div ref={stageEl} style={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden' }}>
-          {/* EXTERIOR: al abrirse las puertas se "sale a la calle" y se ven los edificios. */}
-          <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}><div style={{ position: 'absolute', inset: '-8%', background: `url(${uns('1449824913935-59a10b8d2000', 1080)}) center/cover`, animation: 'kenBurns 26s ease-in-out infinite alternate' }} /></div>
-          {/* Gradiente ligero: revela los edificios (antes .66→.9 los tapaba en negro) y aún da legibilidad al texto abajo. */}
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(8,11,16,.34) 0%, rgba(8,11,16,.24) 45%, rgba(8,11,16,.86) 100%)' }} />
-
-          <div style={{ position: 'absolute', inset: 0, transform: 'scale(calc(1 + var(--intro,0) * 0.55))' }}>
-            <div style={{ position: 'absolute', left: 0, top: 0, width: '51%', height: '100%', overflow: 'hidden', transform: 'translateX(calc(clamp(0, calc((var(--intro,0) - 0.48) / 0.5), 1) * -103%))', willChange: 'transform' }}>
-              <div style={{ position: 'absolute', left: 0, top: 0, width: '196%', height: '100%', background: `url(${local('/showcase/img/corte-corredor.webp', 1080)}) center/cover` }} />
-            </div>
-            <div style={{ position: 'absolute', right: 0, top: 0, width: '51%', height: '100%', overflow: 'hidden', transform: 'translateX(calc(clamp(0, calc((var(--intro,0) - 0.48) / 0.5), 1) * 103%))', willChange: 'transform' }}>
-              <div style={{ position: 'absolute', right: 0, top: 0, width: '196%', height: '100%', background: `url(${local('/showcase/img/corte-corredor.webp', 1080)}) center/cover` }} />
-            </div>
-            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(circle at 50% 46%, rgba(255,247,225,0) 12%, rgba(12,15,20,.32) 60%, rgba(12,15,20,.82) 100%)', opacity: op('clamp(0, calc((0.5 - var(--intro,0)) / 0.5), 1)') }} />
-          </div>
-
-          <div style={{ position: 'absolute', left: 0, right: 0, top: '44%', transform: 'translateY(-50%)', textAlign: 'center', pointerEvents: 'none', opacity: op('min(clamp(0, calc(var(--intro,0) / 0.14), 1), clamp(0, calc((0.5 - var(--intro,0)) / 0.16), 1))') }}>
-            <div style={{ width: 66, height: 66, margin: '0 auto 18px', border: '1px solid #c2a15a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Cormorant Garamond',serif", fontSize: 30, color: '#c2a15a' }}>R&amp;A</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px,4vw,44px)', letterSpacing: '.2em', color: '#f3efe8' }}>ROMÁN &amp; ASHFORD</div>
-            <div style={{ fontSize: 11, letterSpacing: '.4em', color: '#c2a15a', textTransform: 'uppercase', marginTop: 10 }}>{c.attorneysAtLaw}</div>
-          </div>
-
-          <div style={{ position: 'absolute', inset: 0, zIndex: 3, opacity: op('clamp(0, calc((var(--intro,0) - 0.74) / 0.24), 1)'), transform: 'translateY(calc((1 - clamp(0, calc((var(--intro,0) - 0.74) / 0.24), 1)) * 34px))' }}>
-            <div style={{ height: '100%', maxWidth: 1200, margin: '0 auto', padding: '0 40px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 26 }}>
-                <span style={{ width: 46, height: 1, background: '#c2a15a' }} />
-                <span style={{ fontSize: 12, letterSpacing: '.42em', color: '#c2a15a', textTransform: 'uppercase' }}>{c.since}</span>
-              </div>
-              <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(46px,7vw,104px)', lineHeight: 1.02, fontWeight: 500, color: '#f3efe8', margin: 0, maxWidth: '15ch', textWrap: 'balance' as CSSProperties['textWrap'] }}>{c.heroHeadline}</h1>
-              <p style={{ maxWidth: 520, fontSize: 17, lineHeight: 1.7, color: 'rgba(236,231,221,.72)', margin: '28px 0 0', fontWeight: 300 }}>{c.heroSub}</p>
-              <div style={{ display: 'flex', gap: 16, marginTop: 40, flexWrap: 'wrap' }}>
-                <a href="#consulta" className="ra-gold" style={{ fontSize: 14, letterSpacing: '.05em', color: '#0c0f14', background: '#c2a15a', padding: '16px 30px', textDecoration: 'none', fontWeight: 600 }}>{c.bookConsult}</a>
-                <a href="#areas" className="ra-outline" style={{ fontSize: 14, letterSpacing: '.05em', color: '#ece7dd', border: '1px solid rgba(255,255,255,.28)', padding: '16px 30px', textDecoration: 'none', fontWeight: 500 }}>{c.practiceAreasCta}</a>
-              </div>
-            </div>
-            <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, borderTop: '1px solid rgba(255,255,255,.1)', background: 'rgba(8,11,16,.4)', backdropFilter: 'blur(6px)' }}>
-              <div style={{ maxWidth: 1200, margin: '0 auto', padding: '22px 40px', display: 'flex', flexWrap: 'wrap', gap: 44 }}>
-                <div><span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 34, color: '#c2a15a' }}><span data-count="25">0</span></span> <span style={{ fontSize: 12, color: '#8a93a2', letterSpacing: '.05em' }}>{c.statYears}</span></div>
-                <div><span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 34, color: '#c2a15a' }}><span data-count="500" data-suffix="+">0</span></span> <span style={{ fontSize: 12, color: '#8a93a2', letterSpacing: '.05em' }}>{c.statCasesWon}</span></div>
-                <div><span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 34, color: '#c2a15a' }}><span data-count="98" data-suffix="%">0</span></span> <span style={{ fontSize: 12, color: '#8a93a2', letterSpacing: '.05em' }}>{c.statSuccess}</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ position: 'absolute', bottom: 36, left: 0, right: 0, textAlign: 'center', pointerEvents: 'none', opacity: op('clamp(0, calc((0.3 - var(--intro,0)) / 0.3), 1)') }}>
-            <div style={{ fontSize: 10, letterSpacing: '.34em', color: 'rgba(236,231,221,.6)', textTransform: 'uppercase', marginBottom: 9 }}>{c.scrollHint}</div>
-            <div style={{ width: 22, height: 36, margin: '0 auto', border: '1px solid rgba(236,231,221,.35)', borderRadius: 14, position: 'relative' }}><span style={{ position: 'absolute', left: '50%', top: 7, transform: 'translateX(-50%)', width: 3, height: 7, borderRadius: 3, background: '#c2a15a', animation: 'scrollDot 1.8s ease-in-out infinite' }} /></div>
-          </div>
-        </div>
-      </section>
-
       {/* ===================== NAV ===================== */}
-      <header ref={navEl} style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 40px', borderBottom: '1px solid rgba(255,255,255,0)', transition: 'background .5s, border-color .5s' }}>
-        <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 13, textDecoration: 'none' }}>
-          <span style={{ width: 38, height: 38, border: '1px solid #c2a15a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Cormorant Garamond',serif", fontSize: 18, color: '#c2a15a', letterSpacing: '.02em' }}>R&amp;A</span>
-          <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, letterSpacing: '.14em', color: '#ece7dd' }}>ROMÁN &amp; ASHFORD</span>
-            <span style={{ fontSize: 9, letterSpacing: '.34em', color: '#8a93a2', textTransform: 'uppercase' }}>{c.attorneysAtLaw}</span>
-          </span>
-        </a>
-        {/* Navegación inline (desktop) */}
-        <nav className="dnav-hide" style={{ display: 'flex', gap: 30, alignItems: 'center' }}>
-          <a href="#firma" className="ra-nav" style={navLink}>{c.nav.firm}</a>
-          <a href="#areas" className="ra-nav" style={navLink}>{c.nav.practice}</a>
-          <a href="#abogados" className="ra-nav" style={navLink}>{c.nav.attorneys}</a>
-          <a href="#casos" className="ra-nav" style={navLink}>{c.nav.results}</a>
-          <a href="#contacto" className="ra-nav" style={navLink}>{c.nav.contact}</a>
-          <a href="#consulta" className="ra-gold" style={{ fontSize: 12, letterSpacing: '.08em', color: '#0c0f14', background: '#c2a15a', padding: '11px 20px', textDecoration: 'none', fontWeight: 600 }}>{c.bookConsult}</a>
-        </nav>
-        {/* Menú hamburguesa (móvil) */}
-        <div className="dnav-only" style={{ position: 'relative' }}>
-          <button
-            onClick={() => setMenuOpen((s) => !s)}
-            aria-label="Menu"
-            aria-expanded={menuOpen}
-            style={{ width: 42, height: 42, borderRadius: 6, border: '1px solid rgba(194,161,90,.5)', background: 'rgba(12,15,20,.35)', color: '#ece7dd', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, lineHeight: 1 }}
-          >
-            {menuOpen
-              ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
-              : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>}
-          </button>
-          {menuOpen && <div onClick={() => setMenuOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 69 }} />}
-          {menuOpen && (
-            <div style={{ position: 'absolute', top: 54, right: 0, minWidth: 230, background: '#12161d', border: '1px solid rgba(194,161,90,.28)', borderRadius: 8, boxShadow: '0 26px 56px -20px rgba(0,0,0,.7)', padding: 10, zIndex: 70, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <a href="#firma" onClick={() => setMenuOpen(false)} style={{ ...navLink, padding: '13px 14px', borderRadius: 6 }}>{c.nav.firm}</a>
-              <a href="#areas" onClick={() => setMenuOpen(false)} style={{ ...navLink, padding: '13px 14px', borderRadius: 6 }}>{c.nav.practice}</a>
-              <a href="#abogados" onClick={() => setMenuOpen(false)} style={{ ...navLink, padding: '13px 14px', borderRadius: 6 }}>{c.nav.attorneys}</a>
-              <a href="#casos" onClick={() => setMenuOpen(false)} style={{ ...navLink, padding: '13px 14px', borderRadius: 6 }}>{c.nav.results}</a>
-              <a href="#contacto" onClick={() => setMenuOpen(false)} style={{ ...navLink, padding: '13px 14px', borderRadius: 6 }}>{c.nav.contact}</a>
-              <a href="#consulta" onClick={() => setMenuOpen(false)} style={{ fontSize: 12, letterSpacing: '.08em', color: '#0c0f14', background: '#c2a15a', padding: '13px 16px', textDecoration: 'none', fontWeight: 600, borderRadius: 6, textAlign: 'center', marginTop: 6 }}>{c.bookConsult}</a>
-            </div>
-          )}
+      <header ref={headEl} data-solid="false" className="ra-hd ra-dark">
+        <div className="ra-w ra-hd-in">
+          <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 13, minHeight: 44 }}>
+            <span className="ra-serif" style={{ width: 38, height: 38, border: '1px solid #c2a15a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, color: '#c2a15a' }}>R&amp;A</span>
+            <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
+              <span className="ra-serif" style={{ fontSize: 'clamp(14px,4.8vw,20px)', letterSpacing: '.1em', whiteSpace: 'nowrap', color: '#ece7dd' }}>ROMÁN &amp; ASHFORD</span>
+              <span style={{ fontSize: 12, letterSpacing: '.16em', whiteSpace: 'nowrap', color: '#b8bfca', textTransform: 'uppercase' }}>{c.attorneysAtLaw}</span>
+            </span>
+          </a>
+          <nav className="dnav-hide" aria-label={c.menu} style={{ display: 'flex', gap: 28, alignItems: 'center' }}>
+            {NAV_IDS.map((id, i) => <a key={id} href={'#' + id} className="ra-nav">{navLabels[i]}</a>)}
+            <a href="#consulta" className="ra-btn ra-gold d-press" style={{ minHeight: 44, padding: '0 20px', fontSize: 12, letterSpacing: '.08em' }}>{c.bookConsult}</a>
+          </nav>
+          <div className="dnav-only" style={{ position: 'relative' }}>
+            <button
+              onClick={() => setMenuOpen((s) => !s)}
+              aria-label={c.menu}
+              aria-expanded={menuOpen}
+              aria-controls="ra-menu"
+              style={{ width: 44, height: 44, borderRadius: 6, border: '1px solid rgba(194,161,90,.6)', background: 'rgba(12,15,20,.55)', color: '#ece7dd', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              {menuOpen
+                ? <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
+                : <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>}
+            </button>
+            {menuOpen && <div onClick={() => setMenuOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 69 }} />}
+            {menuOpen && (
+              <div id="ra-menu" style={{ position: 'absolute', top: 54, right: 0, minWidth: 230, background: '#12161d', border: '1px solid rgba(194,161,90,.28)', borderRadius: 8, boxShadow: '0 26px 56px -20px rgba(0,0,0,.7)', padding: 10, zIndex: 70, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {NAV_IDS.map((id, i) => <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)} className="ra-nav" style={{ padding: '13px 14px', borderRadius: 6 }}>{navLabels[i]}</a>)}
+                <a href="#consulta" onClick={() => setMenuOpen(false)} className="ra-btn ra-gold" style={{ minHeight: 44, fontSize: 12, letterSpacing: '.08em', borderRadius: 6, marginTop: 6 }}>{c.bookConsult}</a>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* ===================== SOBRE LA FIRMA ===================== */}
-      <section id="firma" style={{ background: '#f3efe8', color: '#1a1c20', padding: '130px 40px' }}>
-        <div className="dcol-2" style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'center' }}>
-          <div data-reveal>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 24 }}>
-              <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
-              <span style={{ fontSize: 12, letterSpacing: '.34em', color: '#a07f47', textTransform: 'uppercase' }}>{c.firmEyebrow}</span>
-            </div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px,4.2vw,58px)', lineHeight: 1.1, fontWeight: 500, margin: '0 0 26px', textWrap: 'balance' as CSSProperties['textWrap'] }}>{c.firmTitle}</h2>
-            <p style={{ fontSize: 16, lineHeight: 1.8, color: '#4a4e54', fontWeight: 300, margin: '0 0 22px' }}>{c.firmP1}</p>
-            <p style={{ fontSize: 16, lineHeight: 1.8, color: '#4a4e54', fontWeight: 300, margin: '0 0 34px' }}>{c.firmP2}</p>
-            <div style={{ display: 'flex', gap: 48, borderTop: '1px solid rgba(20,25,30,.12)', paddingTop: 28 }}>
-              <div><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 40, color: '#1a1c20' }}><span data-count="120" data-prefix="$" data-suffix="M">0</span></div><div style={{ fontSize: 13, color: '#7a7f86', marginTop: 2 }}>{c.firmStatRecovered}</div></div>
-              <div><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 40, color: '#1a1c20' }}><span data-count="40" data-suffix="+">0</span></div><div style={{ fontSize: 13, color: '#7a7f86', marginTop: 2 }}>{c.firmStatAttorneys}</div></div>
-            </div>
-          </div>
-          <div data-reveal data-delay="120" style={{ position: 'relative' }}>
-            <div style={{ aspectRatio: '4/5', overflow: 'hidden', background: '#dcd6ca' }}><LazyBg src={local('/showcase/img/despacho.webp', 828)} style={{ width: '100%', height: '100%', backgroundColor: '#dcd6ca', backgroundSize: 'cover', backgroundPosition: 'center', transform: 'translateY(calc(var(--sy,0) * -0.03px)) scale(1.06)' }} /></div>
-            <div style={{ position: 'absolute', left: -30, bottom: -30, background: '#0c0f14', color: '#ece7dd', padding: '26px 30px', maxWidth: 250 }}>
-              <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, color: '#c2a15a', marginBottom: 6 }}>{c.firmBadgeTitle}</div>
-              <div style={{ fontSize: 13, lineHeight: 1.6, color: 'rgba(236,231,221,.7)', fontWeight: 300 }}>{c.firmBadgeDesc}</div>
-            </div>
-          </div>
+      <main id="main">
+      {/* ===================== HÉROE (R3: 100svh, sin intro por scroll) ===================== */}
+      <section className="ra-hero ra-dark">
+        <div className="ra-hero-bg" aria-hidden>
+          <div><Image src="/demos/roman-ashford/ra-hero-corredor.webp" alt="" fill priority sizes={PORTRAIT_SIZES} quality={80} style={{ objectFit: 'cover', objectPosition: '72% 50%' }} /></div>
         </div>
-      </section>
-
-      {/* ===================== ÁREAS DE PRÁCTICA ===================== */}
-      <section id="areas" style={{ background: '#0c0f14', padding: '130px 40px' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 20, marginBottom: 60 }} data-reveal>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
-                <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
-                <span style={{ fontSize: 12, letterSpacing: '.34em', color: '#c2a15a', textTransform: 'uppercase' }}>{c.areasEyebrow}</span>
-              </div>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px,4.2vw,58px)', lineHeight: 1.08, fontWeight: 500, margin: 0, color: '#f3efe8' }}>{c.areasTitle}</h2>
-            </div>
-            <p style={{ maxWidth: 340, fontSize: 15, lineHeight: 1.7, color: 'rgba(236,231,221,.6)', fontWeight: 300 }}>{c.areasNote}</p>
+        <div className="ra-hero-veil" aria-hidden />
+        <div className="ra-w">
+          <div className="ra-eyebrow ra-up" style={{ ['--i' as string]: 0, marginBottom: 26, color: '#e3cd96', width: 'fit-content' }}>{c.since}</div>
+          <h1 className="ra-h1">{c.heroLines.map((l, i) => <span key={i}><span className="ra-ln"><span style={{ ['--i' as string]: i }}>{rich(l)}</span></span>{' '}</span>)}</h1>
+          <p className="ra-p ra-up" style={{ ['--i' as string]: 2, maxWidth: 520, margin: '28px 0 0', color: '#d6dbe2' }}>{c.heroSub}</p>
+          <div className="ra-ctas ra-up" style={{ ['--i' as string]: 3 }}>
+            <a href="#consulta" className="ra-btn ra-gold d-press">{c.bookConsult}</a>
+            <a href="#areas" className="ra-btn ra-outline d-press">{c.practiceAreasCta}</a>
           </div>
-          <div className="dcards-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 20 }}>
-            {AREA_META.map((a, i) => (
-              <div key={a.n} className="ra-card" style={cardBase} data-reveal data-delay={a.delay}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontFamily: "'Cormorant Garamond',serif", fontSize: 15, color: '#c2a15a', letterSpacing: '.14em' }}><span style={{ width: 22, height: 1, background: 'rgba(194,161,90,.55)' }} />{a.n}</div>
-                <div><h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 25, color: '#f3efe8', margin: '0 0 10px', fontWeight: 500 }}>{c.areas[i].t}</h3><p style={{ fontSize: 13.5, lineHeight: 1.6, color: '#8a93a2', margin: 0, fontWeight: 300 }}>{c.areas[i].d}</p></div>
-              </div>
+          <div className="ra-hstats ra-up" style={{ ['--i' as string]: 4 }}>
+            {[<Num key="y" n={FACTS.years} />, <Num key="c" n={FACTS.cases} suf="+" />, <Num key="s" n={FACTS.success} suf="%" />].map((num, i) => (
+              <div key={i}><div className="ra-num">{num}</div><div className="ra-stat-l">{c.heroStats[i]}</div></div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ===================== CASOS Y RESULTADOS ===================== */}
-      <section id="casos" style={{ position: 'relative', padding: '150px 40px', overflow: 'hidden', background: '#0c0f14' }}>
-        <div style={{ position: 'absolute', inset: 0, transform: 'translateY(calc(var(--sy,0) * 0.04px))' }}><LazyBg src={local('/showcase/img/biblioteca.webp', 1080)} style={{ position: 'absolute', inset: '-8%', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.22 }} /></div>
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#0c0f14,rgba(12,15,20,.85),#0c0f14)' }} />
-        <div style={{ position: 'relative', maxWidth: 1200, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 70px' }} data-reveal>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
-              <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
-              <span style={{ fontSize: 12, letterSpacing: '.34em', color: '#c2a15a', textTransform: 'uppercase' }}>{c.casosEyebrow}</span>
-              <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
+      {/* ===================== SOBRE LA FIRMA ===================== */}
+      <section id="firma" className="ra-sec ra-light">
+        <div className="ra-w dcol-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'center' }}>
+          <div data-reveal>
+            <Eyebrow>{c.firmEyebrow}</Eyebrow>
+            <h2 className="ra-h2" style={{ margin: '0 0 26px' }}>{rich(c.firmTitle)}</h2>
+            <p className="ra-p" style={{ margin: '0 0 22px' }}>{c.firmP1}</p>
+            <p className="ra-p" style={{ margin: '0 0 34px' }}>{c.firmP2}</p>
+            <div style={{ borderTop: '1px solid rgba(20,25,30,.14)', paddingTop: 28 }}>
+              <div className="ra-num" style={{ fontSize: 44, lineHeight: 1.1, color: '#1a1c20' }}><Num n={FACTS.attorneys} suf="+" /></div>
+              <div style={{ fontSize: 14, color: '#5a5e64', marginTop: 2 }}>{c.firmStatAttorneys}</div>
             </div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px,4.4vw,60px)', lineHeight: 1.08, fontWeight: 500, margin: 0, color: '#f3efe8' }}>{c.casosTitle}</h2>
           </div>
-          <div className="dcards-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 40, textAlign: 'center' }} data-reveal data-delay="100">
-            <div><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(44px,5vw,72px)', color: '#c2a15a', lineHeight: 1 }}><span data-count="500" data-suffix="+">0</span></div><div style={{ fontSize: 13, color: '#8a93a2', marginTop: 10, letterSpacing: '.04em' }}>{c.casosStats[0]}</div></div>
-            <div><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(44px,5vw,72px)', color: '#c2a15a', lineHeight: 1 }}><span data-count="120" data-prefix="$" data-suffix="M">0</span></div><div style={{ fontSize: 13, color: '#8a93a2', marginTop: 10, letterSpacing: '.04em' }}>{c.casosStats[1]}</div></div>
-            <div><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(44px,5vw,72px)', color: '#c2a15a', lineHeight: 1 }}><span data-count="98" data-suffix="%">0</span></div><div style={{ fontSize: 13, color: '#8a93a2', marginTop: 10, letterSpacing: '.04em' }}>{c.casosStats[2]}</div></div>
-            <div><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(44px,5vw,72px)', color: '#c2a15a', lineHeight: 1 }}><span data-count="25">0</span></div><div style={{ fontSize: 13, color: '#8a93a2', marginTop: 10, letterSpacing: '.04em' }}>{c.casosStats[3]}</div></div>
+          <div data-reveal data-delay="120" style={{ position: 'relative' }}>
+            <div style={{ aspectRatio: '4/5', overflow: 'hidden', background: '#dcd6ca' }}><LazyBg src={bgSet('/demos/roman-ashford/ra-despacho.webp', 828)} style={{ width: '100%', height: '100%', backgroundColor: '#dcd6ca', backgroundSize: 'cover', backgroundPosition: 'center' }} /></div>
+            <div className="dg dg-t-roman dg-r-bevel" style={{ position: 'absolute', left: 'clamp(12px,2vw,24px)', bottom: 'clamp(12px,2vw,24px)', color: '#ece7dd', padding: '24px 28px', maxWidth: 270 }}>
+              <div className="ra-serif" style={{ fontSize: 22, color: '#c2a15a', marginBottom: 6 }}>{c.firmBadgeTitle}</div>
+              <div style={{ fontSize: 14, lineHeight: 1.6, color: '#b8bfca' }}>{c.firmBadgeDesc}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== ÁREAS DE PRÁCTICA (R5) ===================== */}
+      <section id="areas" className="ra-sec ra-dark ra-areas-sec">
+        <div className="ra-areas-bg" aria-hidden><LazyBg src={bgSet('/demos/roman-ashford/ra-escritorio.webp', 1440)} style={{ position: 'absolute', inset: 0, backgroundSize: 'cover', backgroundPosition: '85% 50%' }} /></div>
+        <div className="ra-w">
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 20, marginBottom: 56 }} data-reveal>
+            <div>
+              <Eyebrow>{c.areasEyebrow}</Eyebrow>
+              <h2 className="ra-h2" style={{ margin: 0 }}>{rich(c.areasTitle)}</h2>
+            </div>
+            <p className="ra-p" style={{ maxWidth: 340, margin: 0, fontSize: 15 }}>{c.areasNote}</p>
+          </div>
+          <ul className="ra-areas">
+            {AREA_NUMS.map((n, i) => (
+              <li key={n} className="ra-area dg-lite dg-t-roman dg-r-bevel" data-reveal data-delay={String((i % 4) * 70)}>
+                <span className="ra-area-n">{n}</span>
+                <h3 className="ra-area-t">{c.areas[i].t}</h3><p className="ra-area-d">{c.areas[i].d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ===================== CASOS Y RESULTADOS ===================== */}
+      <section id="casos" className="ra-sec ra-dark" style={{ position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0 }}><LazyBg src={bgSet('/demos/roman-ashford/ra-biblioteca.webp', 1080)} style={{ position: 'absolute', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.22 }} /></div>
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#0c0f14,rgba(12,15,20,.85),#0c0f14)' }} />
+        <div className="ra-w" style={{ position: 'relative' }}>
+          <div className="ra-cas-head">
+            <div style={{ maxWidth: 640 }} data-reveal>
+              <Eyebrow>{c.casosEyebrow}</Eyebrow>
+              <h2 className="ra-h2" style={{ margin: 0 }}>{rich(c.casosTitle)}</h2>
+            </div>
+            <Balanza label={c.balanzaAlt} />
+          </div>
+          <div className="ra-odos" data-reveal>
+            {[<Odo key="c" value={FACTS.cases} suf="+" locale={c.numLocale} />, <Odo key="r" value={FACTS.recovered} pre="$" suf="M" locale={c.numLocale} />, <Odo key="s" value={FACTS.success} suf="%" locale={c.numLocale} />, <Odo key="y" value={FACTS.years} locale={c.numLocale} />].map((o, i) => (
+              <div key={i}><div className="ra-num">{o}</div><div className="ra-stat-l">{c.casosStats[i]}</div></div>
+            ))}
+          </div>
+          <div className="ra-files">
+            {c.cases.map((f, i) => (
+              <article key={f.no} className="ra-file" data-no={`${c.fileLbl.no} ${f.no}`} data-reveal data-delay={String(i * 120)} style={{ ['--hoja' as string]: `url(/demos/roman-ashford/${sheets[i] ?? 'ra-hoja.webp'})` }}>
+                <span className="ra-file-stamp" aria-hidden>{c.fileLbl.stamp}</span>
+                <h3>{f.t}</h3>
+                <dl>
+                  <div><dt>{c.fileLbl.area}</dt><dd>{f.area}</dd></div>
+                  <div><dt>{c.fileLbl.outcome}</dt><dd>{f.res}</dd></div>
+                  <div><dt>{c.fileLbl.span}</dt><dd>{f.span}</dd></div>
+                </dl>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ===================== ABOGADOS ===================== */}
-      <section id="abogados" style={{ background: '#f3efe8', color: '#1a1c20', padding: '130px 40px' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <div style={{ marginBottom: 60 }} data-reveal>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
-              <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
-              <span style={{ fontSize: 12, letterSpacing: '.34em', color: '#a07f47', textTransform: 'uppercase' }}>{c.abogadosEyebrow}</span>
-            </div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px,4.2vw,58px)', lineHeight: 1.08, fontWeight: 500, margin: 0, maxWidth: '16ch' }}>{c.abogadosTitle}</h2>
+      <section id="abogados" className="ra-sec ra-light">
+        <div className="ra-w">
+          <div style={{ marginBottom: 56 }} data-reveal>
+            <Eyebrow>{c.abogadosEyebrow}</Eyebrow>
+            <h2 className="ra-h2" style={{ margin: 0, maxWidth: '16ch' }}>{rich(c.abogadosTitle)}</h2>
           </div>
-          <div className="dcards-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 28 }}>
+          <div className="dcards-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 28 }}>
             {ATTORNEY_META.map((at, i) => (
-              <div key={at.name} data-reveal data-delay={at.delay}>
-                <div style={{ aspectRatio: '3/4', overflow: 'hidden', background: '#dcd6ca', marginBottom: 20 }}><LazyBg className="ra-att" src={at.img} style={{ width: '100%', height: '100%', backgroundColor: '#dcd6ca', backgroundSize: 'cover', backgroundPosition: 'center', filter: 'grayscale(.35)', transition: 'filter .5s, transform .8s' }} /></div>
-                <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 27, margin: '0 0 4px', fontWeight: 500 }}>{at.name}</h3>
-                <div style={{ fontSize: 12, letterSpacing: '.14em', color: '#a07f47', textTransform: 'uppercase', marginBottom: 12 }}>{c.attorneys[i].role}</div>
-                <p style={{ fontSize: 14, lineHeight: 1.65, color: '#5a5e64', fontWeight: 300, margin: 0 }}>{c.attorneys[i].d}</p>
+              <div key={at.name} className="ra-att-w" data-reveal data-delay={at.delay}>
+                <div className="ra-att-fr"><LazyBg className="ra-att" src={at.img} style={{ width: '100%', height: '100%', backgroundColor: '#e9e3d8', backgroundSize: 'cover', backgroundPosition: 'center top' }} /><span className="ra-att-n" aria-hidden>{String(i + 1).padStart(2, '0')}</span></div>
+                <h3 className="ra-h3" style={{ fontSize: 27, margin: '0 0 4px' }}>{at.name}</h3>
+                <div style={{ fontSize: 12, letterSpacing: '.14em', color: '#7f6129', textTransform: 'uppercase', marginBottom: 12, fontWeight: 600 }}>{c.attorneys[i].role}</div>
+                <p style={{ fontSize: 15, lineHeight: 1.65, color: '#3a3f48', margin: 0 }}>{c.attorneys[i].d}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ===================== PROCESO ===================== */}
-      <section style={{ background: '#0c0f14', padding: '130px 40px' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 70 }} data-reveal>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
-              <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
-              <span style={{ fontSize: 12, letterSpacing: '.34em', color: '#c2a15a', textTransform: 'uppercase' }}>{c.procesoEyebrow}</span>
-              <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
-            </div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px,4.2vw,58px)', lineHeight: 1.08, fontWeight: 500, margin: 0, color: '#f3efe8' }}>{c.procesoTitle}</h2>
-          </div>
-          <div className="dcards-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 32 }}>
-            {PROCESS_META.map((p, i) => (
-              <div key={p.n} data-reveal data-delay={p.delay} style={{ borderTop: '1px solid rgba(255,255,255,.14)', paddingTop: 26 }}>
-                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 44, color: '#c2a15a', marginBottom: 16 }}>{p.n}</div>
-                <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 23, color: '#f3efe8', margin: '0 0 10px', fontWeight: 500 }}>{c.process[i].t}</h3>
-                <p style={{ fontSize: 14, lineHeight: 1.65, color: '#8a93a2', fontWeight: 300, margin: 0 }}>{c.process[i].d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ===================== PROCESO: «El expediente» (§3.6) ===================== */}
+      <Expediente eyebrow={c.procesoEyebrow} title={rich(c.procesoTitle)} stepsLabel={c.stepsLabel} termLabel={c.termLabel} stepWord={c.stepWord}
+        steps={c.process.map((p, k) => ({ ...p, ...c.exp[k] }))} papers={sheets} cta={c.bookConsult} />
 
       {/* ===================== TESTIMONIOS ===================== */}
-      <section style={{ background: '#f3efe8', color: '#1a1c20', padding: '130px 40px' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(30px,3.8vw,52px)', lineHeight: 1.1, fontWeight: 500, margin: '0 0 56px', maxWidth: '18ch' }} data-reveal>{c.testimonialsTitle}</h2>
-          <div className="dcards-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 26 }}>
-            {TESTIMONIAL_META.map((t, i) => (
-              <div key={t.name} data-reveal data-delay={t.delay} style={{ background: '#fff', border: '1px solid rgba(20,25,30,.08)', padding: 38, minHeight: 280, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 56, lineHeight: 0, color: '#c2a15a', height: 28 }}>“</div><p style={{ fontSize: 15.5, lineHeight: 1.75, color: '#3a3e43', fontWeight: 300, margin: 0 }}>{c.testimonials[i].q}</p></div>
-                <div style={{ borderTop: '1px solid rgba(20,25,30,.1)', paddingTop: 18 }}><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 19 }}>{t.name}</div><div style={{ fontSize: 12, color: '#8a8f95', marginTop: 2, letterSpacing: '.04em' }}>{c.testimonials[i].role}</div></div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===================== RECONOCIMIENTOS ===================== */}
-      <section style={{ background: '#0c0f14', padding: '70px 40px', borderTop: '1px solid rgba(255,255,255,.06)', borderBottom: '1px solid rgba(255,255,255,.06)' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', textAlign: 'center' }} data-reveal>
-          <div style={{ fontSize: 11, letterSpacing: '.34em', color: '#8a93a2', textTransform: 'uppercase', marginBottom: 34 }}>{c.recognizedBy}</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 50 }}>
-            {RECOGNITIONS.map((r) => (
-              <span key={r} style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, letterSpacing: '.06em', color: 'rgba(236,231,221,.55)' }}>{r}</span>
-            ))}
+      <section className="ra-sec ra-dark ra-quote-sec" aria-label={c.testimonialsTitle}>
+        <div className="ra-w" style={{ maxWidth: 'calc(1000px + 2 * var(--ra-g))' }}>
+          <h2 className="ra-h2" style={{ margin: '0 0 40px' }} data-reveal>{rich(c.testimonialsTitle)}</h2>
+          <figure key={quote} className="ra-quote" style={{ margin: 0 }}>
+            <blockquote style={{ margin: 0 }}><p className="ra-qt">“{c.testimonials[quote].q}”</p></blockquote>
+            <figcaption style={{ marginTop: 28, display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' }}><span className="ra-serif" style={{ fontSize: 22, color: '#c2a15a' }}>{TESTIMONIAL_META[quote].name}</span><span style={{ fontSize: 13, letterSpacing: '.08em', color: '#b8bfca' }}>{c.testimonials[quote].role}</span></figcaption>
+          </figure>
+          <div className="ra-qctl">
+            {TESTIMONIAL_META.map((t, i) => <button key={t.name} type="button" className="ra-qdot" aria-label={`${i + 1}/${TESTIMONIAL_META.length} · ${t.name}`} aria-current={quote === i} onClick={() => setQuote(i)}><i /></button>)}
+            <button type="button" className="ra-qpause" aria-pressed={quotePause} onClick={() => setQuotePause((v) => !v)}>{quotePause ? c.play : c.pause}</button>
           </div>
         </div>
       </section>
 
       {/* ===================== FAQ ===================== */}
-      <section style={{ background: '#f3efe8', color: '#1a1c20', padding: '130px 40px' }}>
-        <div style={{ maxWidth: 820, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 54 }} data-reveal>
-            <div style={{ fontSize: 12, letterSpacing: '.34em', color: '#a07f47', textTransform: 'uppercase', marginBottom: 18 }}>{c.faqEyebrow}</div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(30px,3.8vw,52px)', fontWeight: 500, margin: 0 }}>{c.faqTitle}</h2>
-          </div>
+      <section className="ra-sec ra-light ra-faq-sec" style={{ paddingTop: 0 }}>
+        <div className="ra-w"><span aria-hidden className="ra-faq-sep" /></div>
+        <div className="ra-w dcol-2" style={{ display: 'grid', gridTemplateColumns: '5fr 7fr', gap: 80, alignItems: 'start' }}>
           <div data-reveal>
-            {c.faqs.map((f) => (
-              <div key={f.q} style={{ borderBottom: '1px solid rgba(20,25,30,.12)' }}>
-                <button onClick={toggleFaq} style={{ width: '100%', background: 'none', border: 'none', textAlign: 'left', padding: '26px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, cursor: 'pointer', fontFamily: "'Manrope',sans-serif", color: '#1a1c20' }}>
-                  <span style={{ fontSize: 18, fontWeight: 500 }}>{f.q}</span>
-                  <span data-icon style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: '#c2a15a', flexShrink: 0, transition: 'transform .3s' }}>+</span>
-                </button>
-                <div data-answer style={{ maxHeight: 0, overflow: 'hidden', transition: 'max-height .4s ease' }}><p style={{ fontSize: 15, lineHeight: 1.75, color: '#5a5e64', fontWeight: 300, margin: 0, padding: '0 0 26px' }}>{f.a}</p></div>
+            <Eyebrow>{c.faqEyebrow}</Eyebrow>
+            <h2 className="ra-h2" style={{ margin: 0 }}>{rich(c.faqTitle)}</h2>
+          </div>
+          <div data-reveal data-delay="120" style={{ borderTop: '1px solid rgba(20,25,30,.14)' }}>
+            {c.faqs.map((f, i) => (
+              <div key={f.q} style={{ borderBottom: '1px solid rgba(20,25,30,.14)' }}>
+                <h3 style={{ margin: 0 }}>
+                  <button className="ra-q" aria-expanded={faqOpen === i} aria-controls={'ra-a' + i} id={'ra-q' + i} onClick={() => setFaqOpen(faqOpen === i ? null : i)}>
+                    <span>{f.q}</span><span aria-hidden className="ra-plus">+</span>
+                  </button>
+                </h3>
+                <div id={'ra-a' + i} role="region" aria-labelledby={'ra-q' + i} className="ra-ans" data-open={faqOpen === i}>
+                  <div><p style={{ fontSize: 16, lineHeight: 1.7, color: '#3a3f48', margin: 0, padding: '0 0 24px' }}>{f.a}</p></div>
+                </div>
               </div>
             ))}
           </div>
@@ -717,71 +871,113 @@ export default function RomanClient({ lang }: { lang: DemoLang }) {
       </section>
 
       {/* ===================== AGENDAR CONSULTA ===================== */}
-      <section id="consulta" style={{ background: '#0c0f14', padding: '130px 40px' }}>
-        <div className="dcol-2" style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 70, alignItems: 'start' }}>
+      <section id="consulta" className="ra-sec ra-dark ra-cons">
+        <div className="ra-cons-bg" aria-hidden><LazyBg src={bgSet('/demos/roman-ashford/ra-foto-sala-reuniones.webp', 1440)} style={{ position: 'absolute', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center 30%' }} /></div>
+        <div className="ra-cons-veil" aria-hidden />
+        <div className="ra-w dcol-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 70, alignItems: 'start' }}>
           <div data-reveal>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
-              <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
-              <span style={{ fontSize: 12, letterSpacing: '.34em', color: '#c2a15a', textTransform: 'uppercase' }}>{c.consultaEyebrow}</span>
-            </div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px,4.2vw,56px)', lineHeight: 1.08, fontWeight: 500, margin: '0 0 22px', color: '#f3efe8' }}>{c.consultaTitle}</h2>
-            <p style={{ fontSize: 16, lineHeight: 1.8, color: 'rgba(236,231,221,.65)', fontWeight: 300, margin: '0 0 34px' }}>{c.consultaSub}</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><span style={{ width: 40, height: 40, border: '1px solid rgba(194,161,90,.5)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#c2a15a', fontSize: 16 }}>☎</span><div><div style={{ fontSize: 12, color: '#8a93a2' }}>{c.directLine}</div><div style={{ fontSize: 16, color: '#ece7dd' }}>+52 55 9988 7766</div></div></div>
-              <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><span style={{ width: 40, height: 40, border: '1px solid rgba(194,161,90,.5)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#c2a15a', fontSize: 15 }}>✉</span><div><div style={{ fontSize: 12, color: '#8a93a2' }}>{c.emailLabel}</div><div style={{ fontSize: 16, color: '#ece7dd' }}>contacto@romanashford.mx</div></div></div>
-            </div>
+            <Eyebrow>{c.consultaEyebrow}</Eyebrow>
+            <h2 className="ra-h2" style={{ margin: '0 0 22px' }}>{rich(c.consultaTitle)}</h2>
+            <p className="ra-p" style={{ margin: '0 0 34px' }}>{c.consultaSub}</p>
+            <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <div><dt style={{ fontSize: 13, color: '#b8bfca', marginBottom: 2 }}>{c.directLine}</dt><dd style={{ margin: 0, fontSize: 17, color: '#ece7dd' }}>+1 555 0100</dd></div>
+              <div><dt style={{ fontSize: 13, color: '#b8bfca', marginBottom: 2 }}>{c.emailLabel}</dt><dd style={{ margin: 0, fontSize: 17, color: '#ece7dd' }}>{lang === 'es' ? 'contacto' : 'contact'}@romanashford.example</dd></div>
+            </dl>
           </div>
-          <form onSubmit={submitForm} data-reveal data-delay="120" style={{ background: '#12161d', border: '1px solid rgba(255,255,255,.08)', padding: 40, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <input name="nombre" required placeholder={c.formName} className="ra-form-input" style={{ width: '100%', ...inputBase }} />
-            <div className="dcards-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-              <input name="email" type="email" required placeholder={c.formEmail} className="ra-form-input" style={{ width: '100%', ...inputBase }} />
-              <input name="telefono" placeholder={c.formPhone} className="ra-form-input" style={{ width: '100%', ...inputBase }} />
+          <div data-reveal data-delay="120" className="ra-cons-card dg dg-t-roman dg-r-bevel">
+            <div role="status" aria-live="polite">
+              {sent && (
+                <div className="ra-sent">
+                  <h3 ref={sentEl} tabIndex={-1} className="ra-h3" style={{ fontSize: 32, color: '#c2a15a', margin: '0 0 12px' }}>{c.sentTitle}</h3>
+                  <p className="ra-p" style={{ margin: 0 }}>{c.sentDesc}</p>
+                  <div className="ra-memb-seal"><Stamp frames={sealFrames} size={120} /></div>
+                </div>
+              )}
             </div>
-            <select name="area" style={{ width: '100%', padding: '15px 16px', background: '#0c0f14', border: '1px solid rgba(255,255,255,.12)', color: '#8a93a2', fontSize: 14, fontFamily: "'Manrope',sans-serif", outline: 'none' }}>
-              <option value="">{c.formAreaPlaceholder}</option>
-              {c.areas.map((a) => (
-                <option key={a.t}>{a.t}</option>
-              ))}
-            </select>
-            <textarea name="mensaje" rows={4} placeholder={c.formMessage} className="ra-form-input" style={{ width: '100%', ...inputBase, resize: 'vertical' }} />
-            <button type="submit" className="ra-gold" style={{ width: '100%', padding: 16, background: '#c2a15a', border: 'none', color: '#0c0f14', fontSize: 14, fontWeight: 600, letterSpacing: '.04em', cursor: 'pointer', fontFamily: "'Manrope',sans-serif" }}>{c.formSubmit}</button>
-            <div style={{ fontSize: 12, color: '#6a707a', textAlign: 'center' }}>{c.formDisclaimer}</div>
-          </form>
+            {!sent && (
+              <form onSubmit={submitForm} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <p style={{ margin: 0, fontSize: 13, color: '#b8bfca' }}>{c.reqNote}</p>
+                <div>
+                  <label className="ra-label" htmlFor="ra-nombre">{c.formName} *</label>
+                  <input id="ra-nombre" name="nombre" required autoComplete="name" className="ra-field" aria-invalid={!!errs.nombre} aria-describedby={errs.nombre ? 'ra-nombre-e' : undefined} onChange={() => clearErr('nombre')} />
+                  {errs.nombre && <p id="ra-nombre-e" className="ra-err">{c.errName}</p>}
+                </div>
+                <div className="dcards-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, alignItems: 'start' }}>
+                  <div>
+                    <label className="ra-label" htmlFor="ra-email">{c.formEmail} *</label>
+                    <input id="ra-email" name="email" type="email" required autoComplete="email" className="ra-field" aria-invalid={!!errs.email} aria-describedby={errs.email ? 'ra-email-e' : undefined} onChange={() => clearErr('email')} />
+                    {errs.email && <p id="ra-email-e" className="ra-err">{c.errEmail}</p>}
+                  </div>
+                  <div>
+                    <label className="ra-label" htmlFor="ra-tel">{c.formPhone}</label>
+                    <input id="ra-tel" name="telefono" type="tel" autoComplete="tel" className="ra-field" />
+                  </div>
+                </div>
+                <div>
+                  <label className="ra-label" htmlFor="ra-area">{c.formAreaPlaceholder}</label>
+                  <select id="ra-area" name="area" className="ra-field" defaultValue="">
+                    <option value="">—</option>
+                    {c.areas.map((a) => <option key={a.t}>{a.t}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="ra-label" htmlFor="ra-msg">{c.formMessage}</label>
+                  <textarea id="ra-msg" name="mensaje" rows={4} className="ra-field" style={{ resize: 'vertical' }} />
+                </div>
+                <button type="submit" className="ra-btn ra-gold d-press" style={{ width: '100%', cursor: 'pointer', fontFamily: 'var(--f-franklin),system-ui,sans-serif' }}>{c.formSubmit}</button>
+                <div style={{ fontSize: 12, color: '#b8bfca', textAlign: 'center' }}>{c.formDisclaimer}</div>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* ===================== CONTACTO / UBICACIÓN ===================== */}
-      <section id="contacto" style={{ background: '#f3efe8', color: '#1a1c20' }}>
-        <div className="dcol-2" style={{ maxWidth: 1280, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'stretch' }}>
-          <div style={{ padding: '100px 50px 100px 40px' }} data-reveal>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
-              <span style={{ width: 36, height: 1, background: '#c2a15a' }} />
-              <span style={{ fontSize: 12, letterSpacing: '.34em', color: '#a07f47', textTransform: 'uppercase' }}>{c.contactEyebrow}</span>
-            </div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(30px,3.8vw,50px)', fontWeight: 500, margin: '0 0 32px' }}>{c.contactTitle}</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 420 }}>
-              <div style={{ borderTop: '1px solid rgba(20,25,30,.12)', paddingTop: 20 }}><div style={{ fontSize: 13, color: '#8a8f95', marginBottom: 5 }}>{c.addrLabel}</div><div style={{ fontSize: 16 }}>{c.addr.split('|')[0]}<br />{c.addr.split('|')[1]}</div></div>
-              <div style={{ borderTop: '1px solid rgba(20,25,30,.12)', paddingTop: 20 }}><div style={{ fontSize: 13, color: '#8a8f95', marginBottom: 5 }}>{c.hoursLabel}</div><div style={{ fontSize: 16 }}>{c.hours}</div></div>
-              <div style={{ borderTop: '1px solid rgba(20,25,30,.12)', paddingTop: 20 }}><div style={{ fontSize: 13, color: '#8a8f95', marginBottom: 5 }}>{c.contactLabel}</div><div style={{ fontSize: 16 }}>+52 55 9988 7766<br />contacto@romanashford.mx</div></div>
-              <a href="https://www.google.com/maps/search/?api=1&query=Torre+Reforma+Paseo+de+la+Reforma+483+CDMX" target="_blank" rel="noopener" className="ra-maps" style={{ display: 'inline-flex', alignItems: 'center', gap: 9, alignSelf: 'flex-start', marginTop: 6, background: '#0c0f14', color: '#ece7dd', fontSize: 13, fontWeight: 600, letterSpacing: '.04em', padding: '14px 24px', textDecoration: 'none' }}>{c.getDirections}</a>
-            </div>
+      {/* ===================== CONTACTO ===================== */}
+      <section id="contacto" className="ra-sec ra-light">
+        <div className="ra-w ra-off">
+          <div data-reveal>
+            <Eyebrow>{c.contactEyebrow}</Eyebrow>
+            <h2 className="ra-h2" style={{ margin: '0 0 24px' }}>{c.contactTitle}</h2>
+            <p className="ra-p" style={{ margin: '0 0 36px', maxWidth: 420 }}>{c.getDirections}</p>
+            <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 22 }}>
+              <div className="ra-info"><dt>{c.addrLabel}</dt><dd>{c.addr}</dd></div>
+              <div className="ra-info"><dt>{c.contactLabel}</dt><dd>+1 555 0100<br />{lang === 'es' ? 'contacto' : 'contact'}@romanashford.example</dd></div>
+            </dl>
           </div>
-          <div style={{ minHeight: 520, position: 'relative', background: '#0c0f14' }}>
-            <iframe title="Ubicación Román & Ashford" src="https://maps.google.com/maps?q=Torre%20Reforma%2C%20Paseo%20de%20la%20Reforma%20483%2C%20CDMX&t=&z=15&ie=UTF8&iwloc=&output=embed" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, filter: 'grayscale(1) contrast(1.05) brightness(.85)' }} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          <div className={fachada ? 'ra-off-ph' : 'ra-off-ph ra-off-paper'} data-reveal data-delay="120">
+            {fachada && <LazyBg src={bgSet('/demos/roman-ashford/' + fachada, 1080)} style={{ position: 'absolute', inset: 0, backgroundSize: 'cover', backgroundPosition: 'center 70%' }} />}
+            {mapa && <div className="ra-map" aria-hidden style={{ backgroundImage: 'url(/demos/roman-ashford/ra-mapa.webp)' }} />}
+            <dl className={fachada ? 'ra-plaque dg dg-t-roman dg-r-bevel' : 'ra-plaque ra-plaque-c dg dg-t-roman dg-r-bevel'}><dt>{c.hoursLabel}</dt><dd>{c.hours}</dd></dl>
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* ===================== FOOTER ===================== */}
-      <footer style={{ background: '#0c0f14', color: 'rgba(236,231,221,.55)', padding: '60px 40px 40px', borderTop: '1px solid rgba(255,255,255,.07)' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: 30, justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-            <span style={{ width: 38, height: 38, border: '1px solid #c2a15a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Cormorant Garamond',serif", fontSize: 18, color: '#c2a15a' }}>R&amp;A</span>
-            <div><div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 19, letterSpacing: '.12em', color: '#ece7dd' }}>ROMÁN &amp; ASHFORD</div><div style={{ fontSize: 10, letterSpacing: '.3em', color: '#8a93a2', textTransform: 'uppercase' }}>{c.footerTagline}</div></div>
+      <footer className="ra-close ra-dark">
+        <div className="ra-w">
+          <h2 className="ra-close-t">{c.closeLines.map((l, i) => <span key={i} style={{ display: 'block' }}>{rich(l)}</span>)}</h2>
+          <a href="#consulta" className="ra-btn ra-gold d-press">{c.closeCta}</a>
+        </div>
+        <div className="ra-w">
+          <div className="ra-memb" data-reveal>
+            <div className="ra-memb-hd">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+                <span className="ra-memb-mono" aria-hidden>R&amp;A</span>
+                <div><div className="ra-memb-name">ROMÁN &amp; ASHFORD</div><div className="ra-memb-sc">{c.footerTagline}</div></div>
+              </div>
+              <div className="ra-memb-sc"><b>{c.addrLabel}</b>{c.addr}</div>
+              <div className="ra-memb-sc"><b>{c.contactLabel}</b>+1 555 0100<br />{lang === 'es' ? 'contacto' : 'contact'}@romanashford.example</div>
+            </div>
+            <div className="ra-memb-sign">
+              <div className="ra-memb-line"><b>{ATTORNEY_META[0].name}</b>{c.attorneys[0].role}</div>
+              <div className="ra-memb-seal" aria-hidden><Image className="ra-stamp-img" src="/demos/roman-ashford/ra-sello.webp" alt="" width={120} height={120} unoptimized /></div>
+            </div>
+            <div className="ra-memb-base"><span>{c.footerRights}</span><span>{c.hours}</span></div>
           </div>
-          <div style={{ fontSize: 12, color: 'rgba(236,231,221,.4)', textAlign: 'right' }}>{c.footerRights}</div>
         </div>
       </footer>
-    </div>
+    </div></LoopProvider>
   )
 }

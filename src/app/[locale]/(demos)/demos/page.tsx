@@ -4,121 +4,118 @@ import type { Metadata } from 'next'
 // que estos enlaces son soft-nav normales (no cruzan a otro <html> — se acabó el hard-nav).
 import { Link } from '@/i18n/navigation'
 import type { DemoLang } from './types'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import GalleryCard from './_GalleryCard'
+import GalleryGrid from './_GalleryGrid'
+import MaskIcon from './_fx/MaskIcon'
 
-export const metadata: Metadata = {
-  title: 'MSS · Showcase — Demo gallery',
-  robots: { index: false, follow: false },
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  const es = locale === 'es'
+  return {
+    title: es ? 'MSS · Showcase — Galería de demos' : 'MSS · Showcase — Demo gallery',
+    description: es ? 'Demos de producto en vivo: animación, objetos 3D y flujos reales, construidas por MS Tech Stack.' : 'Live product demos: animation, 3D objects and real flows, built by MS Tech Stack.',
+    robots: { index: false, follow: false },
+  }
 }
 
-type CardCopy = { vertical: string; name: string; desc: string; tags: string[] }
+type CardCopy = { vertical: string; name: string; desc: string }
 type Demo = {
   slug: string
-  accent: string
-  accent2: string
   i18n: Record<DemoLang, CardCopy>
 }
-
-import { uns, local } from './unsplash'
 
 const DEMOS: Demo[] = [
   {
     slug: 'savera-gt',
-    accent: '#e50914',
-    accent2: '#ff2800',
     i18n: {
-      es: { vertical: 'Automotriz', name: 'SAVERA GT · Superdeportivo', desc: 'Landing de superdeportivo de lujo con scroll cinematográfico: fotografía real que encadena cabina, motor V12 y aerodinámica.', tags: ['Scroll', 'Cinematic', 'Premium'] },
-      en: { vertical: 'Automotive', name: 'SAVERA GT · Hypercar', desc: 'Luxury supercar landing with a cinematic scroll: real photography chaining cabin, V12 engine and aerodynamics.', tags: ['Scroll', 'Cinematic', 'Premium'] },
+      es: { vertical: 'Automotriz', name: 'SAVERA GT · Superdeportivo', desc: 'Landing de superdeportivo de lujo con scroll cinematográfico: imágenes que encadenan cabina, motor V12 y aerodinámica.' },
+      en: { vertical: 'Automotive', name: 'SAVERA GT · Hypercar', desc: 'Luxury supercar landing with a cinematic scroll: imagery chaining cabin, V12 engine and aerodynamics.' },
     },
   },
   {
     slug: 'aura',
-    accent: '#c2a274',
-    accent2: '#86bfb7',
     i18n: {
-      es: { vertical: 'Estética', name: 'AURA · Clínica de piel', desc: 'Landing de clínica dermoestética con escena 3D, resultados, doctora y agenda por WhatsApp.', tags: ['3D', 'Agenda WA', 'Marcellus'] },
-      en: { vertical: 'Aesthetics', name: 'AURA · Skin Clinic', desc: 'Dermato-aesthetic clinic landing with a 3D scene, results, doctor and WhatsApp booking.', tags: ['3D', 'WA Booking', 'Marcellus'] },
+      es: { vertical: 'Estética', name: 'AURA · Clínica de piel', desc: 'Landing de clínica dermoestética con bodegón por capas, resultados, doctora y reserva en línea.' },
+      en: { vertical: 'Aesthetics', name: 'AURA · Skin Clinic', desc: 'Dermato-aesthetic clinic landing with a layered still life, results, doctor and online booking.' },
     },
   },
   {
     slug: 'brasa',
-    accent: '#a53d1e',
-    accent2: '#e2803f',
     i18n: {
-      es: { vertical: 'Restaurante', name: 'BRASA · Web del comensal', desc: 'Brasería boliviana: reserva de mesas, historial y pago con QR sin filas.', tags: ['Reservas', 'Pago QR', 'Fuego'] },
-      en: { vertical: 'Restaurant', name: 'BRASA · Guest Web', desc: 'Bolivian grill: table reservations, history and QR payment with no lines.', tags: ['Reservations', 'QR Pay', 'Fire'] },
+      es: { vertical: 'Restaurante', name: 'BRASA · Web del comensal', desc: 'Parrilla de autor: reserva de mesas, historial y pago con QR sin filas.' },
+      en: { vertical: 'Restaurant', name: 'BRASA · Guest Web', desc: 'Signature grill: table reservations, history and QR payment with no lines.' },
     },
   },
   {
     slug: 'brasa-panel',
-    accent: '#8c7a63',
-    accent2: '#c2a274',
     i18n: {
-      es: { vertical: 'Restaurante · Panel', name: 'BRASA · Panel operativo', desc: 'Panel de personal del restaurante: el pulso del local en un solo lugar.', tags: ['Backoffice', 'Órdenes', 'Login'] },
-      en: { vertical: 'Restaurant · Panel', name: 'BRASA · Operations Panel', desc: 'Restaurant staff panel: the pulse of the venue in one place.', tags: ['Backoffice', 'Orders', 'Login'] },
+      es: { vertical: 'Restaurante · Panel', name: 'BRASA · Panel operativo', desc: 'Panel de personal del restaurante: el pulso del local en un solo lugar.' },
+      en: { vertical: 'Restaurant · Panel', name: 'BRASA · Operations Panel', desc: 'Restaurant staff panel: the pulse of the venue in one place.' },
     },
   },
   {
     slug: 'vesper-dashboard',
-    accent: '#7C4DFF',
-    accent2: '#00E5FF',
     i18n: {
-      es: { vertical: 'Analytics', name: 'VESPER · Dashboard', desc: 'Panel de rendimiento de la tienda VESPER con métricas y rangos de fecha.', tags: ['KPIs', 'Charts', 'Dark'] },
-      en: { vertical: 'Analytics', name: 'VESPER · Dashboard', desc: 'Performance panel for the VESPER store with metrics and date ranges.', tags: ['KPIs', 'Charts', 'Dark'] },
+      es: { vertical: 'Analítica', name: 'VESPER · Dashboard', desc: 'Panel de rendimiento de la tienda VESPER con métricas y rangos de fecha.' },
+      en: { vertical: 'Analytics', name: 'VESPER · Dashboard', desc: 'Performance panel for the VESPER store with metrics and date ranges.' },
     },
   },
   {
     slug: 'pulse-landing',
-    accent: '#3b5bdb',
-    accent2: '#22d3ee',
     i18n: {
-      es: { vertical: 'Gym · SaaS', name: 'PULSE · Landing', desc: 'Software de gimnasio conectado: check-in, pago y reserva actualizan el panel en vivo.', tags: ['SaaS', 'Realtime', 'Gym'] },
-      en: { vertical: 'Gym · SaaS', name: 'PULSE · Landing', desc: 'Connected gym software: check-in, payment and booking update the panel live.', tags: ['SaaS', 'Realtime', 'Gym'] },
+      es: { vertical: 'Gimnasio · SaaS', name: 'PULSE · Landing', desc: 'Software de gimnasio conectado: check-in, pago y reserva actualizan el panel en vivo.' },
+      en: { vertical: 'Gym · SaaS', name: 'PULSE · Landing', desc: 'Connected gym software: check-in, payment and booking update the panel live.' },
     },
   },
   {
     slug: 'pulse-dashboard',
-    accent: '#3b5bdb',
-    accent2: '#6b8bff',
     i18n: {
-      es: { vertical: 'Gym · Panel', name: 'PULSE · Dashboard', desc: 'Panel de administración del gimnasio con socios, clases y métricas.', tags: ['Admin', 'Socios', 'Métricas'] },
-      en: { vertical: 'Gym · Panel', name: 'PULSE · Dashboard', desc: 'Gym admin panel with members, classes and metrics.', tags: ['Admin', 'Members', 'Metrics'] },
+      es: { vertical: 'Gimnasio · Panel', name: 'PULSE · Dashboard', desc: 'Panel de administración del gimnasio con socios, clases y métricas.' },
+      en: { vertical: 'Gym · Panel', name: 'PULSE · Dashboard', desc: 'Gym admin panel with members, classes and metrics.' },
     },
   },
   {
     slug: 'pulse-login',
-    accent: '#3b5bdb',
-    accent2: '#22d3ee',
     i18n: {
-      es: { vertical: 'Gym · Auth', name: 'PULSE · Login', desc: 'Pantalla de acceso del ecosistema PULSE.', tags: ['Auth', 'Form', 'UI'] },
-      en: { vertical: 'Gym · Auth', name: 'PULSE · Login', desc: 'Access screen for the PULSE ecosystem.', tags: ['Auth', 'Form', 'UI'] },
+      es: { vertical: 'Gimnasio · Acceso', name: 'PULSE · Acceso', desc: 'Pantalla de acceso del ecosistema PULSE.' },
+      en: { vertical: 'Gym · Auth', name: 'PULSE · Login', desc: 'Access screen for the PULSE ecosystem.' },
     },
   },
   {
     slug: 'pulse-socio',
-    accent: '#3b5bdb',
-    accent2: '#6b8bff',
     i18n: {
-      es: { vertical: 'Gym · App socio', name: 'PULSE · App del socio', desc: 'App del socio del gimnasio: reserva clases y elige tu horario del día.', tags: ['Clases', 'Reservas', 'Móvil'] },
-      en: { vertical: 'Gym · Member app', name: 'PULSE · Member App', desc: 'Gym member app: book classes and pick your daily time slot.', tags: ['Classes', 'Booking', 'Mobile'] },
+      es: { vertical: 'Gimnasio · App socio', name: 'PULSE · App del socio', desc: 'App del socio del gimnasio: reserva clases y elige tu horario del día.' },
+      en: { vertical: 'Gym · Member app', name: 'PULSE · Member App', desc: 'Gym member app: book classes and pick your daily time slot.' },
     },
   },
   {
     slug: 'roman-ashford',
-    accent: '#c2a15a',
-    accent2: '#e4c86a',
     i18n: {
-      es: { vertical: 'Legal', name: 'Roman Ashford · Bufete', desc: 'Landing de bufete: ocho áreas de práctica cubiertas por socios especializados.', tags: ['Legal', 'Serif', 'Práctica'] },
-      en: { vertical: 'Legal', name: 'Roman Ashford · Law Firm', desc: 'Law firm landing: eight practice areas covered by specialized partners.', tags: ['Legal', 'Serif', 'Practice'] },
+      es: { vertical: 'Legal', name: 'Roman Ashford · Bufete', desc: 'Landing de bufete: ocho áreas de práctica cubiertas por socios especializados.' },
+      en: { vertical: 'Legal', name: 'Roman Ashford · Law Firm', desc: 'Law firm landing: eight practice areas covered by specialized partners.' },
     },
   },
   {
     slug: 'vesper-store',
-    accent: '#a855f7',
-    accent2: '#e4c86a',
     i18n: {
-      es: { vertical: 'E-commerce', name: 'VESPER · Store', desc: 'Tienda online con lista de deseos, catálogo y envío gratis desde $80.', tags: ['Catálogo', 'Wishlist', 'Checkout'] },
-      en: { vertical: 'E-commerce', name: 'VESPER · Store', desc: 'Online store with wishlist, catalog and free shipping from $80.', tags: ['Catalog', 'Wishlist', 'Checkout'] },
+      es: { vertical: 'Tienda online', name: 'VESPER · Store', desc: 'Tienda online con lista de deseos, catálogo y envío gratis desde $80.' },
+      en: { vertical: 'E-commerce', name: 'VESPER · Store', desc: 'Online store with wishlist, catalog and free shipping from $80.' },
+    },
+  },
+  {
+    slug: 'qepi',
+    i18n: {
+      es: { vertical: 'Tienda online', name: 'QEPI · Mochilas de viaje', desc: 'Tienda con cinta de equipaje arrastrable, prueba de carga por scroll, personalizador y carrito.' },
+      en: { vertical: 'E-commerce', name: 'QEPI · Travel packs', desc: 'Store with a draggable baggage belt, a scroll-driven pack test, a customizer and a cart.' },
+    },
+  },
+  {
+    slug: 'escuadra',
+    i18n: {
+      es: { vertical: 'Ferretería', name: 'ESCUADRA · Ferretería', desc: 'Tablero perforado con 6 herramientas, paleta por departamento y un taladro que se despieza al hacer scroll. Bilingüe, para contratistas.' },
+      en: { vertical: 'Hardware', name: 'ESCUADRA · Hardware Store', desc: 'Pegboard with 6 tools, a palette per department and a drill that explodes apart as you scroll. Bilingual, built for contractors.' },
     },
   },
 ]
@@ -132,26 +129,16 @@ const ORDER = [
   'aura',
   'brasa', 'brasa-panel',
   'vesper-store', 'vesper-dashboard',
+  'qepi',
+  'escuadra',
   'pulse-landing', 'pulse-dashboard', 'pulse-socio', 'pulse-login',
 ] as const
 const ORDERED_DEMOS = ORDER.map((slug) => DEMOS.find((d) => d.slug === slug)!).filter(Boolean)
 
-// Imagen de fondo representativa por demo (assets locales /showcase + 1 unsplash del propio demo).
-// Todas pasan por el optimizador (ver ../unsplash): los originales son de 1600px y el índice
-// bajaba ~990 kB en 9 miniaturas que se pintan a ~350px de ancho.
-const THUMBS: Record<string, string> = {
-  // Thumb = la foto HERO real (Unsplash) del scroll cinematográfico.
-  'savera-gt': uns('1626002595481-688505bc19ba', 640),
-  aura: local('/showcase/img/recepcion.webp', 640),
-  brasa: local('/showcase/img/menu/pique.webp', 640),
-  'brasa-panel': local('/showcase/img/menu/silpancho.webp', 640),
-  'vesper-dashboard': local('/showcase/img/shot-panel.webp', 640),
-  'pulse-landing': local('/showcase/uploads/gym_3_web.webp', 640),
-  'pulse-dashboard': local('/showcase/uploads/gym_4_web.webp', 640),
-  'pulse-login': local('/showcase/uploads/gym_5_web.webp', 640),
-  'pulse-socio': local('/showcase/uploads/training_1_web.webp', 640),
-  'roman-ashford': local('/showcase/img/despacho.webp', 640),
-  'vesper-store': uns('1600185365483-26d7a4cc7519', 640),
+// Tipo de pieza (etiqueta mono discreta)
+const KIND: Record<string, 'Web' | 'Panel' | 'App'> = {
+  'savera-gt': 'Web', 'roman-ashford': 'Web', aura: 'Web', brasa: 'Web', 'brasa-panel': 'Panel', 'vesper-store': 'Web', 'vesper-dashboard': 'Panel',
+  qepi: 'Web', escuadra: 'Web', 'pulse-landing': 'Web', 'pulse-dashboard': 'Panel', 'pulse-socio': 'App', 'pulse-login': 'App',
 }
 
 const COPY = {
@@ -160,14 +147,28 @@ const COPY = {
     title: 'Demos en vivo.',
     intro: 'Piezas de portafolio con datos ficticios — animación, objetos 3D y flujos reales. Cada demo termina en un CTA que registra un lead. Construidas por MS Tech Stack.',
     view: 'Ver demo',
+    pieces: 'piezas',
+    foot: '¿Tienes un producto en mente?',
+    footP: 'Estima el costo de tu app en USD en segundos — gratis y sin registro — o vuelve al sitio.',
+    cta: 'Cotizar mi app',
   },
   en: {
     back: 'Back to site',
     title: 'Live product demos.',
     intro: 'Portfolio pieces with fictional data — animation, 3D objects and real flows. Each demo ends in a CTA that captures a lead. Built by MS Tech Stack.',
     view: 'View demo',
+    pieces: 'pieces',
+    foot: 'Have a product in mind?',
+    footP: 'Estimate your app cost in USD in seconds — free, no signup — or head back to the site.',
+    cta: 'Estimate my app',
   },
-} satisfies Record<DemoLang, { back: string; title: string; intro: string; view: string }>
+} satisfies Record<DemoLang, { back: string; title: string; intro: string; view: string; pieces: string; foot: string; footP: string; cta: string }>
+
+// Miniaturas = capturas reales (1600x1000) en public/demos/galeria/.
+// El objeto 3D de cada demo (Blender) y su giro de 24 fotogramas se cablean por nombre y solo se pintan si el archivo existe:
+//   obj-<slug>.webp (512 px con alfa) y obj-<slug>-spin.webp (sprite 24 x 512 px en horizontal). Sin 404 mientras no lleguen.
+const PUB = join(process.cwd(), 'public/demos/galeria')
+const has = (f: string) => existsSync(join(PUB, f))
 
 export default async function DemosGallery({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
@@ -175,148 +176,86 @@ export default async function DemosGallery({ params }: { params: Promise<{ local
   const copy = COPY[lang]
 
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        background:
-          'radial-gradient(60% 50% at 20% 0%, rgba(124,77,255,0.14), transparent 60%), radial-gradient(50% 40% at 90% 10%, rgba(0,229,255,0.1), transparent 60%), #060810',
-        color: '#EAF0F7',
-        fontFamily: 'var(--font-inter-demo), system-ui, sans-serif',
-        padding: 'clamp(32px,4vw,56px) clamp(20px,5vw,64px) clamp(48px,8vw,96px)',
-      }}
-    >
-      <div style={{ maxWidth: 1120, margin: '0 auto' }}>
-        <Link
-          href="/"
-          className="demos-back"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            minHeight: 44,
-            marginBottom: 'clamp(28px,4vw,44px)',
-            color: '#8FA0B4',
-            fontSize: 14,
-            fontWeight: 500,
-            textDecoration: 'none',
-            fontFamily: 'var(--font-manrope), sans-serif',
-          }}
-        >
-          <span className="demos-back-arrow" style={{ transition: 'transform .25s', fontSize: 16 }}>←</span>
+    <main className="dg-t-galeria gal">
+      <div className="gal-in">
+        <Link href="/" className="gal-back">
+          <span className="gal-back-arrow" aria-hidden>←</span>
           {copy.back}
         </Link>
-        <header style={{ maxWidth: 720, marginBottom: 'clamp(40px,6vw,72px)' }}>
-          <span
-            style={{
-              fontFamily: 'var(--font-manrope), monospace',
-              fontSize: 12.5,
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
-              color: '#00E5FF',
-            }}
-          >
-            MSS · Showcase
-          </span>
-          <h1
-            style={{
-              fontFamily: 'var(--font-manrope), sans-serif',
-              fontWeight: 800,
-              fontSize: 'clamp(2.2rem,5vw,3.6rem)',
-              letterSpacing: '-0.03em',
-              lineHeight: 1.05,
-              margin: '18px 0 0',
-            }}
-          >
-            {copy.title}
-          </h1>
-          <p style={{ color: '#8FA0B4', fontSize: 'clamp(1rem,1.4vw,1.15rem)', margin: '18px 0 0' }}>
-            {copy.intro}
-          </p>
+        <header className="gal-hd">
+          <div className="gal-eyebrow"><span>MSS · Showcase</span><span>{String(ORDERED_DEMOS.length).padStart(2, '0')} {copy.pieces} · EN / ES</span></div>
+          <div className="gal-hd-row">
+            <h1 className="gal-h1">{copy.title}</h1>
+            <p className="gal-p">{copy.intro}</p>
+          </div>
         </header>
 
-        {/* Banner: estimador de costo → página /estimate */}
-        <Link
-          href="/estimate"
-          className="gallery-card"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 20,
-            flexWrap: 'wrap',
-            marginBottom: 24,
-            padding: '22px 26px',
-            borderRadius: 18,
-            border: '1px solid rgba(0,229,255,0.25)',
-            background: 'linear-gradient(120deg, rgba(0,229,255,0.08), rgba(124,77,255,0.06))',
-            textDecoration: 'none',
-          }}
-        >
-          <div>
-            <div style={{ fontFamily: 'var(--font-manrope), sans-serif', fontWeight: 700, fontSize: 18, color: '#EAF0F7' }}>
-              {lang === 'es' ? '¿Quieres cotizar tu proyecto?' : 'Want to price your project?'}
-            </div>
-            <div style={{ color: '#8FA0B4', fontSize: 14, marginTop: 4 }}>
-              {lang === 'es'
-                ? 'Estima el costo de tu app en USD en segundos — gratis, sin registro.'
-                : 'Estimate your app cost in USD in seconds — free, no signup.'}
-            </div>
-          </div>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '12px 22px',
-              borderRadius: 999,
-              background: '#4F46E5',
-              color: '#FFFFFF',
-              fontFamily: 'var(--font-manrope), sans-serif',
-              fontWeight: 700,
-              fontSize: 14,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {lang === 'es' ? 'Cotizar mi app' : 'Estimate my app'} →
-          </span>
-        </Link>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: 20,
-          }}
-        >
-          {ORDERED_DEMOS.map((d) => {
+        <GalleryGrid>
+          {ORDERED_DEMOS.map((d, i) => {
             const c = d.i18n[lang]
+            const thumb = `${d.slug}-${lang}.webp`
+            const tall = `${d.slug}-${lang}-tall.webp`
             return (
               <GalleryCard
                 key={d.slug}
                 data={{
                   href: `/demos/${d.slug}`,
-                  accent: d.accent,
-                  accent2: d.accent2,
-                  thumb: THUMBS[d.slug],
-                  vertical: c.vertical,
+                  thumb: has(thumb) ? `/demos/galeria/${thumb}` : undefined,
+                  tall: has(tall) ? `/demos/galeria/${tall}` : undefined,
+                  kind: KIND[d.slug],
+                  obj: has(`obj-${d.slug}.webp`) ? `/demos/galeria/obj-${d.slug}.webp` : undefined,
+                  spin: has(`obj-${d.slug}-spin.webp`) ? `/demos/galeria/obj-${d.slug}-spin.webp` : undefined,
                   name: c.name,
-                  desc: c.desc,
-                  tags: c.tags,
+                  desc: `${c.vertical}. ${c.desc}`,
                   view: copy.view,
+                  priority: i < 2,
                 }}
               />
             )
           })}
-        </div>
+        </GalleryGrid>
+
+        <footer className="gal-foot dg-lite">
+          <div>
+            <h2 className="gal-foot-t">{copy.foot}</h2>
+            <p className="gal-foot-p">{copy.footP}</p>
+          </div>
+          <div className="gal-foot-cta">
+            <Link href="/estimate" className="gal-btn gal-btn-p">{copy.cta}<MaskIcon src="/demos/galeria/iconos/ic-arrow-up-right.svg" size={18} style={{ marginLeft: 8 }} /></Link>
+            <Link href="/" className="gal-btn">{copy.back}</Link>
+          </div>
+        </footer>
       </div>
 
       <style>{`
-        .gallery-card article { transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
-        .gallery-card:hover article { transform: translateY(-6px); border-color: rgba(140,170,210,0.3); box-shadow: 0 24px 60px -34px rgba(0,229,255,0.4); }
-        .gallery-card:hover .arrow { transform: translateX(5px); }
-        .demos-back { transition: color .2s ease; }
-        .demos-back:hover { color: #EAF0F7; }
-        .demos-back:hover .demos-back-arrow { transform: translateX(-4px); }
+        .gal{min-height:100vh;color:#EAF0F7;font-family:var(--font-inter-demo),system-ui,sans-serif;padding:clamp(32px,4vw,56px) clamp(20px,5vw,64px) clamp(56px,8vw,112px);overflow-x:clip;
+          background:radial-gradient(60rem 38rem at 12% -8%,rgba(79,70,229,.22),transparent 60%),radial-gradient(50rem 34rem at 92% 8%,rgba(0,229,255,.12),transparent 60%),radial-gradient(48rem 30rem at 50% 118%,rgba(79,70,229,.16),transparent 62%),#060810}
+        .gal{position:relative;isolation:isolate}
+        .gal::before{content:"";position:absolute;inset:0 0 auto;height:120vh;z-index:-1;pointer-events:none;background:url(/demos/galeria/gl-fondo-atmosfera-d.webp) center top/cover no-repeat;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+        @media (max-width:667px){.gal::before{background-image:url(/demos/galeria/gl-fondo-atmosfera-m.webp)}}
+        .gal::after{content:"";position:absolute;inset:0 0 auto;height:90vh;z-index:-1;pointer-events:none;background:rgba(150,175,255,.2);-webkit-mask:url(/demos/galeria/svg/gl-trama-puntos.svg) 0 0/24px 24px repeat,linear-gradient(#000 20%,transparent);-webkit-mask-composite:source-in;mask:url(/demos/galeria/svg/gl-trama-puntos.svg) 0 0/24px 24px repeat,linear-gradient(#000 20%,transparent);mask-composite:intersect}
+        .gal-in{max-width:1240px;margin:0 auto}
+        .gal-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:clamp(24px,4vw,44px);color:#9aa8bb;font:500 14px var(--font-manrope),sans-serif;text-decoration:none;transition:color .2s ease}
+        .gal-back:hover{color:#EAF0F7}.gal-back-arrow{transition:transform .25s}.gal-back:hover .gal-back-arrow{transform:translateX(-4px)}
+        .gal-hd{margin-bottom:clamp(36px,5vw,72px);padding-bottom:clamp(24px,3vw,40px);border-bottom:1px solid rgba(255,255,255,.1)}
+        .gal-eyebrow{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:#00E5FF;margin-bottom:clamp(20px,3vw,36px)}
+        .gal-eyebrow span:last-child{color:#a9b6c8}
+        .gal-hd-row{display:grid;gap:20px 64px;align-items:end}
+        @media (min-width:900px){.gal-hd-row{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}}
+        .gal-h1{font:800 clamp(2.8rem,7.4vw,6.4rem)/.95 var(--font-manrope),sans-serif;letter-spacing:-.045em;margin:0;text-wrap:balance}
+        .gal-p{color:#9aa8bb;font-size:clamp(1rem,1.3vw,1.1rem);margin:0;line-height:1.65;max-width:44ch}
+        .gal-foot{background:linear-gradient(rgba(6,8,16,.35),rgba(6,8,16,.35)),url(/demos/galeria/gl-fondo-atmosfera-pie.webp) center/cover;display:flex;align-items:center;justify-content:space-between;gap:28px 48px;flex-wrap:wrap;margin-top:clamp(40px,6vw,88px);padding:clamp(28px,4vw,56px)}
+        .gal-foot-t{font:800 clamp(1.6rem,3.4vw,2.8rem)/1.05 var(--font-manrope),sans-serif;letter-spacing:-.03em;margin:0}
+        .gal-foot-p{color:#9aa8bb;margin:12px 0 0;max-width:52ch;line-height:1.6}
+        .gal-foot-cta{display:flex;gap:12px;flex-wrap:wrap}
+        .gal-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#EAF0F7;font:600 14px var(--font-manrope),sans-serif;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s}
+        .gal-btn:hover{border-color:#EAF0F7}
+        .gal-btn-p{background:#4F46E5;border-color:#4F46E5}.gal-btn-p:hover{background:#6258f0;border-color:#6258f0}
+        .gal-btn:focus-visible{outline:2px solid #00E5FF;outline-offset:3px}
+        .gal-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,2.4vw,32px)}
+        @media (min-width:640px){.gal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gal-grid>a:last-child{grid-column:span 2}}
+        /* 2-3-2-3-3 en seis columnas */
+        @media (min-width:1000px){.gal-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.gal-grid>a{grid-column:span 2}.gal-grid>a:nth-child(1),.gal-grid>a:nth-child(2),.gal-grid>a:nth-child(6),.gal-grid>a:nth-child(7){grid-column:span 3}}
       `}</style>
     </main>
   )

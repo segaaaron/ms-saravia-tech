@@ -1,0 +1,8 @@
+{
+ "boca_x": 0.039,
+ "segmento_m": 0.1,
+ "segmentos": 50,
+ "cinta_max_m": 5.0,
+ "unidades": "metros",
+ "uso": "visibles cinta_seg_k con k < L/0.1; el último con scale.x = fracción; gancho.position.x = boca_x + L"
+}

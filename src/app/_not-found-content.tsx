@@ -30,17 +30,20 @@ export default function NotFoundContent() {
 
   return (
     <>
-      <p style={{ fontSize: 72, fontWeight: 700, margin: 0, color: '#00E5FF' }}>404</p>
+      <p style={{ fontSize: 72, fontWeight: 700, margin: 0, color: '#2548e8' }}>404</p>
       <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>{t.title}</h1>
-      <p style={{ color: '#8896A6', maxWidth: 420, margin: 0 }}>{t.body}</p>
+      <p style={{ color: '#566070', maxWidth: 420, margin: 0 }}>{t.body}</p>
       <Link
         href={isEs ? '/es' : '/'}
         style={{
           marginTop: 8,
-          padding: '10px 20px',
-          borderRadius: 10,
-          border: '1px solid rgba(0,229,255,0.4)',
-          color: '#00E5FF',
+          padding: '0 26px',
+          minHeight: 48,
+          display: 'inline-flex',
+          alignItems: 'center',
+          borderRadius: 9999,
+          background: '#2548e8',
+          color: '#fff',
           textDecoration: 'none',
           fontWeight: 600,
         }}

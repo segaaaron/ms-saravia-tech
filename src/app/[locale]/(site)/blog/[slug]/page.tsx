@@ -160,7 +160,7 @@ export default async function BlogPostPage({
           </CtaButton>
         </section>
 
-        <Link href={blogBase} className="mt-10 inline-flex items-center gap-1.5 text-sm transition-colors hover:underline" style={{ color: 'var(--color-ink-600)' }}>
+        <Link href={blogBase} className="relative before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] mt-10 inline-flex items-center gap-1.5 text-sm transition-colors hover:underline" style={{ color: 'var(--color-ink-600)' }}>
           <ArrowLeft size={14} />
           {t('backToBlog')}
         </Link>
@@ -172,7 +172,7 @@ export default async function BlogPostPage({
               <TrackLink
                 key={d}
                 href={`${locale === 'es' ? '/es' : ''}/demos/${d}`}
-                className="group inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="group relative inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 event="demo-open" data={{ demo: d, placement: 'blog' }}
               >

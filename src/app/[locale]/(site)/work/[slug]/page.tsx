@@ -240,7 +240,7 @@ export default async function CaseStudyPage({
           </CtaButton>
         </section>
 
-        <Link href={workBase} className="mt-10 inline-flex items-center gap-1.5 text-sm transition-colors hover:underline" style={{ color: 'var(--color-ink-600)' }}>
+        <Link href={workBase} className="relative before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] mt-10 inline-flex items-center gap-1.5 text-sm transition-colors hover:underline" style={{ color: 'var(--color-ink-600)' }}>
           <ArrowLeft size={14} />
           {tCase('backToWork')}
         </Link>

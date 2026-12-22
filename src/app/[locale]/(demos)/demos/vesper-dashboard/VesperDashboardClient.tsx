@@ -1,7 +1,17 @@
 'use client'
+/* eslint-disable @next/next/no-img-element -- fotos locales pequeñas de demo */
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { CountText, stag, useFirstLoad } from '../pulse-dashboard/live'
+import { Link } from '@/i18n/navigation'
 import type { DemoLang } from '../types'
+import { LoopProvider, useDgLive } from '../_fx/loop'
+import VIcon, { isVIcon } from './Icons'
+import MaskIcon from '../_fx/MaskIcon'
+import { Chip, KIND, Mono, PER, Pager, Sheet, Track, pager, sliceList } from './parts'
+import Sculpture, { sculptData } from './Sculpture'
+import { VD, VD_READY } from './vdAssets'
+import './vd.css'
 
 /* ============================================================
    VESPER — Panel de e-commerce (demo). Port nativo Next.js del
@@ -27,50 +37,25 @@ interface Draft {
 interface MovItem { type: string; label: string; time: string; amount: number }
 interface OrderRow { id: string; name: string; items: string; total: number; pay: string; ship: string; time: string }
 interface ClientRow { name: string; email: string; seg: string; orders: number; spent: number; last: string }
+interface CouponRow { code: string; type: string; value: string; uses: string; status: string; expires: string; fresh?: boolean }
 interface PaymentRow { tx: string; name: string; brand?: string; bc?: string; last4?: string; amt: number; st: string; date: string }
 
-interface PagerNum { label: string; key: string; isDots: boolean; bg: string; color: string; onClick: () => void }
-interface PagerData {
-  label: string; from: number; to: number; total: number; pages: number; cur: number; single: boolean
-  prevColor: string; nextColor: string; onPrev: () => void; onNext: () => void; nums: PagerNum[]
-}
-
 /* ---- SVG icon builders ---- */
-import { optimized } from '../unsplash'
 
 const P = (d: string, k: number) => <path key={k} d={d} />
 const C = (cx: number, cy: number, r: number, k: number) => <circle key={k} cx={cx} cy={cy} r={r} />
 const L = (x1: number, y1: number, x2: number, y2: number, k: number) => <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} />
-const R = (x: number, y: number, w: number, h: number, rx: number, k: number) => <rect key={k} x={x} y={y} width={w} height={h} rx={rx} />
 
 const ICON_PATHS: Record<string, ReactNode[]> = {
-  home: [P('M3 11 12 3l9 8', 0), P('M5 9.5V21h14V9.5', 1), P('M9.5 21v-5.5h5V21', 2)],
-  bag: [P('M6 8h12l-1 12H7L6 8Z', 0), P('M9 8V6.2A3 3 0 0 1 15 6.2V8', 1)],
-  tag: [P('M11.6 3H4v7.6l8.7 8.7a1.6 1.6 0 0 0 2.3 0l4.4-4.4a1.6 1.6 0 0 0 0-2.3z', 0), C(8, 7.2, 1.1, 1)],
-  layers: [P('M12 3 3 7.5l9 4.5 9-4.5z', 0), P('M3 12l9 4.5 9-4.5', 1), P('M3 16.5l9 4.5 9-4.5', 2)],
-  users: [C(9, 8, 3.2, 0), P('M3.5 20a6 6 0 0 1 11 0', 1), P('M16.5 5.4a3.2 3.2 0 0 1 0 6.1', 2), P('M20.5 20a5.6 5.6 0 0 0-3.6-5.2', 3)],
-  card: [R(3, 5.5, 18, 13, 2.2, 0), L(3, 10, 21, 10, 1), L(6.5, 14.5, 10, 14.5, 2)],
   percent: [L(19, 5, 5, 19, 0), C(7.4, 7.4, 2.1, 1), C(16.6, 16.6, 2.1, 2)],
-  wallet: [P('M4 7.5A1.5 1.5 0 0 1 5.5 6H18v12H5.5A1.5 1.5 0 0 1 4 16.5z', 0), P('M17 6V4.6a1 1 0 0 0-1.2-1L5 6', 1), C(16.5, 12, 1.2, 2)],
-  chart: [P('M4 4v16h16', 0), L(8.5, 20, 8.5, 13, 1), L(13, 20, 13, 9, 2), L(17.5, 20, 17.5, 15, 3)],
-  sliders: [L(4, 7, 20, 7, 0), C(9, 7, 2, 1), L(4, 17, 20, 17, 2), C(15, 17, 2, 3)],
-  bell: [P('M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z', 0), P('M10 20a2 2 0 0 0 4 0', 1)],
-  search: [C(11, 11, 7, 0), L(16.2, 16.2, 21, 21, 1)],
-  sun: [C(12, 12, 4, 0), P('M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19', 1)],
-  moon: [P('M20 14.5A8 8 0 1 1 9.5 4 6.2 6.2 0 0 0 20 14.5Z', 0)],
-  shoe: [P('M3 15l1-5h2.5l2.2 2 3.3-1 5 3.5c1.8.6 3 .9 4 1.1 1.3.3 1.5 2 .2 2.3H3z', 0), P('M6.5 10l.6 2.6', 1)],
-  watch: [R(7, 7, 10, 10, 3, 0), P('M9.2 7 8.6 3.6h6.8L14.8 7', 1), P('M9.2 17l-.6 3.4h6.8L14.8 17', 2), P('M12 10v2.2l1.6 1', 3)],
   shirt: [P('M8.5 3 4 5.8l1.8 3L8 8v10.5h8V8l2.2.8L20 5.8 15.5 3a3.5 3.5 0 0 1-7 0z', 0)],
-  coat: [P('M8 3 4 5.5 5.5 10 7 9.4V20h10V9.4l1.5.6L20 5.5 16 3l-4 2.4z', 0), L(12, 5.4, 12, 20, 1)],
-  glasses: [C(6.5, 14, 3.3, 0), C(17.5, 14, 3.3, 1), P('M9.8 13.2a3 3 0 0 1 4.4 0', 2), P('M3.2 12.4 5 7.4h1.8', 3), P('M20.8 12.4 19 7.4h-1.8', 4)],
-  belt: [R(3, 9, 18, 6, 1.6, 0), R(9, 9, 6, 6, 1.2, 1), L(12.6, 12, 15.5, 12, 2)],
-  gem: [P('M6 3.5h12l3 4.8-9 12.7L3 8.3z', 0), L(3, 8.3, 21, 8.3, 1), P('M9 3.5 8.2 8.3 12 21l3.8-12.7L15 3.5', 2)],
-  bag2: [P('M5 8h14l-1 12H6L5 8Z', 0), P('M8.5 8V6.4A3.5 3.5 0 0 1 15.5 6.4V8', 1)],
-  plus: [L(12, 5, 12, 19, 0), L(5, 12, 19, 12, 1)],
-  trend: [P('M4 15l5-5 3 3 6-7', 0), P('M18 6h2.5v2.5', 1)],
 }
 
+/* Iconos (iconos/ic-*.svg por máscara, y Icons.tsx) donde existen; el resto (UI general y tipos de prenda sin icono propio) sigue con el trazo propio. */
+const VMASK: Record<string, string> = { shoe: 'shoe', belt: 'belt', coat: 'coat', bag: 'bag', bag2: 'bag-small', tag: 'tag', layers: 'layers', users: 'users', card: 'card', wallet: 'wallet', bell: 'bell', search: 'search', sun: 'sun', moon: 'moon', watch: 'watch', glasses: 'glasses', gem: 'gem', plus: 'plus' }
 function ic(name: string, size = 17): ReactNode {
+  if (VMASK[name]) return <MaskIcon src={`/demos/vesper-dashboard/iconos/ic-${VMASK[name]}.svg`} size={size} style={{ verticalAlign: 'baseline' }} />
+  if (isVIcon(name)) return <VIcon n={name} size={size} />
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
       {ICON_PATHS[name] ?? []}
@@ -79,30 +64,52 @@ function ic(name: string, size = 17): ReactNode {
 }
 
 /* ---- formatting helpers ---- */
-const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
-const fmtK = (n: number) => (n >= 1000 ? '$' + (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : '$' + n)
-const fmtMx = (n: number) => '$' + Math.round(n).toLocaleString('es-MX')
-const img = (id: string, w = 384) => optimized(`https://images.unsplash.com/${id}`, w)
+let SEP = ','
+let DEC = '.'
+const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US').replace(/,/g, SEP)
+/* «%+7» en un texto = la fecha de dentro de 7 días: los cupones de la demo nunca quedan caducados. */
+const relDate = (t: string, es: boolean) => t.replace(/%([+-]\d+)/, (_, n) => new Date(Date.now() + Number(n) * 864e5).toLocaleDateString(es ? 'es' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }))
+/* Los 12 últimos meses, terminando en el actual (las etiquetas del texto van de Jul a Jun). */
+const lastMonths = (m: string[]) => { const k = (new Date().getMonth() + 7) % 12; return m.slice(k).concat(m.slice(0, k)) }
+const fmtK = (n: number) => (n >= 1000 ? '$' + (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.', DEC) + 'k' : '$' + n)
+const fmtMx = (n: number) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace(/[,.]/g, (ch) => (ch === ',' ? SEP : DEC))
+// Fotos propias de la tienda VESPER (public/demos/vesper-store): el panel muestra el mismo catálogo.
+const img = (key: string) => `/demos/vesper-store/${key}.webp`
 const initialsOf = (name: string) => {
   const p = name.trim().split(/\s+/)
   return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase()
 }
 
 /* ---- chart data ---- */
-const MONTH_LABELS = ['Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun']
-const CUR_SERIES = [142, 158, 150, 171, 168, 190, 205, 198, 224, 238, 229, 262]
-const PREV_SERIES = [120, 128, 132, 138, 135, 150, 158, 152, 170, 178, 168, 182]
-
-function spark(vals: number[], close: boolean) {
-  const n = vals.length, mx = Math.max(...vals), mn = Math.min(...vals), rng = (mx - mn) || 1
-  const pts = vals.map((v, i) => ({ x: (i / (n - 1)) * 100, y: 24 - ((v - mn) / rng) * 22 - 1 }))
-  let d = 'M' + pts.map((p) => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' L')
-  if (close) d += ' L100,26 L0,26 Z'
-  return d
+const CUR_12 = [142, 158, 150, 171, 168, 190, 205, 198, 224, 238, 229, 285].map((v) => v * 1000)
+const PREV_12 = [118, 132, 125, 142, 140, 158, 171, 165, 187, 198, 191, 241].map((v) => v * 1000)
+// Serie determinista con forma de semana/mes que suma EXACTAMENTE `total` (los KPI salen de la misma suma).
+function mk(n: number, total: number, seed: number) {
+  const raw = Array.from({ length: n }, (_, i) => 1 + 0.1 * Math.sin((i * 4 * Math.PI) / n + seed) + 0.05 * Math.sin(i * 2.3 + seed * 2) + (0.4 * i) / Math.max(1, n - 1))
+  const sum = raw.reduce((a, b) => a + b, 0)
+  const arr = raw.map((v) => Math.round((v / sum) * total))
+  arr[n - 1] += total - arr.reduce((a, b) => a + b, 0)
+  return arr
 }
+type RangeKey = '7d' | '30d' | '3m' | '12m'
+const RANGE_DATA: Record<RangeKey, { cur: number[]; prev: number[] }> = {
+  '7d': { cur: mk(7, 66400, 0.4), prev: mk(7, 56900, 1.7) },
+  '30d': { cur: mk(30, 284920, 0.9), prev: mk(30, 240600, 2.1) },
+  '3m': { cur: mk(13, 752000, 0.2), prev: mk(13, 630000, 1.1) },
+  '12m': { cur: CUR_12, prev: PREV_12 },
+}
+const SCULPT = sculptData(CUR_12)
+const AOV = 222, CONV = 0.0486, CONV_PREV = 0.0516, AOV_GROWTH = 1.046
 
-function buildPath(vals: number[], close: boolean) {
-  const n = vals.length, mx = Math.max(...CUR_SERIES, ...PREV_SERIES), mn = Math.min(...PREV_SERIES) * 0.82
+type Scale = { mx: number; mn: number }
+const scaleOf = (cur: number[], prev: number[]): Scale => {
+  const hi = Math.max(...cur, ...prev), lo = Math.min(...cur, ...prev) * 0.85
+  const raw = (hi - lo) / 4, pow = Math.pow(10, Math.floor(Math.log10(raw))), step = ([1, 2, 2.5, 5, 10].find((m) => m * pow >= raw) ?? 10) * pow
+  const mn = Math.floor(lo / step) * step
+  return { mn, mx: mn + 4 * step }
+}
+function buildPath(vals: number[], close: boolean, sc: Scale) {
+  const n = vals.length, { mx, mn } = sc
   const pts = vals.map((v, i) => ({ x: (i / (n - 1)) * 100, y: 100 - ((v - mn) / ((mx - mn) || 1)) * 100 }))
   let d = 'M' + pts[0].x.toFixed(2) + ',' + pts[0].y.toFixed(2)
   for (let i = 0; i < n - 1; i++) {
@@ -114,9 +121,8 @@ function buildPath(vals: number[], close: boolean) {
   if (close) d += 'L100,100 L0,100 Z'
   return d
 }
-function pointAt(i: number) {
-  const vals = CUR_SERIES, n = vals.length, mx = Math.max(...CUR_SERIES, ...PREV_SERIES), mn = Math.min(...PREV_SERIES) * 0.82
-  return { x: (i / (n - 1)) * 100, y: 100 - ((vals[i] - mn) / ((mx - mn) || 1)) * 100 }
+function pointAt(vals: number[], i: number, sc: Scale) {
+  return { x: (i / (vals.length - 1)) * 100, y: 100 - ((vals[i] - sc.mn) / ((sc.mx - sc.mn) || 1)) * 100 }
 }
 
 /* ---- product type system ---- */
@@ -127,7 +133,7 @@ const PRODUCT_TYPES: ProductType[] = [
     attrs: [{ k: 'material', label: 'Material', opts: ['Piel', 'Piel grano', 'Ante', 'Lona', 'Sintético'] }, { k: 'closure', label: 'Cierre', opts: ['Cremallera', 'Solapa', 'Broche', 'Imán'] }, { k: 'slots', label: 'Ranuras de tarjeta', num: true }, { k: 'strap', label: 'Correa', opts: ['Sin correa', 'Fija', 'Desmontable'] }] },
   { key: 'Reloj', label: 'Reloj', icon: 'watch', sku: 'REL', cat: 'Accesorios', axis: 'color',
     attrs: [{ k: 'movement', label: 'Movimiento', opts: ['Automático', 'Cuarzo', 'Solar', 'Cuerda'] }, { k: 'case', label: 'Material de caja', opts: ['Acero', 'Titanio', 'Oro', 'Cerámica'] }, { k: 'diameter', label: 'Diámetro', unit: 'mm', num: true }, { k: 'wr', label: 'Resistencia al agua', opts: ['3 ATM', '5 ATM', '10 ATM', '20 ATM'] }] },
-  { key: 'Ropa', label: 'Ropa', icon: 'shirt', sku: 'PRE', cat: 'Prendas', axis: 'apparel',
+  { key: 'Ropa', label: 'Ropa', icon: 'hanger', sku: 'PRE', cat: 'Prendas', axis: 'apparel',
     attrs: [{ k: 'material', label: 'Material', opts: ['Algodón', 'Lana', 'Lino', 'Merino', 'Cachemir', 'Denim'] }, { k: 'fit', label: 'Corte', opts: ['Slim', 'Regular', 'Oversize', 'Recto'] }, { k: 'gender', label: 'Género', opts: ['Hombre', 'Mujer', 'Unisex'] }, { k: 'season', label: 'Temporada', opts: ['Primavera/Verano', 'Otoño/Invierno', 'Todo el año'] }] },
   { key: 'Abrigo', label: 'Abrigo', icon: 'coat', sku: 'ABR', cat: 'Abrigos', axis: 'apparel',
     attrs: [{ k: 'material', label: 'Material', opts: ['Lana', 'Cachemir', 'Plumón', 'Gabardina', 'Piel'] }, { k: 'lining', label: 'Forro', opts: ['Sí', 'No', 'Desmontable'] }, { k: 'gender', label: 'Género', opts: ['Hombre', 'Mujer', 'Unisex'] }, { k: 'season', label: 'Temporada', opts: ['Otoño/Invierno', 'Entretiempo'] }] },
@@ -145,40 +151,21 @@ const CAT_TO_TYPE: Record<string, string> = { Calzado: 'Calzado', Prendas: 'Ropa
 const typeOf = (key: string) => PRODUCT_TYPES.find((t) => t.key === key) || PRODUCT_TYPES[3]
 
 const DENOM_DEFS = [{ v: 1000 }, { v: 500 }, { v: 200 }, { v: 100 }, { v: 50 }, { v: 20 }, { v: 10 }, { v: 5 }, { v: 2 }, { v: 1 }]
-const AV_PALETTE = ['#171717', '#7a5f3a', '#5a6b7a', '#8a5a5a', '#4a6b52']
 
 /* ---- initial + generated data (deterministic) ---- */
 const INITIAL_PRODUCTS: Product[] = [
-  { id: 'p1', name: 'Abrigo Sculpted Wool', sku: 'VS-ABR-01', cat: 'Abrigos', price: 1290, compare: 0, cost: 520, stock: 14, status: 'Activo', img: 'photo-1539533018447-63fcce2678e3', sizes: ['S', 'M', 'L', 'XL'], committed: 2, vendor: 'VESPER Atelier' },
-  { id: 'p2', name: 'Sneaker Aero Knit', sku: 'VS-CAL-04', cat: 'Calzado', price: 420, compare: 520, cost: 150, stock: 3, status: 'Activo', img: 'photo-1600185365483-26d7a4cc7519', sizes: ['40', '41', '42', '43'], committed: 1, vendor: 'VESPER Atelier' },
-  { id: 'p3', name: 'Camisa Merino Zero', sku: 'VS-PRE-02', cat: 'Prendas', price: 240, compare: 0, cost: 78, stock: 38, status: 'Activo', img: 'photo-1602810318383-e386cc2a3ccf', sizes: ['S', 'M', 'L'], committed: 4, vendor: 'VESPER Atelier' },
-  { id: 'p4', name: 'Pantalón Tailored Flow', sku: 'VS-PRE-07', cat: 'Prendas', price: 320, compare: 0, cost: 110, stock: 22, status: 'Activo', img: 'photo-1594633312681-425c7b97ccd1', sizes: ['S', 'M', 'L', 'XL'], committed: 3, vendor: 'VESPER Atelier' },
-  { id: 'p5', name: 'Bolso Structured Tote', sku: 'VS-ACC-03', cat: 'Accesorios', price: 780, compare: 0, cost: 290, stock: 7, status: 'Activo', img: 'photo-1590874103328-eac38a683ce7', sizes: ['Única'], committed: 1, vendor: 'Maison Cuir' },
-  { id: 'p6', name: 'Reloj Chrono Steel', sku: 'VS-ACC-09', cat: 'Accesorios', price: 1150, compare: 0, cost: 430, stock: 0, status: 'Borrador', img: 'photo-1523275335684-37898b6baf30', sizes: ['Única'], committed: 0, vendor: 'Horoge' },
-  { id: 'p7', name: 'Sneaker Runner Carbon', sku: 'VS-CAL-11', cat: 'Calzado', price: 560, compare: 0, cost: 190, stock: 1, status: 'Activo', img: 'photo-1542291026-7eec264c27ff', sizes: ['41', '42', '43', '44'], committed: 0, vendor: 'VESPER Atelier' },
-  { id: 'p8', name: 'Punto Cashmere Fold', sku: 'VS-PRE-15', cat: 'Prendas', price: 390, compare: 0, cost: 140, stock: 0, status: 'Borrador', img: 'photo-1576871337622-98d48d1cf531', sizes: ['S', 'M', 'L', 'XL'], committed: 0, vendor: 'VESPER Atelier' },
+  { id: 'p1', name: 'Abrigo Sculpted Wool', sku: 'VS-ABR-01', cat: 'Abrigos', price: 1290, compare: 0, cost: 520, stock: 14, status: 'Activo', img: 'pack-abrigo', sizes: ['S', 'M', 'L', 'XL'], committed: 2, vendor: 'VESPER Atelier' },
+  { id: 'p2', name: 'Sneaker Aero Knit', sku: 'VS-CAL-04', cat: 'Calzado', price: 420, compare: 520, cost: 150, stock: 3, status: 'Activo', img: 'pack-sneaker-aero', sizes: ['40', '41', '42', '43'], committed: 1, vendor: 'VESPER Atelier' },
+  { id: 'p3', name: 'Camisa Merino Zero', sku: 'VS-PRE-02', cat: 'Prendas', price: 240, compare: 0, cost: 78, stock: 38, status: 'Activo', img: 'pack-camisa', sizes: ['S', 'M', 'L'], committed: 4, vendor: 'VESPER Atelier' },
+  { id: 'p4', name: 'Pantalón Tailored Flow', sku: 'VS-PRE-07', cat: 'Prendas', price: 320, compare: 0, cost: 110, stock: 22, status: 'Activo', img: 'pack-pantalon', sizes: ['S', 'M', 'L', 'XL'], committed: 3, vendor: 'VESPER Atelier' },
+  { id: 'p5', name: 'Bolso Structured Handle', sku: 'VS-ACC-03', cat: 'Accesorios', price: 780, compare: 0, cost: 290, stock: 7, status: 'Activo', img: 'pack-bolso', sizes: ['Única'], committed: 1, vendor: 'Maison Cuir' },
+  { id: 'p6', name: 'Reloj Classic Steel', sku: 'VS-ACC-09', cat: 'Accesorios', price: 1150, compare: 0, cost: 430, stock: 0, status: 'Borrador', img: 'pack-reloj', sizes: ['Única'], committed: 0, vendor: 'Horoge' },
+  { id: 'p7', name: 'Sneaker Runner Carbon', sku: 'VS-CAL-11', cat: 'Calzado', price: 490, compare: 560, cost: 190, stock: 1, status: 'Activo', img: 'pack-sneaker-runner', sizes: ['41', '42', '43', '44'], committed: 0, vendor: 'VESPER Atelier' },
+  { id: 'p8', name: 'Punto Cashmere Fold', sku: 'VS-PRE-15', cat: 'Prendas', price: 304, compare: 380, cost: 140, stock: 0, status: 'Borrador', img: 'pack-punto', sizes: ['S', 'M', 'L', 'XL'], committed: 0, vendor: 'VESPER Atelier' },
+  { id: 'p9', name: 'Chaqueta Tech Shell', sku: 'VS-ABR-02', cat: 'Abrigos', price: 690, compare: 0, cost: 270, stock: 11, status: 'Activo', img: 'pack-chaqueta', sizes: ['S', 'M', 'L', 'XL'], committed: 2, vendor: 'VESPER Atelier' },
 ]
 
-function buildMoreProducts(): Product[] {
-  const seed: [string, string, number, number][] = [
-    ['Gabardina Storm Line', 'Abrigos', 890, 340], ['Trench Noir Atelier', 'Abrigos', 1180, 470], ['Parka Alpine Down', 'Abrigos', 960, 360], ['Abrigo Wool Camel', 'Abrigos', 1090, 420], ['Capa Merino Long', 'Abrigos', 740, 280],
-    ['Sneaker Court Ivory', 'Calzado', 380, 120], ['Botín Chelsea Leather', 'Calzado', 540, 190], ['Mocasín Suede Tan', 'Calzado', 460, 160], ['Runner Mesh Sky', 'Calzado', 420, 140], ['Sneaker Retro 84', 'Calzado', 350, 110], ['Bota Trail Rugged', 'Calzado', 590, 210],
-    ['Camisa Oxford Sky', 'Prendas', 180, 55], ['Jersey Lambswool', 'Prendas', 260, 88], ['Camiseta Pima Core', 'Prendas', 95, 28], ['Chaqueta Denim Raw', 'Prendas', 290, 98], ['Vestido Slip Silk', 'Prendas', 340, 120], ['Falda Plisada Midi', 'Prendas', 220, 72], ['Sudadera Loop Cotton', 'Prendas', 160, 48], ['Polo Piqué Sport', 'Prendas', 130, 40],
-    ['Cinturón Cuero Trenzado', 'Accesorios', 140, 42], ['Gorra Baseball Wool', 'Accesorios', 90, 26], ['Bufanda Cashmere Grid', 'Accesorios', 210, 70], ['Gafas Acetato Round', 'Accesorios', 180, 54], ['Cartera Bifold', 'Accesorios', 160, 48], ['Mochila Roll-top', 'Accesorios', 320, 110], ['Guantes Nappa', 'Accesorios', 150, 46], ['Chal Alpaca Weave', 'Accesorios', 230, 80], ['Pañuelo Seda Print', 'Accesorios', 120, 36],
-  ]
-  const imgs = ['photo-1544022613-e87ca75a784a', 'photo-1591047139829-d91aecb6caea', 'photo-1521572163474-6864f9cf17ab', 'photo-1596755094514-f87e34085b2c', 'photo-1516762689617-e1cffcef479d', 'photo-1560769629-975ec94e6a86', 'photo-1553062407-98eeb64c6a62', 'photo-1611085583191-a3b181a88401', 'photo-1509941943102-10c232535736', 'photo-1434493789847-2f02dc6ca35d']
-  const stk = [8, 3, 0, 24, 12, 5, 1, 33, 7, 0, 18, 6, 27, 2, 15, 9, 0, 31, 4, 21, 11, 0, 38, 14, 5, 28, 0, 17]
-  const sizesFor: Record<string, string[]> = { Abrigos: ['S', 'M', 'L', 'XL'], Calzado: ['40', '41', '42', '43', '44'], Prendas: ['S', 'M', 'L', 'XL'], Accesorios: ['Única'] }
-  const pre: Record<string, string> = { Abrigos: 'ABR', Calzado: 'CAL', Prendas: 'PRE', Accesorios: 'ACC' }
-  return seed.map((s, i) => {
-    const [name, cat, price, cost] = s
-    const stock = stk[i % stk.length]
-    return {
-      id: 'g' + i, name, sku: 'VS-' + pre[cat] + '-' + String(20 + i).padStart(2, '0'), cat, price, compare: i % 4 === 0 ? Math.round(price * 1.25) : 0, cost, stock,
-      status: stock === 0 && i % 2 === 0 ? 'Borrador' : 'Activo', img: imgs[i % imgs.length], sizes: sizesFor[cat], committed: i % 4, vendor: i % 3 === 0 ? 'Maison Cuir' : 'VESPER Atelier',
-    }
-  })
-}
+const PHOTO_BY_CAT: Record<string, string> = { Abrigos: 'pack-abrigo', Calzado: 'pack-sneaker-aero', Prendas: 'pack-camisa', Accesorios: 'pack-bolso' }
 
 const _FN = ['Elena', 'Marco', 'Lucía', 'Adrián', 'Paula', 'Hugo', 'Valentina', 'Iker', 'Noa', 'Bruno', 'Carla', 'Diego', 'Alba', 'Mateo', 'Julia', 'Pablo', 'Emma', 'Álvaro', 'Daniela', 'Leo', 'Sara', 'Nico', 'Irene', 'Gael', 'Vera', 'Unai', 'Lola', 'Enzo', 'Nora', 'Aitor', 'Chloé', 'Louis', 'Anaïs', 'Lars', 'Freya', 'Milan', 'Ingrid', 'Otto', 'Bianca', 'Timo']
 const _LN = ['Serrano', 'Bauer', 'Moreau', 'Costa', 'Navarro', 'Vidal', 'Rossi', 'Berg', 'Duarte', 'Klein', 'Marchetti', 'Fischer', 'Lombardi', 'Nowak', 'Haas', 'Blanco', 'Méndez', 'Roy', 'Sauer', 'Prieto', 'Lindqvist', 'Petit', 'Romano', 'Weber', 'Soto']
@@ -194,18 +181,19 @@ function buildMoreClients(): ClientRow[] {
     const name = _pname(i + 5), seg = segs[i % segs.length]
     const orders = seg === 'VIP' ? 9 + (i % 8) : seg === 'Nuevo' ? 1 + (i % 2) : 3 + (i % 6)
     const spent = orders * (190 + ((i * 53) % 560))
-    out.push({ name, email: _cleanEmail(name) + '@correo.com', seg, orders, spent, last: lasts[i % lasts.length] })
+    out.push({ name, email: _cleanEmail(name) + '@mail.example', seg, orders, spent, last: lasts[i % lasts.length] })
   }
   return out
 }
 function buildMoreOrders(): OrderRow[] {
-  const items = ['Sneaker Aero Knit ×1', 'Camisa Merino Zero ×2', 'Abrigo Sculpted Wool ×1', 'Bolso Structured Tote ×1', 'Pantalón Tailored Flow ×1', 'Runner Mesh Sky ×1, Gorra Wool', 'Vestido Slip Silk ×1', 'Jersey Lambswool ×2']
+  const tots = [420, 480, 1290, 780, 320, 490, 690, 608] // suma de precios del catálogo
+  const items = ['Sneaker Aero Knit ×1', 'Camisa Merino Zero ×2', 'Abrigo Sculpted Wool ×1', 'Bolso Structured Handle ×1', 'Pantalón Tailored Flow ×1', 'Sneaker Runner Carbon ×1', 'Chaqueta Tech Shell ×1', 'Punto Cashmere Fold ×2']
   const pays = ['Pagado', 'Pagado', 'Pagado', 'Pendiente', 'Pagado', 'Reembolsado', 'Pagado']
   const ships = ['Entregado', 'Enviado', 'Preparando', 'Sin cumplir', 'Enviado', 'Devuelto', 'Entregado', 'Preparando']
   const out: OrderRow[] = []
   for (let i = 0; i < 22; i++) {
-    const name = _pname(i + 2), total = [1290, 840, 560, 1150, 780, 390, 320, 240, 960, 470][i % 10]
-    out.push({ id: '#VS-' + (4814 - i), name, items: items[i % items.length], total, pay: pays[i % pays.length], ship: ships[i % ships.length], time: (7 - Math.floor(i / 6)) + ':' + String((59 - i * 7 + 300) % 60).padStart(2, '0') })
+    const name = _pname(i + 2), total = tots[i % items.length]
+    out.push({ id: '#VS-' + (4814 - i), name, items: items[i % items.length], total, pay: pays[i % pays.length], ship: ships[i % ships.length], time: '0' + (7 - Math.floor(i / 6)) + ':' + String((59 - i * 7 + 300) % 60).padStart(2, '0') })
   }
   return out
 }
@@ -214,61 +202,13 @@ function buildMorePayments(): PaymentRow[] {
   const out: PaymentRow[] = []
   for (let i = 0; i < 20; i++) {
     const name = _pname(i + 6), amt = [1290, 840, 560, 1150, 780, 390, 320, 240, 960, 470][i % 10]
-    out.push({ tx: 'txn_' + (9000 - i * 37).toString(36).toUpperCase() + String.fromCharCode(97 + (i % 26)), name, amt, st: sts[i % sts.length], date: (7 - Math.floor(i / 6)) + ':' + String((51 - i * 5 + 300) % 60).padStart(2, '0') })
+    out.push({ tx: 'txn_' + (9000 - i * 37).toString(36).toUpperCase() + String.fromCharCode(97 + (i % 26)), name, amt, st: sts[i % sts.length], date: '0' + (7 - Math.floor(i / 6)) + ':' + String((51 - i * 5 + 300) % 60).padStart(2, '0') })
   }
   return out
 }
-const MORE_PRODUCTS = buildMoreProducts()
 const MORE_CLIENTS = buildMoreClients()
 const MORE_ORDERS = buildMoreOrders()
 const MORE_PAYMENTS = buildMorePayments()
-
-const PER = 15
-function pager(total: number, page: number, setter: (n: number) => void): PagerData {
-  const per = PER, pages = Math.max(1, Math.ceil(total / per)), cur = Math.min(page, pages)
-  const from = total === 0 ? 0 : (cur - 1) * per + 1, to = Math.min(cur * per, total)
-  const raw: (number | string)[] = []
-  for (let i = 1; i <= pages; i++) {
-    if (pages <= 7 || i === 1 || i === pages || Math.abs(i - cur) <= 1) raw.push(i)
-    else if (raw[raw.length - 1] !== '…') raw.push('…')
-  }
-  return {
-    label: 'Mostrando ' + from + '–' + to + ' de ' + total, from, to, total, pages, cur, single: pages <= 1,
-    prevColor: cur <= 1 ? 'var(--muted2)' : 'var(--text)', nextColor: cur >= pages ? 'var(--muted2)' : 'var(--text)',
-    onPrev: () => setter(Math.max(1, cur - 1)), onNext: () => setter(Math.min(pages, cur + 1)),
-    nums: raw.map((n, i) => ({ label: String(n), key: 'pg' + i, isDots: n === '…', bg: n === cur ? '#171717' : 'transparent', color: n === cur ? '#fff' : 'var(--muted)', onClick: () => { if (n !== '…') setter(n as number) } })),
-  }
-}
-function sliceList<T>(list: T[], page: number): T[] {
-  const per = PER, s = (Math.min(page, Math.max(1, Math.ceil(list.length / per))) - 1) * per
-  return list.slice(s, s + per)
-}
-
-/* ---- reusable pager bar ---- */
-function PagerBar({ p }: { p: PagerData }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 22px', borderTop: '1px solid var(--line)' }}>
-      <span style={{ fontSize: 12.5, color: 'var(--muted2)' }}>{p.label}</span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-        <button onClick={p.onPrev} className="hv-s3" style={{ width: 32, height: 32, borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface)', color: p.prevColor, cursor: 'pointer', fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
-        {p.nums.map((pg) => (
-          <button key={pg.key} onClick={pg.onClick} className="hv-s3" style={{ minWidth: 32, height: 32, padding: '0 8px', borderRadius: 8, border: '1px solid var(--line)', background: pg.bg, color: pg.color, cursor: 'pointer', fontSize: 12.5, fontWeight: 500 }}>{pg.label}</button>
-        ))}
-        <button onClick={p.onNext} className="hv-s3" style={{ width: 32, height: 32, borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface)', color: p.nextColor, cursor: 'pointer', fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>›</button>
-      </div>
-    </div>
-  )
-}
-
-/* ---- inline status pill ---- */
-function Pill({ text, color, bg, dot = true }: { text: string; color: string; bg: string; dot?: boolean }) {
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 500, color, background: bg, padding: '4px 10px', borderRadius: 20 }}>
-      {dot && <span style={{ width: 5, height: 5, borderRadius: '50%', background: color }} />}
-      {text}
-    </span>
-  )
-}
 
 const OPEN_FLOAT = 3000
 
@@ -348,7 +288,7 @@ interface Content {
   movAdd: Record<string, string>
   storePrefs: string; storeControls: string
   setDefs: { label: string; desc: string }[]
-  toastTitle: string; toastUpdated: string; toastCreated: string; toastAmount: string; toastMov: string; toastExport: string; toastCashClosed: string; toastShipped: string; toastRefunded: string
+  toastTitle: string; toastUpdated: string; toastCreated: string; toastAmount: string; toastAmountMax: string; toastAmountFmt: string; amountLabel: string; toastMov: string; toastExport: string; toastCashClosed: string; toastShipped: string; toastRefunded: string
   csv: { title: string; date: string; register: string; denom: string; units: string; subtotal: string; openFloat: string; cashIn: string; withdrawals: string; expected: string; counted: string; difference: string; movements: string; type: string; concept: string; time: string; amount: string }
 }
 
@@ -402,7 +342,7 @@ const CONTENT: Record<DemoLang, Content> = {
       { label: 'Añadido al carrito', rate: '27.7% de vistas' },
       { label: 'Compra', rate: '31.2% de checkouts' },
     ],
-    channelTitle: 'Ventas por canal', channels: ['Tienda online', 'Instagram', 'Marketplace', 'Referidos'],
+    channelTitle: 'Ventas por canal', channels: ['Tienda online', 'Redes sociales', 'Marketplace', 'Referidos'],
     donutLabel: 'PEDIDOS', bestSellers: 'Más vendidos', viewAll: 'Ver todo', recentOrdersTitle: 'Pedidos recientes',
     searchByTitle: 'Buscar por título o SKU…', filterAll: 'Todos', addProduct: 'Agregar producto',
     thProducto: 'Producto', thEstado: 'Estado', thInventario: 'Inventario', thCategoria: 'Categoría', thPrecio: 'Precio',
@@ -423,7 +363,7 @@ const CONTENT: Record<DemoLang, Content> = {
     orderFilters: ['Todos', 'Sin pagar', 'Sin cumplir', 'Reembolsados'],
     thPedido: 'Pedido', thCliente: 'Cliente', thArticulos: 'Artículos', thTotal: 'Total', thPago: 'Pago', thEnvio: 'Envío', thHora: 'Hora',
     orderWord: 'Pedido', todayAt: 'Hoy · ', shipTracking: 'Seguimiento del envío', itemsHdr: 'Artículos',
-    subtotal: 'Subtotal', shippingWord: 'Envío', vat: 'IVA (16%)', totalWord: 'Total', free: 'Gratis',
+    subtotal: 'Subtotal', shippingWord: 'Envío', vat: 'Impuestos estimados', totalWord: 'Total', free: 'Gratis',
     shipAddress: 'Dirección de envío', markShipped: 'Marcar como enviado', refundWord: 'Reembolsar',
     clientStats: ['Clientes totales', 'Nuevos (30d)', 'Tasa de retorno', 'LTV medio'],
     searchClient: 'Buscar cliente…',
@@ -437,11 +377,11 @@ const CONTENT: Record<DemoLang, Content> = {
     thTransaccion: 'Transacción', thMonto: 'Monto', thFecha: 'Fecha',
     thCodigo: 'Código', thTipo: 'Tipo', thValor: 'Valor', thUsos: 'Usos', thVence: 'Vence',
     discounts: [
-      { type: 'Porcentaje en toda la tienda', value: '−10%', uses: '342 usos', exp: '31 dic 2026' },
-      { type: 'Envío gratis', value: 'Envío $0', uses: '1,204 usos', exp: 'Sin límite' },
-      { type: 'Primer pedido', value: '−15%', uses: '89 usos', exp: '30 sep 2026' },
-      { type: 'Calzado seleccionado', value: '−40%', uses: '56 usos', exp: 'Empieza 10 jul' },
-      { type: 'Porcentaje', value: '−25%', uses: '610 usos', exp: 'Venció 21 jun' },
+      { type: 'Porcentaje en toda la tienda', value: '−10%', uses: '342 usos', exp: '%+20' },
+      { type: 'Envío gratis', value: 'Envío $0', uses: '1.204 usos', exp: 'Sin límite' },
+      { type: 'Primer pedido', value: '−15%', uses: '89 usos', exp: '%+45' },
+      { type: 'Calzado seleccionado', value: '−40%', uses: '56 usos', exp: 'Empieza %+7' },
+      { type: 'Porcentaje', value: '−25%', uses: '610 usos', exp: 'Venció %-12' },
     ],
     shiftOpen: 'Turno abierto · Caja 01', cashierLine: 'Cajero: A. Vega · Apertura 09:00 · Corte pendiente', exportCut: 'Exportar corte', closeReg: 'Cerrar caja',
     cashCards: ['Fondo de apertura', 'Ingresos efectivo', 'Ventas tarjeta', 'Retiros / gastos', 'Esperado en caja'],
@@ -455,7 +395,7 @@ const CONTENT: Record<DemoLang, Content> = {
       { type: 'Apertura', label: 'Fondo de apertura', time: '09:00', amount: 3000 },
       { type: 'Ingreso', label: 'Venta efectivo #VS-4821', time: '09:02', amount: 1290 },
       { type: 'Retiro', label: 'Retiro a bóveda', time: '08:30', amount: -1200 },
-      { type: 'Ingreso', label: 'Venta efectivo #VS-4816', time: '07:44', amount: 390 },
+      { type: 'Ingreso', label: 'Venta efectivo #VS-4816', time: '07:44', amount: 304 },
       { type: 'Gasto', label: 'Gasto: mensajería', time: '07:10', amount: -360 },
     ],
     movAdd: { Ingreso: 'Ingreso de efectivo', Retiro: 'Retiro de caja', Gasto: 'Gasto' },
@@ -463,10 +403,10 @@ const CONTENT: Record<DemoLang, Content> = {
     setDefs: [
       { label: 'Control de inventario', desc: 'Descontar stock automáticamente en cada venta.' },
       { label: 'Alertas de stock bajo', desc: 'Avísame cuando un producto baje de 5 unidades.' },
-      { label: 'Precios con impuesto incluido', desc: 'Mostrar IVA dentro del precio en la tienda.' },
+      { label: 'Precios con impuesto incluido', desc: 'Mostrar los impuestos dentro del precio en la tienda.' },
       { label: 'Compra como invitado', desc: 'Permitir pagar sin crear una cuenta.' },
     ],
-    toastTitle: 'Ponle un título al producto', toastUpdated: 'Producto actualizado', toastCreated: 'Producto creado', toastAmount: 'Indica un importe', toastMov: 'Movimiento registrado', toastExport: 'Corte de caja exportado (CSV)', toastCashClosed: 'Corte de caja registrado', toastShipped: 'Pedido marcado como enviado', toastRefunded: 'Reembolso emitido',
+    toastTitle: 'Ponle un título al producto', toastUpdated: 'Producto actualizado', toastCreated: 'Producto creado', toastAmount: 'Indica un importe mayor que cero', toastAmountMax: 'El máximo por movimiento es $1.000.000', toastAmountFmt: 'Usa solo números, con hasta 2 decimales', amountLabel: 'Importe', toastMov: 'Movimiento registrado', toastExport: 'Corte de caja exportado (CSV)', toastCashClosed: 'Corte de caja registrado', toastShipped: 'Pedido marcado como enviado', toastRefunded: 'Reembolso emitido',
     csv: { title: 'VESPER — Corte de caja', date: 'Fecha', register: 'Caja', denom: 'Denominación', units: 'Unidades', subtotal: 'Subtotal', openFloat: 'Fondo de apertura', cashIn: 'Ingresos efectivo', withdrawals: 'Retiros/gastos', expected: 'Esperado en caja', counted: 'Total contado', difference: 'Diferencia', movements: 'Movimientos', type: 'Tipo', concept: 'Concepto', time: 'Hora', amount: 'Importe' },
   },
   en: {
@@ -518,7 +458,7 @@ const CONTENT: Record<DemoLang, Content> = {
       { label: 'Added to cart', rate: '27.7% of views' },
       { label: 'Purchase', rate: '31.2% of checkouts' },
     ],
-    channelTitle: 'Sales by channel', channels: ['Online store', 'Instagram', 'Marketplace', 'Referrals'],
+    channelTitle: 'Sales by channel', channels: ['Online store', 'Social media', 'Marketplace', 'Referrals'],
     donutLabel: 'ORDERS', bestSellers: 'Best sellers', viewAll: 'View all', recentOrdersTitle: 'Recent orders',
     searchByTitle: 'Search by title or SKU…', filterAll: 'All', addProduct: 'Add product',
     thProducto: 'Product', thEstado: 'Status', thInventario: 'Inventory', thCategoria: 'Category', thPrecio: 'Price',
@@ -539,7 +479,7 @@ const CONTENT: Record<DemoLang, Content> = {
     orderFilters: ['All', 'Unpaid', 'Unfulfilled', 'Refunded'],
     thPedido: 'Order', thCliente: 'Customer', thArticulos: 'Items', thTotal: 'Total', thPago: 'Payment', thEnvio: 'Shipping', thHora: 'Time',
     orderWord: 'Order', todayAt: 'Today · ', shipTracking: 'Shipment tracking', itemsHdr: 'Items',
-    subtotal: 'Subtotal', shippingWord: 'Shipping', vat: 'VAT (16%)', totalWord: 'Total', free: 'Free',
+    subtotal: 'Subtotal', shippingWord: 'Shipping', vat: 'Estimated tax', totalWord: 'Total', free: 'Free',
     shipAddress: 'Shipping address', markShipped: 'Mark as shipped', refundWord: 'Refund',
     clientStats: ['Total customers', 'New (30d)', 'Return rate', 'Avg. LTV'],
     searchClient: 'Search customer…',
@@ -553,11 +493,11 @@ const CONTENT: Record<DemoLang, Content> = {
     thTransaccion: 'Transaction', thMonto: 'Amount', thFecha: 'Date',
     thCodigo: 'Code', thTipo: 'Type', thValor: 'Value', thUsos: 'Uses', thVence: 'Expires',
     discounts: [
-      { type: 'Store-wide percentage', value: '−10%', uses: '342 uses', exp: 'Dec 31, 2026' },
+      { type: 'Store-wide percentage', value: '−10%', uses: '342 uses', exp: '%+20' },
       { type: 'Free shipping', value: '$0 shipping', uses: '1,204 uses', exp: 'No limit' },
-      { type: 'First order', value: '−15%', uses: '89 uses', exp: 'Sep 30, 2026' },
-      { type: 'Selected footwear', value: '−40%', uses: '56 uses', exp: 'Starts Jul 10' },
-      { type: 'Percentage', value: '−25%', uses: '610 uses', exp: 'Expired Jun 21' },
+      { type: 'First order', value: '−15%', uses: '89 uses', exp: '%+45' },
+      { type: 'Selected footwear', value: '−40%', uses: '56 uses', exp: 'Starts %+7' },
+      { type: 'Percentage', value: '−25%', uses: '610 uses', exp: 'Expired %-12' },
     ],
     shiftOpen: 'Shift open · Register 01', cashierLine: 'Cashier: A. Vega · Opened 09:00 · Close pending', exportCut: 'Export report', closeReg: 'Close register',
     cashCards: ['Opening float', 'Cash in', 'Card sales', 'Withdrawals / expenses', 'Expected in drawer'],
@@ -571,7 +511,7 @@ const CONTENT: Record<DemoLang, Content> = {
       { type: 'Apertura', label: 'Opening float', time: '09:00', amount: 3000 },
       { type: 'Ingreso', label: 'Cash sale #VS-4821', time: '09:02', amount: 1290 },
       { type: 'Retiro', label: 'Withdrawal to safe', time: '08:30', amount: -1200 },
-      { type: 'Ingreso', label: 'Cash sale #VS-4816', time: '07:44', amount: 390 },
+      { type: 'Ingreso', label: 'Cash sale #VS-4816', time: '07:44', amount: 304 },
       { type: 'Gasto', label: 'Expense: courier', time: '07:10', amount: -360 },
     ],
     movAdd: { Ingreso: 'Cash deposit', Retiro: 'Cash withdrawal', Gasto: 'Expense' },
@@ -579,19 +519,33 @@ const CONTENT: Record<DemoLang, Content> = {
     setDefs: [
       { label: 'Inventory tracking', desc: 'Automatically deduct stock on every sale.' },
       { label: 'Low-stock alerts', desc: 'Notify me when a product drops below 5 units.' },
-      { label: 'Tax-inclusive prices', desc: 'Show VAT within the price in the store.' },
+      { label: 'Tax-inclusive prices', desc: 'Show taxes within the price in the store.' },
       { label: 'Guest checkout', desc: 'Allow checkout without creating an account.' },
     ],
-    toastTitle: 'Give the product a title', toastUpdated: 'Product updated', toastCreated: 'Product created', toastAmount: 'Enter an amount', toastMov: 'Movement recorded', toastExport: 'Cash report exported (CSV)', toastCashClosed: 'Cash report recorded', toastShipped: 'Order marked as shipped', toastRefunded: 'Refund issued',
+    toastTitle: 'Give the product a title', toastUpdated: 'Product updated', toastCreated: 'Product created', toastAmount: 'Enter an amount greater than zero', toastAmountMax: 'The maximum per movement is $1,000,000', toastAmountFmt: 'Use numbers only, with up to 2 decimals', amountLabel: 'Amount', toastMov: 'Movement recorded', toastExport: 'Cash report exported (CSV)', toastCashClosed: 'Cash report recorded', toastShipped: 'Order marked as shipped', toastRefunded: 'Refund issued',
     csv: { title: 'VESPER — Cash report', date: 'Date', register: 'Register', denom: 'Denomination', units: 'Units', subtotal: 'Subtotal', openFloat: 'Opening float', cashIn: 'Cash in', withdrawals: 'Withdrawals/expenses', expected: 'Expected in drawer', counted: 'Total counted', difference: 'Difference', movements: 'Movements', type: 'Type', concept: 'Concept', time: 'Time', amount: 'Amount' },
   },
 }
 
+const GREET: Record<DemoLang, string[]> = { es: ['Buenos días', 'Buenas tardes', 'Buenas noches'], en: ['Good morning', 'Good afternoon', 'Good evening'] }
+const EN_NAMES: Record<string, string> = { 'Abrigo Sculpted Wool': 'Sculpted Wool Coat', 'Chaqueta Tech Shell': 'Tech Shell Jacket', 'Sneaker Aero Knit': 'Aero Knit Sneaker', 'Sneaker Runner Carbon': 'Runner Carbon Sneaker', 'Camisa Merino Zero': 'Merino Zero Shirt', 'Punto Cashmere Fold': 'Cashmere Fold Knit', 'Pantalón Tailored Flow': 'Tailored Flow Trousers', 'Bolso Structured Handle': 'Structured Handle Bag', 'Reloj Classic Steel': 'Classic Steel Watch' }
+const EN_CODES: Record<string, string> = { ENVIOGRATIS: 'FREESHIP', BIENVENIDA15: 'WELCOME15', VERANO25: 'SUMMER25' }
+const enText = (s: string) => Object.keys(EN_NAMES).reduce((a, k) => a.split(k).join(EN_NAMES[k]), s)
+
 export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
+  return <LoopProvider><Dash lang={lang} /></LoopProvider>
+}
+
+function Dash({ lang }: { lang: DemoLang }) {
   const tr = CONTENT[lang]
+  const tn = (s: string) => (lang === 'en' ? enText(s) : s)
+  // Separadores antes de cualquier fmt() del render (si no, SSR y cliente podían formatear distinto: error de hidratación).
+  SEP = lang === 'es' ? '.' : ','
+  DEC = lang === 'es' ? ',' : '.'
+  const [dayPart, setDayPart] = useState(0)
+  useEffect(() => { const h = new Date().getHours(); setDayPart(h < 12 ? 0 : h < 19 ? 1 : 2) }, [])
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
-  const [nav, setNavState] = useState('Inicio')
-  const [navOpen, setNavOpen] = useState(false)
+  const [nav, setNavRaw] = useState('Inicio')
   const [range, setRange] = useState('30d')
   const [toast, setToast] = useState<string | null>(null)
   const [hoverIdx, setHoverIdx] = useState(-1)
@@ -613,7 +567,22 @@ export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
   const [counts, setCounts] = useState<Record<number, string>>({})
   const [movForm, setMovForm] = useState({ type: 'Ingreso', concept: '', amount: '' })
   const [movList, setMovList] = useState<MovItem[]>(() => tr.movInit.map((m) => ({ ...m })))
-  const [products, setProducts] = useState<Product[]>(() => INITIAL_PRODUCTS.concat(MORE_PRODUCTS))
+  const [products, setProducts] = useState<Product[]>(() => INITIAL_PRODUCTS)
+  const [openClient, setOpenClient] = useState<ClientRow | null>(null)
+  const [extraCoupons, setExtraCoupons] = useState<CouponRow[]>([])
+  const [cupForm, setCupForm] = useState({ code: '', pct: '15' })
+  const [cupErr, setCupErr] = useState('')
+  const [saved, setSaved] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!notifOpen) return
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setNotifOpen(false) }
+    document.addEventListener('keydown', k)
+    return () => document.removeEventListener('keydown', k)
+  }, [notifOpen])
+  useDgLive(rootRef)
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (saveTimer.current) clearTimeout(saveTimer.current) }, [])
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current) }, [])
@@ -623,6 +592,28 @@ export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
     toastTimer.current = setTimeout(() => setToast(null), 2000)
   }
 
+  /* Estados del panel: carga (esqueleto), error y sin conexión. Banderas de prueba: ?state=loading|error|offline. */
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [online, setOnline] = useState(true)
+  const [syncAt, setSyncAt] = useState('')
+  useEffect(() => {
+    const hm = (d: Date) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+    setSyncAt(hm(new Date()))
+    const st = new URLSearchParams(location.search).get('state')
+    const on = () => setOnline(true), off = () => setOnline(false)
+    setOnline(navigator.onLine && st !== 'offline')
+    addEventListener('online', on); addEventListener('offline', off)
+    let id: ReturnType<typeof setTimeout> | undefined
+    if (st === 'error') setPhase('error')
+    else if (st !== 'loading') id = setTimeout(() => setPhase('ready'), 600)
+    return () => { removeEventListener('online', on); removeEventListener('offline', off); if (id) clearTimeout(id) }
+  }, [])
+  const retryLoad = () => { setPhase('loading'); setTimeout(() => setPhase('ready'), 600) }
+
+  const first = useFirstLoad('vesper-dashboard')
+  const [left, setLeft] = useState(false)
+  const enter = first && !left // entrada en vivo: una vez por carga
+  const setNavState = (n: string) => { setLeft(true); setNavRaw(n) } // cualquier cambio de vista apaga la entrada (también la búsqueda global y el formulario)
   const setNav = (n: string) => { setNavState(n); setPQuery(''); setHoverIdx(-1); setNotifOpen(false) }
   const toggleNotif = () => setNotifOpen((v) => !v)
   const closeNotif = () => setNotifOpen(false)
@@ -673,7 +664,7 @@ export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
     const price = parseInt(d.price || '0', 10), stock = parseInt(d.stock || '0', 10), compare = parseInt(d.compare || '0', 10), cost = parseInt(d.cost || '0', 10)
     setProducts((prev) => {
       if (d.id) return prev.map((p) => (p.id === d.id ? { ...p, name: d.name, type: d.type, cat, price, compare, cost, stock, sku: d.sku || p.sku, status: d.status, sizes: d.sizes, vendor: d.vendor, attrs: d.attrs } : p))
-      const np: Product = { id: 'p' + Date.now(), name: d.name, type: d.type, sku: d.sku || nextSku(t.sku), cat, price, compare, cost, stock, status: d.status, img: 'photo-1441984904996-e0b6ba687e04', sizes: d.sizes, committed: 0, vendor: d.vendor, attrs: d.attrs }
+      const np: Product = { id: 'p' + Date.now(), name: d.name, type: d.type, sku: d.sku || nextSku(t.sku), cat, price, compare, cost, stock, status: d.status, img: PHOTO_BY_CAT[cat] ?? 'pack-camisa', sizes: d.sizes, committed: 0, vendor: d.vendor, attrs: d.attrs }
       return [np, ...prev]
     })
     setNavState('Productos')
@@ -684,10 +675,16 @@ export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
     const q = e.target.value.replace(/[^0-9]/g, '')
     setCounts((s) => ({ ...s, [v]: q }))
   }
+  const onAmount = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value
+    if (v === '' || /^\d{0,7}([.,]\d{0,2})?$/.test(v)) patchMov('amount', v)
+    else flash(tr.toastAmountFmt)
+  }
   const patchMov = (k: 'type' | 'concept' | 'amount', v: string) => setMovForm((s) => ({ ...s, [k]: v }))
   const addMov = () => {
-    const m = movForm, amt = parseInt(m.amount || '0', 10)
-    if (!amt) { flash(tr.toastAmount); return }
+    const m = movForm, amt = Math.round(parseFloat((m.amount || '0').replace(',', '.')) * 100) / 100
+    if (!amt || amt <= 0) { flash(tr.toastAmount); return }
+    if (amt > 1000000) { flash(tr.toastAmountMax); return }
     const signed = m.type === 'Ingreso' ? amt : -Math.abs(amt)
     const now = new Date(), time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')
     const label = (m.concept || '').trim() || tr.movAdd[m.type] || tr.movAdd.Gasto
@@ -720,116 +717,121 @@ export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
   const fulfillOrder = () => { setOpenOrder((o) => (o ? { ...o, ship: 'Enviado', pay: o.pay === 'Pendiente' ? 'Pagado' : o.pay } : o)); flash(tr.toastShipped) }
   const refundOrderD = () => { setOpenOrder((o) => (o ? { ...o, pay: 'Reembolsado', ship: 'Devuelto' } : o)); flash(tr.toastRefunded) }
 
-  /* ============ derived values (renderVals) ============ */
-  const chip = (a: boolean) => ({ bg: a ? '#171717' : 'transparent', color: a ? '#fff' : 'var(--muted)' })
+  const es = lang === 'es'
+  const T = (a: string, b: string) => (es ? a : b)
+  const onSave = () => {
+    if (!draft || saved) return
+    if (!draft.name.trim()) { flash(tr.toastTitle); return }
+    setSaved(true)
+    saveTimer.current = setTimeout(() => { setSaved(false); saveDraft() }, 650)
+  }
+  const addCoupon = () => {
+    const code = cupForm.code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+    const pct = parseInt(cupForm.pct, 10)
+    if (code.length < 4) { setCupErr(T('El código necesita al menos 4 letras o números.', 'The code needs at least 4 letters or numbers.')); return }
+    if (!(pct >= 1 && pct <= 90)) { setCupErr(T('El descuento va de 1 % a 90 %.', 'The discount runs from 1% to 90%.')); return }
+    if (extraCoupons.some((c) => c.code === code) || ['VESPER10', 'ENVIOGRATIS', 'BIENVENIDA15', 'FLASH40', 'VERANO25'].includes(code)) { setCupErr(T('Ese código ya existe.', 'That code already exists.')); return }
+    setCupErr('')
+    setExtraCoupons((c) => [{ code, type: T('Porcentaje en toda la tienda', 'Percentage storewide'), value: '−' + pct + '%', uses: T('0 usos', '0 uses'), status: 'Activo', expires: T('Sin límite', 'No limit'), fresh: true }, ...c])
+    setCupForm({ code: '', pct: '15' })
+    flash(T('Cupón creado', 'Coupon created'))
+  }
 
+  /* ============ valores derivados ============ */
   const unfulfilled = 7
   const lowStockN = products.filter((p) => p.stock > 0 && p.stock <= 5).length
-  const navDefs = [
-    { id: 'Inicio', label: tr.navLabels.inicio, icon: 'home', key: 'Inicio' }, { id: 'Pedidos', label: tr.navLabels.pedidos, icon: 'bag', key: 'Pedidos', badge: String(unfulfilled), bt: 'un' }, { id: 'Productos', label: tr.navLabels.productos, icon: 'tag', key: 'Productos' }, { id: 'Inventario', label: tr.navLabels.inventario, icon: 'layers', key: 'Inventario', badge: String(lowStockN), bt: 'warn' }, { id: 'Clientes', label: tr.navLabels.clientes, icon: 'users', key: 'Clientes' }, { id: 'Pagos', label: tr.navLabels.pagos, icon: 'card', key: 'Pagos' }, { id: 'Descuentos', label: tr.navLabels.descuentos, icon: 'percent', key: 'Descuentos' }, { id: 'Caja', label: tr.navLabels.caja, icon: 'wallet', key: 'Caja' }, { id: 'Analíticas', label: tr.navLabels.analiticas, icon: 'chart', key: 'Inicio' }, { id: 'Ajustes', label: tr.navLabels.ajustes, icon: 'sliders', key: 'Ajustes' },
-  ] as { id: string; label: string; icon: string; key: string; badge?: string; bt?: string }[]
   const activeKey = nav === 'Form' ? 'Productos' : nav
-  const navItems = navDefs.filter((n, i, arr) => arr.findIndex((x) => x.id === n.id) === i).map((n) => {
-    const a = activeKey === n.key && n.id !== 'Analíticas'
-    return { label: n.label, iconEl: ic(n.icon), onClick: () => setNav(n.key), badge: n.badge || null, weight: a ? '600' : '400', bg: a ? 'rgba(255,255,255,.1)' : 'transparent', color: a ? '#fff' : 'var(--navtext)', badgeBg: n.bt === 'warn' ? 'rgba(199,120,44,.9)' : 'rgba(255,255,255,.16)', badgeColor: '#fff' }
-  })
+  const navItems = [
+    { id: 'Inicio', label: tr.navLabels.inicio }, { id: 'Pedidos', label: tr.navLabels.pedidos, badge: String(unfulfilled) }, { id: 'Productos', label: tr.navLabels.productos },
+    { id: 'Inventario', label: tr.navLabels.inventario, badge: String(lowStockN), warn: true }, { id: 'Clientes', label: tr.navLabels.clientes }, { id: 'Pagos', label: tr.navLabels.pagos },
+    { id: 'Descuentos', label: tr.navLabels.descuentos }, { id: 'Caja', label: tr.navLabels.caja }, { id: 'Ajustes', label: tr.navLabels.ajustes },
+  ]
 
   const notifDefs = [
-    { icon: 'bag', ic: '#2e7d55', bg: 'rgba(46,125,85,.12)', title: 'Nuevo pedido', text: '#VS-4821 · Marina Ovalle · $1,290', time: 'Hace 3 min', u: true, go: 'Pedidos' },
-    { icon: 'layers', ic: '#c7782c', bg: 'rgba(199,120,44,.14)', title: 'Stock bajo', text: 'Sneaker Aero Knit · 3 uds.', time: 'Hace 22 min', u: true, go: 'Inventario' },
-    { icon: 'card', ic: '#c0392b', bg: 'rgba(192,57,43,.12)', title: 'Reembolso', text: 'Nadia Ferrand · $780', time: 'Hace 1 h', u: true, go: 'Pagos' },
-    { icon: 'users', ic: '#2f5fd0', bg: 'rgba(47,95,208,.12)', title: 'Nuevo cliente', text: 'Camille Dumas se registró', time: 'Hace 2 h', u: false, go: 'Clientes' },
-    { icon: 'percent', ic: '#8a6d1e', bg: 'rgba(199,163,106,.24)', title: 'Cupón', text: 'FLASH40 empieza en 7 días', time: 'Ayer', u: false, go: 'Descuentos' },
+    { icon: 'bag', tone: 'ok', go: 'Pedidos', u: true }, { icon: 'layers', tone: 'warn', go: 'Inventario', u: true }, { icon: 'card', tone: 'bad', go: 'Pagos', u: true },
+    { icon: 'users', tone: 'info', go: 'Clientes', u: false }, { icon: 'gift', tone: 'brass', go: 'Descuentos', u: false },
   ]
   const notifs = notifDefs.map((nt, i) => {
-    const unread = nt.u && !notifRead[i]
     const nc = tr.notifs[i]
-    return { title: nc.title, text: nc.text, time: nc.time, unread, icon: ic(nt.icon, 16), iconBg: nt.bg, iconColor: nt.ic, bg: unread ? 'var(--surface2)' : 'transparent', onClick: () => { readNotif(i); setNav(nt.go) } }
+    return { ...nc, tone: nt.tone, icon: ic(nt.icon, 16), unread: nt.u && !notifRead[i], onClick: () => { readNotif(i); setNav(nt.go) } }
   })
   const unreadN = notifs.filter((n) => n.unread).length
 
-  const crumbMap: Record<string, string> = { Inicio: tr.crumbs.inicio, Pedidos: tr.crumbs.pedidos, Productos: tr.crumbs.productos, Form: draft && draft.id ? tr.crumbs.formEdit : tr.crumbs.formNew, Inventario: tr.crumbs.inventario, Clientes: tr.crumbs.clientes, Pagos: tr.crumbs.pagos, Descuentos: tr.crumbs.descuentos, Caja: tr.crumbs.caja, Ajustes: tr.crumbs.ajustes }
   const rangeDefs = [{ label: tr.ranges.d7, v: '7d' }, { label: tr.ranges.d30, v: '30d' }, { label: tr.ranges.m3, v: '3m' }, { label: tr.ranges.m12, v: '12m' }]
-  const ranges = rangeDefs.map((r) => { const a = range === r.v; return { label: r.label, onClick: () => setRange(r.v), bg: a ? '#171717' : 'transparent', color: a ? '#fff' : 'var(--muted)' } })
   const rangeLabel = tr.recentPrefix + (rangeDefs.find((r) => r.v === range) || { label: '' }).label + tr.recentSuffix
+  const rangeEl = (
+    <div className="vd-seg" role="group" aria-label={T('Periodo', 'Period')} style={{ ['--k' as string]: rangeDefs.length }}>
+      <span aria-hidden className="vd-seg-i" style={{ width: `${100 / rangeDefs.length}%`, transform: `translateX(${rangeDefs.findIndex((r) => r.v === range) * 100}%)` }} />
+      {rangeDefs.map((r) => <button type="button" key={r.v} aria-pressed={range === r.v} onClick={() => { setRange(r.v); setHoverIdx(-1) }}>{r.label}</button>)}
+    </div>
+  )
 
   /* INICIO */
-  const kdefs = [
-    { label: tr.kpiLabels[0], v: '$284,920', delta: '18.4%', up: true, s: [38, 42, 40, 48, 46, 55, 62, 58, 66, 72] },
-    { label: tr.kpiLabels[1], v: '1,284', delta: '9.1%', up: true, s: [52, 55, 54, 58, 61, 60, 66, 68, 70, 74] },
-    { label: tr.kpiLabels[2], v: '26,410', delta: '12.7%', up: true, s: [40, 44, 52, 48, 58, 54, 62, 66, 63, 72] },
-    { label: tr.kpiLabels[3], v: '4.86%', delta: '0.3%', up: false, s: [62, 60, 63, 59, 61, 58, 60, 57, 59, 56] },
-    { label: tr.kpiLabels[4], v: '$222', delta: '4.6%', up: true, s: [44, 46, 45, 50, 52, 51, 55, 54, 58, 60] },
+  SEP = lang === 'es' ? '.' : ','
+  DEC = lang === 'es' ? ',' : '.'
+  const rk = range as RangeKey
+  const { cur: CUR, prev: PREV } = RANGE_DATA[rk]
+  const sumOf = (a: number[]) => a.reduce((x, y) => x + y, 0)
+  const salesNow = sumOf(CUR), salesPrev = sumOf(PREV)
+  const ordNow = Math.round(salesNow / AOV), ordPrev = Math.round(salesPrev / (AOV / AOV_GROWTH))
+  const visNow = Math.round(ordNow / CONV), visPrev = Math.round(ordPrev / CONV_PREV)
+  const pct = (a: number, b: number) => (a / b - 1) * 100
+  const dTxt = (v: number) => Math.abs(v).toFixed(1).replace('.', DEC) + '%'
+  const num = (n: number) => n.toLocaleString('en-US').replace(/,/g, SEP)
+  const kpis = [
+    { label: tr.kpiLabels[0], v: fmt(salesNow), delta: dTxt(pct(salesNow, salesPrev)), up: salesNow >= salesPrev },
+    { label: tr.kpiLabels[1], v: num(ordNow), delta: dTxt(pct(ordNow, ordPrev)), up: ordNow >= ordPrev },
+    { label: tr.kpiLabels[2], v: num(visNow), delta: dTxt(pct(visNow, visPrev)), up: visNow >= visPrev },
+    { label: tr.kpiLabels[3], v: '4' + DEC + '86%', delta: '0' + DEC + '3 pts', up: false },
+    { label: tr.kpiLabels[4], v: fmt(AOV), delta: dTxt((AOV_GROWTH - 1) * 100), up: true },
   ]
-  const kpis = kdefs.map((k) => ({ label: k.label, display: k.v, delta: k.delta, deltaIcon: k.up ? '▲' : '▼', deltaColor: k.up ? '#2e7d55' : '#c0392b', sparkLine: spark(k.s, false), sparkArea: spark(k.s, true), sparkColor: k.up ? '#2e7d55' : '#c0392b', sparkFill: k.up ? 'rgba(46,125,85,.1)' : 'rgba(192,57,43,.1)' }))
-
-  const areaPath = buildPath(CUR_SERIES, true), linePath = buildPath(CUR_SERIES, false), prevPath = buildPath(PREV_SERIES, false)
-  const chartTotal = fmt(CUR_SERIES.reduce((s, v) => s + v, 0) * 1000)
-  const cMx = Math.max(...CUR_SERIES, ...PREV_SERIES), cMn = Math.min(...PREV_SERIES) * 0.82
-  const yLabels = [0, 1, 2, 3, 4].map((i) => { const frac = i / 4, val = cMx - (cMx - cMn) * frac; return { top: frac * 100 + '%', label: fmtK(Math.round(val) * 1000) } })
-  const xLabels = tr.months
-  const hoverCols = MONTH_LABELS.map((_, i) => ({ onEnter: () => setHoverIdx(i), onLeave: () => setHoverIdx(-1) }))
+  const sc = scaleOf(CUR, PREV)
+  const areaPath = buildPath(CUR, true, sc), linePath = buildPath(CUR, false, sc), prevPath = buildPath(PREV, false, sc)
+  const yLabels = [0, 1, 2, 3, 4].map((i) => { const frac = i / 4, val = sc.mx - (sc.mx - sc.mn) * frac; return { top: frac * 100 + '%', label: fmtK(Math.round(val)) } })
+  const WK = es ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+  const ptLabel = (i: number) => rk === '7d' ? WK[i] : rk === '30d' ? T('Día ', 'Day ') + (i + 1) : rk === '3m' ? T('Sem ', 'Wk ') + (i + 1) : lastMonths(tr.months)[i]
+  const shown = rk === '7d' ? CUR.map((_, i) => i) : rk === '30d' ? [0, 6, 12, 18, 24, 29] : rk === '3m' ? [0, 3, 6, 9, 12] : CUR.map((_, i) => i)
+  const xLabels = shown.map((i) => ({ i, text: rk === '30d' ? String(i + 1) : rk === '3m' ? T('S', 'W') + (i + 1) : ptLabel(i), left: (i / (CUR.length - 1)) * 100 }))
   const hOn = hoverIdx >= 0
-  const hpt = hOn ? pointAt(hoverIdx) : { x: 0, y: 0 }
-  const tipLeft = 'calc(44px + ' + hpt.x + '% * (100% - 52px) / 100)'
-  const tipTop = hpt.y + '%'
-  const tipLabel = hOn ? tr.months[hoverIdx] + ' 2026' : ''
-  const tipVal = hOn ? fmt(CUR_SERIES[hoverIdx] * 1000) : ''
+  const hpt = hOn ? pointAt(CUR, hoverIdx, sc) : { x: 0, y: 0 }
 
-  const funnelDefs = [
-    { label: tr.funnel[0].label, value: '26,410', w: 100, color: '#171717', rate: tr.funnel[0].rate },
-    { label: tr.funnel[1].label, value: '14,880', w: 56, color: '#3a3a3a', rate: tr.funnel[1].rate },
-    { label: tr.funnel[2].label, value: '4,120', w: 28, color: '#6b6b6b', rate: tr.funnel[2].rate },
-    { label: tr.funnel[3].label, value: '1,284', w: 11, color: '#c7a36a', rate: tr.funnel[3].rate },
+  const funnel = [
+    { ...tr.funnel[0], value: num(visNow), w: 100, c: ['#4b3a22', '#7d5f33'] }, { ...tr.funnel[1], value: num(Math.round(visNow * 0.563)), w: 56, c: ['#6e5128', '#a07d42'] },
+    { ...tr.funnel[2], value: num(Math.round(visNow * 0.563 * 0.277)), w: 28, c: ['#9a7838', '#c9a45c'] }, { ...tr.funnel[3], value: num(ordNow), w: 11, c: ['#c9a45c', '#e6cd96'] },
   ]
-  const funnel = funnelDefs.map((f) => ({ label: f.label, value: f.value, w: f.w + '%', color: f.color, rate: f.rate }))
-  const chDefs = [
-    { label: tr.channels[0], v: 58, color: '#171717' }, { label: tr.channels[1], v: 22, color: '#6b6b6b' }, { label: tr.channels[2], v: 13, color: '#c7a36a' }, { label: tr.channels[3], v: 7, color: '#c9c6bf' },
-  ]
-  let acc = 0
-  const stops = chDefs.map((c) => { const a = acc * 3.6, b = (acc + c.v) * 3.6; acc += c.v; return c.color + ' ' + a + 'deg ' + b + 'deg' })
-  const donut = 'conic-gradient(' + stops.join(',') + ')'
-  const channels = chDefs.map((c) => ({ label: c.label, pct: c.v + '%', color: c.color }))
+  const SWATCH = ['#4b3a22', 'repeating-linear-gradient(45deg,#8f6a31 0 4px,#a77c3d 4px 8px)', 'repeating-linear-gradient(90deg,#cfab68 0 3px,#dcbc82 3px 6px)', 'radial-gradient(circle,#8f6a31 1.2px,transparent 1.6px) 0 0/6px 6px,#e6d3a8']
+  const channels = [58, 22, 13, 7].map((v, i) => ({ label: tr.channels[i], v, bg: SWATCH[i] }))
   const tp = [
-    { name: 'Sneaker Aero Knit', rev: 89040, units: 212, img: 'photo-1600185365483-26d7a4cc7519' },
-    { name: 'Camisa Merino Zero', rev: 33600, units: 140, img: 'photo-1602810318383-e386cc2a3ccf' },
-    { name: 'Pantalón Tailored Flow', rev: 30720, units: 96, img: 'photo-1594633312681-425c7b97ccd1' },
-    { name: 'Sneaker Runner Carbon', rev: 49280, units: 88, img: 'photo-1542291026-7eec264c27ff' },
+    { name: 'Sneaker Aero Knit', rev: 89040, img: 'pack-sneaker-aero' }, { name: 'Camisa Merino Zero', rev: 33600, img: 'pack-camisa' },
+    { name: 'Pantalón Tailored Flow', rev: 30720, img: 'pack-pantalon' }, { name: 'Sneaker Runner Carbon', rev: 49280, img: 'pack-sneaker-runner' },
   ]
   const maxRev = Math.max(...tp.map((x) => x.rev))
-  const topProducts = tp.map((x) => ({ name: x.name, revFmt: fmt(x.rev), imgUrl: img(x.img), barW: ((x.rev / maxRev) * 100).toFixed(0) + '%' }))
-  const ro = [
-    { id: '#VS-4821', name: 'Marina Ovalle', total: 1290 }, { id: '#VS-4820', name: 'Théo Laurent', total: 840 }, { id: '#VS-4819', name: 'Sofía Klein', total: 560 }, { id: '#VS-4818', name: 'Rafael Ibáñez', total: 1150 }, { id: '#VS-4817', name: 'Nadia Ferrand', total: 780 },
-  ]
-  const recentOrders = ro.map((o, i) => ({ id: o.id, name: o.name, initials: initialsOf(o.name), avBg: AV_PALETTE[i % AV_PALETTE.length], total: fmt(o.total) }))
 
   /* PRODUCTOS */
-  const catFilterDefs = ['all', 'Abrigos', 'Calzado', 'Prendas', 'Accesorios']
-  const catFilters = catFilterDefs.map((c) => { const a = pCat === c; return { label: c === 'all' ? tr.filterAll : (tr.cat[c] ?? c), onClick: () => { setPCat(c); setPgProducts(1) }, ...chip(a) } })
-  const stMapP: Record<string, { c: string; bg: string }> = { Activo: { c: '#2e7d55', bg: 'rgba(46,125,85,.1)' }, Borrador: { c: '#6b6b6b', bg: 'rgba(107,107,107,.1)' } }
+  const catFilters = ['all', 'Abrigos', 'Calzado', 'Prendas', 'Accesorios'].map((c) => ({ label: c === 'all' ? tr.filterAll : (tr.cat[c] ?? c), on: pCat === c, onClick: () => { setPCat(c); setPgProducts(1) } }))
   const q = pQuery.toLowerCase()
   const filtered = products.filter((x) => (pCat === 'all' || x.cat === pCat) && (x.name.toLowerCase().includes(q) || x.sku.toLowerCase().includes(q)))
   const prodPager = pager(filtered.length, pgProducts, setPgProducts)
-  const productRows = sliceList(filtered, pgProducts).map((x, i) => ({
-    name: x.name, sku: x.sku, cat: tr.cat[x.cat] ?? x.cat, priceFmt: fmt(x.price), imgUrl: img(x.img), status: tr.st[x.status] ?? x.status, stColor: stMapP[x.status].c, stBg: stMapP[x.status].bg,
-    invText: x.stock === 0 ? tr.outOfStock : x.stock + ' ' + tr.inStock, invColor: x.stock === 0 ? '#c0392b' : x.stock <= 5 ? '#c7782c' : 'var(--text2)', onEdit: () => openEdit(x), delay: i * 0.03 + 's',
-  }))
 
   /* FORM */
   const d = draft || ({} as Partial<Draft>)
   const curType = typeOf(d.type || 'Ropa')
   const ctAttrs = tr.types[curType.key]?.attrs || {}
-  const typeCards = PRODUCT_TYPES.map((t) => { const a = d.type === t.key; return { label: tr.types[t.key]?.label ?? t.label, iconEl: ic(t.icon, 20), onClick: () => setTypeDraft(t.key), bg: a ? '#171717' : 'var(--surface2)', color: a ? '#fff' : 'var(--text2)', border: a ? '#171717' : 'var(--line)', iconColor: a ? '#c7a36a' : 'var(--muted)' } })
+  const typeCards = PRODUCT_TYPES.map((t) => ({ label: tr.types[t.key]?.label ?? t.label, iconEl: ic(t.icon, 20), on: d.type === t.key, onClick: () => setTypeDraft(t.key) }))
   const typeLabel = tr.types[curType.key]?.label ?? curType.label
-  const typeAttrs = curType.attrs.map((f) => ({ label: ctAttrs[f.k]?.label ?? f.label, isSelect: !f.num, isNum: !!f.num, unit: f.unit || '', value: (d.attrs && d.attrs[f.k]) || '', placeholder: f.num ? '0' : tr.selectPh, options: (f.opts || []).map((o) => ({ label: ctAttrs[f.k]?.opts?.[o] ?? o, value: o })), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => patchAttr(f.k, f.num ? e.target.value.replace(/[^0-9]/g, '') : e.target.value) }))
+  const typeAttrs = curType.attrs.map((f) => ({ label: ctAttrs[f.k]?.label ?? f.label, isSelect: !f.num, isNum: !!f.num, unit: f.unit || '', value: (d.attrs && d.attrs[f.k]) || '', options: (f.opts || []).map((o) => ({ label: ctAttrs[f.k]?.opts?.[o] ?? o, value: o })), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => patchAttr(f.k, f.num ? e.target.value.replace(/[^0-9]/g, '') : e.target.value) }))
   const axisSizes = AXIS_PRESETS[curType.axis] || ['Única']
   const variantAxisLabel = tr.axisLabel[curType.axis] || tr.variantsWord
-  const draftSizes = axisSizes.map((sz) => { const a = (d.sizes || []).includes(sz); return { label: tr.axisVals[sz] ?? sz, onClick: () => toggleSize(sz), bg: a ? '#171717' : 'var(--surface2)', color: a ? '#fff' : 'var(--text2)', border: a ? '#171717' : 'var(--line)' } })
-  const draftStatuses = ['Activo', 'Borrador'].map((st) => { const a = d.status === st; return { label: tr.st[st] ?? st, onClick: () => patchDraft('status', st), bg: a ? '#171717' : 'transparent', color: a ? '#fff' : 'var(--muted)' } })
-  const priceN = parseInt(d.price || '0', 10), costN = parseInt(d.cost || '0', 10)
+  const draftSizes = axisSizes.map((sz) => ({ label: tr.axisVals[sz] ?? sz, on: (d.sizes || []).includes(sz), onClick: () => toggleSize(sz) }))
+  const draftStatuses = ['Activo', 'Borrador'].map((st) => ({ label: tr.st[st] ?? st, on: d.status === st, onClick: () => patchDraft('status', st) }))
+  const priceN = parseInt(d.price || '0', 10), costN = parseInt(d.cost || '0', 10), compareN = parseInt(d.compare || '0', 10)
   const marginPct = priceN > 0 ? Math.round((priceN - costN) / priceN * 100) + '%' : '—'
   const profitFmt = priceN > 0 ? fmt(priceN - costN) : '—'
   const variantRows = (d.sizes || []).map((sz) => ({ size: tr.axisVals[sz] ?? sz, price: d.price ? '$' + d.price : '—', stock: d.variants && d.variants[sz] != null ? d.variants[sz] : '', onInput: (e: React.ChangeEvent<HTMLInputElement>) => setVariantStock(sz, e) }))
+  const formTitle = d.id ? d.name || tr.formTitleEdit : tr.formTitleNew
+  const draftCat = d.cat || curType.cat
+  const draftCatLabel = tr.cat[draftCat] ?? draftCat
+  const previewImg = d.img || img('pack-camisa')
 
   /* INVENTARIO */
   const totalUnits = products.reduce((s, x) => s + x.stock, 0)
@@ -838,112 +840,100 @@ export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
   const invMargin = retailValue > 0 ? Math.round((retailValue - invValue) / retailValue * 100) : 0
   const outN = products.filter((x) => x.stock === 0).length
   const invStats = [
-    { label: tr.invStats[0], value: String(totalUnits), color: 'var(--text)' }, { label: tr.invStats[1], value: fmt(invValue), color: 'var(--text)' }, { label: tr.invStats[2], value: fmt(retailValue), color: '#2e7d55' }, { label: tr.invStats[3], value: invMargin + '%', color: '#8a6d1e' }, { label: tr.invStats[4], value: lowStockN + ' / ' + outN, color: '#c7782c' },
+    { label: tr.invStats[0], value: String(totalUnits) }, { label: tr.invStats[1], value: fmt(invValue) }, { label: tr.invStats[2], value: fmt(retailValue) },
+    { label: tr.invStats[3], value: invMargin + '%' }, { label: tr.invStats[4], value: lowStockN + ' / ' + outN },
   ]
-  const invRows = sliceList(products, pgInventory).map((x, i) => ({
-    name: x.name, sku: x.sku, imgUrl: img(x.img), committed: String(x.committed), stock: String(x.stock), availColor: x.stock === 0 ? '#c0392b' : x.stock <= 5 ? '#c7782c' : 'var(--text)',
-    tag: x.stock === 0 ? tr.outOfStock : x.stock <= 5 ? tr.lowStock : tr.available, tagColor: x.stock === 0 ? '#c0392b' : x.stock <= 5 ? '#c7782c' : '#2e7d55',
-    onMinus: () => adjustStock(x.id, -1), onPlus: () => adjustStock(x.id, 1), delay: i * 0.03 + 's',
-  }))
   const invPager = pager(products.length, pgInventory, setPgInventory)
+  const SHELF_MAX = 40
 
   /* PEDIDOS */
   const od: OrderRow[] = [
     { id: '#VS-4821', name: 'Marina Ovalle', items: 'Abrigo Sculpted Wool ×1', total: 1290, pay: 'Pagado', ship: 'Preparando', time: '09:02' },
     { id: '#VS-4820', name: 'Théo Laurent', items: 'Sneaker Aero Knit ×2', total: 840, pay: 'Pagado', ship: 'Enviado', time: '08:47' },
-    { id: '#VS-4819', name: 'Sofía Klein', items: 'Camisa Merino, Pantalón Flow', total: 560, pay: 'Pendiente', ship: 'Sin cumplir', time: '08:31' },
-    { id: '#VS-4818', name: 'Rafael Ibáñez', items: 'Reloj Chrono Steel ×1', total: 1150, pay: 'Pagado', ship: 'Entregado', time: '08:12' },
-    { id: '#VS-4817', name: 'Nadia Ferrand', items: 'Bolso Structured Tote ×1', total: 780, pay: 'Reembolsado', ship: 'Devuelto', time: '07:58' },
-    { id: '#VS-4816', name: 'Liam Whitmore', items: 'Punto Cashmere Fold ×1', total: 390, pay: 'Pagado', ship: 'Preparando', time: '07:44' },
-    { id: '#VS-4815', name: 'Camille Dumas', items: 'Sneaker Runner Carbon ×1', total: 560, pay: 'Pagado', ship: 'Enviado', time: '07:21' },
+    { id: '#VS-4819', name: 'Sofía Klein', items: 'Camisa Merino Zero ×1, Pantalón Tailored Flow ×1', total: 560, pay: 'Pendiente', ship: 'Sin cumplir', time: '08:31' },
+    { id: '#VS-4818', name: 'Rafael Ibáñez', items: 'Reloj Classic Steel ×1', total: 1150, pay: 'Pagado', ship: 'Entregado', time: '08:12' },
+    { id: '#VS-4817', name: 'Nadia Ferrand', items: 'Bolso Structured Handle ×1', total: 780, pay: 'Reembolsado', ship: 'Devuelto', time: '07:58' },
+    { id: '#VS-4816', name: 'Liam Whitmore', items: 'Punto Cashmere Fold ×1', total: 304, pay: 'Pagado', ship: 'Preparando', time: '07:44' },
+    { id: '#VS-4815', name: 'Camille Dumas', items: 'Sneaker Runner Carbon ×1', total: 490, pay: 'Pagado', ship: 'Enviado', time: '07:21' },
   ]
-  const payMap: Record<string, { c: string; bg: string }> = { Pagado: { c: '#2e7d55', bg: 'rgba(46,125,85,.1)' }, Pendiente: { c: '#c7782c', bg: 'rgba(199,120,44,.12)' }, Reembolsado: { c: '#c0392b', bg: 'rgba(192,57,43,.1)' } }
-  const shipMap: Record<string, { c: string; bg: string }> = { Preparando: { c: '#c7782c', bg: 'rgba(199,120,44,.12)' }, Enviado: { c: '#2f5fd0', bg: 'rgba(47,95,208,.1)' }, Entregado: { c: '#2e7d55', bg: 'rgba(46,125,85,.1)' }, 'Sin cumplir': { c: '#6b6b6b', bg: 'rgba(107,107,107,.1)' }, Devuelto: { c: '#c0392b', bg: 'rgba(192,57,43,.1)' } }
+  const SHIP_STEP: Record<string, number> = { 'Sin cumplir': 0, Preparando: 1, Enviado: 2, Entregado: 3, Devuelto: 2 }
   const ofDefs = [{ label: tr.orderFilters[0], v: 'all' }, { label: tr.orderFilters[1], v: 'Pendiente' }, { label: tr.orderFilters[2], v: 'Sin cumplir' }, { label: tr.orderFilters[3], v: 'Reembolsado' }]
-  const orderFilters = ofDefs.map((f) => { const a = orderFilter === f.v; return { label: f.label, onClick: () => { setOrderFilter(f.v); setPgOrders(1) }, ...chip(a) } })
   const oAll = od.concat(MORE_ORDERS)
   const oFiltered = oAll.filter((o) => orderFilter === 'all' || o.pay === orderFilter || o.ship === orderFilter)
   const ordersPager = pager(oFiltered.length, pgOrders, setPgOrders)
-  const ordersFull = sliceList(oFiltered, pgOrders).map((o, i) => ({ id: o.id, name: o.name, initials: initialsOf(o.name), avBg: AV_PALETTE[i % AV_PALETTE.length], items: o.items, total: fmt(o.total), pay: tr.st[o.pay] ?? o.pay, payColor: payMap[o.pay].c, payBg: payMap[o.pay].bg, ship: tr.st[o.ship] ?? o.ship, shipColor: shipMap[o.ship].c, shipBg: shipMap[o.ship].bg, time: o.time, delay: i * 0.03 + 's', onOpen: () => openOrderDetail(o) }))
+  const ro = od.slice(0, 5)
 
   /* ORDER DETAIL */
   let orderDetail: null | {
-    id: string; name: string; initials: string; avBg: string; email: string; phone: string; address: string
-    pay: string; payColor: string; payBg: string; ship: string; shipColor: string; shipBg: string; time: string
+    id: string; name: string; email: string; phone: string; address: string; pay: string; ship: string; payRaw: string; shipRaw: string; time: string
     items: { name: string; qty: string; lineFmt: string; img: string }[]
-    timeline: { label: string; done: boolean; showLine: boolean; dotBg: string; dotColor: string; lineBg: string; textColor: string; last: boolean; check: string }[]
-    subtotalFmt: string; shipFmt: string; taxFmt: string; totalFmt: string; canFulfill: boolean; canRefund: boolean
+    step: number; subtotalFmt: string; shipFmt: string; taxFmt: string; totalFmt: string; canFulfill: boolean; canRefund: boolean
   } = null
   if (openOrder) {
     const o = openOrder
-    const parseItems = (str: string) => str.split(',').map((s) => {
+    const items = o.items.split(',').map((s) => {
       const m = s.trim().match(/^(.*?)\s*×\s*(\d+)$/)
       const name = m ? m[1] : s.trim(), qty = m ? parseInt(m[2], 10) : 1
       const prod = products.find((p) => p.name === name)
-      const price = prod ? prod.price : Math.round(o.total / (m ? parseInt(m[2], 10) : 1))
-      return { name, qty: '×' + qty, lineFmt: fmt(price * qty), img: prod ? img(prod.img) : img('photo-1441984904996-e0b6ba687e04') }
+      const price = prod ? prod.price : Math.round(o.total / qty)
+      return { name, qty: '×' + qty, line: price * qty, lineFmt: fmt(price * qty), img: prod ? img(prod.img) : img('pack-camisa') }
     })
-    const items = parseItems(o.items)
-    const subtotal = items.reduce((s, it) => s + parseInt(it.lineFmt.replace(/[^0-9]/g, ''), 10), 0)
+    const subtotal = items.reduce((s, it) => s + it.line, 0)
     const shipping = subtotal >= 800 ? 0 : 120, tax = Math.round(subtotal * 0.16)
-    const stepsDefs = ['Confirmado', 'Preparando', 'Enviado', 'Entregado']
-    const shipIndex = ({ 'Sin cumplir': 0, Preparando: 1, Enviado: 2, Entregado: 3, Devuelto: 2 } as Record<string, number>)[o.ship] ?? 1
-    const timeline = stepsDefs.map((st, idx) => ({ label: tr.st[st] ?? st, done: idx <= shipIndex, showLine: idx > 0, dotBg: idx <= shipIndex ? '#2e7d55' : 'var(--line2)', dotColor: idx <= shipIndex ? '#fff' : 'var(--muted2)', lineBg: idx <= shipIndex ? '#2e7d55' : 'var(--line2)', textColor: idx <= shipIndex ? 'var(--text)' : 'var(--muted2)', last: idx === stepsDefs.length - 1, check: idx <= shipIndex ? '✓' : String(idx + 1) }))
     const addrNo = 100 + (parseInt(o.id.replace(/\D/g, '').slice(-3), 10) * 1 || 42)
     orderDetail = {
-      id: o.id, name: o.name, initials: initialsOf(o.name), avBg: AV_PALETTE[0],
-      email: _cleanEmail(o.name) + '@correo.com', phone: '+52 55 ' + String(1000 + (addrNo % 9000)).slice(0, 4) + ' ' + String(2000 + (addrNo % 7000)).slice(0, 4),
-      address: 'Calle Reforma ' + addrNo + ', Col. Juárez, 06600 CDMX, México',
-      pay: tr.st[o.pay] ?? o.pay, payColor: payMap[o.pay].c, payBg: payMap[o.pay].bg, ship: tr.st[o.ship] ?? o.ship, shipColor: shipMap[o.ship].c, shipBg: shipMap[o.ship].bg, time: o.time,
-      items, timeline, subtotalFmt: fmt(subtotal), shipFmt: shipping === 0 ? tr.free : fmt(shipping), taxFmt: fmt(tax), totalFmt: fmt(subtotal + shipping + tax),
+      id: o.id, name: o.name, payRaw: o.pay, shipRaw: o.ship,
+      email: _cleanEmail(o.name) + '@mail.example', phone: '+1 555 ' + String(1000 + (addrNo % 9000)).slice(0, 4) + ' ' + String(2000 + (addrNo % 7000)).slice(0, 4),
+      address: (es ? 'Av. Central ' : '') + addrNo + (es ? ', piso 8' : ' Market Street, Suite 8'),
+      pay: tr.st[o.pay] ?? o.pay, ship: tr.st[o.ship] ?? o.ship, time: o.time,
+      items, step: SHIP_STEP[o.ship] ?? 1, subtotalFmt: fmt(subtotal), shipFmt: shipping === 0 ? tr.free : fmt(shipping), taxFmt: fmt(tax), totalFmt: fmt(subtotal + shipping + tax),
       canFulfill: o.ship !== 'Entregado' && o.ship !== 'Enviado' && o.pay !== 'Reembolsado', canRefund: o.pay !== 'Reembolsado',
     }
   }
+  const stepLabels = ['Confirmado', 'Preparando', 'Enviado', 'Entregado'].map((s) => tr.st[s] ?? s)
 
   /* CLIENTES */
   const cd: ClientRow[] = [
-    { name: 'Marina Ovalle', email: 'marina.ovalle@correo.com', seg: 'VIP', orders: 14, spent: 8940, last: 'Hoy' }, { name: 'Théo Laurent', email: 'theo.laurent@mail.fr', seg: 'Recurrente', orders: 7, spent: 3120, last: 'Hoy' }, { name: 'Sofía Klein', email: 'sofia.klein@post.de', seg: 'Recurrente', orders: 5, spent: 2240, last: 'Ayer' }, { name: 'Rafael Ibáñez', email: 'rafa.ibanez@correo.es', seg: 'VIP', orders: 11, spent: 6780, last: 'Ayer' }, { name: 'Nadia Ferrand', email: 'nadia.f@courriel.fr', seg: 'Nuevo', orders: 1, spent: 780, last: 'Hace 2 d' }, { name: 'Liam Whitmore', email: 'liam.w@inbox.uk', seg: 'Recurrente', orders: 6, spent: 2960, last: 'Hace 3 d' }, { name: 'Camille Dumas', email: 'camille.dumas@mail.fr', seg: 'Nuevo', orders: 2, spent: 1120, last: 'Hace 4 d' }, { name: 'Alex Cliente', email: 'alex@correo.com', seg: 'Recurrente', orders: 4, spent: 1980, last: 'Hace 5 d' },
+    { name: 'Marina Ovalle', email: 'marina.ovalle@mail.example', seg: 'VIP', orders: 14, spent: 8940, last: 'Hoy' }, { name: 'Théo Laurent', email: 'theo.laurent@mail.example', seg: 'Recurrente', orders: 7, spent: 3120, last: 'Hoy' }, { name: 'Sofía Klein', email: 'sofia.klein@mail.example', seg: 'Recurrente', orders: 5, spent: 2240, last: 'Ayer' }, { name: 'Rafael Ibáñez', email: 'rafa.ibanez@mail.example', seg: 'VIP', orders: 11, spent: 6780, last: 'Ayer' }, { name: 'Nadia Ferrand', email: 'nadia.f@mail.example', seg: 'Nuevo', orders: 1, spent: 780, last: 'Hace 2 d' }, { name: 'Liam Whitmore', email: 'liam.w@mail.example', seg: 'Recurrente', orders: 6, spent: 2960, last: 'Hace 3 d' }, { name: 'Camille Dumas', email: 'camille.dumas@mail.example', seg: 'Nuevo', orders: 2, spent: 1120, last: 'Hace 4 d' }, { name: 'Alex Rivera', email: 'alex@mail.example', seg: 'Recurrente', orders: 4, spent: 1980, last: 'Hace 5 d' },
   ]
-  const segMap: Record<string, { c: string; bg: string }> = { VIP: { c: '#8a6d1e', bg: 'rgba(199,163,106,.2)' }, Recurrente: { c: '#2f5fd0', bg: 'rgba(47,95,208,.1)' }, Nuevo: { c: '#2e7d55', bg: 'rgba(46,125,85,.1)' } }
+  const SEGK: Record<string, 'info' | 'ok' | 'mute'> = { VIP: 'info', Recurrente: 'ok', Nuevo: 'mute' }
   const cAll = cd.concat(MORE_CLIENTS)
   const cq = cQuery.toLowerCase()
   const cFiltered = cAll.filter((c) => c.name.toLowerCase().includes(cq) || c.email.toLowerCase().includes(cq))
   const clientsPager = pager(cFiltered.length, pgClients, setPgClients)
-  const clientRows = sliceList(cFiltered, pgClients).map((c, i) => ({ name: c.name, email: c.email, initials: initialsOf(c.name), avBg: AV_PALETTE[i % AV_PALETTE.length], segment: tr.seg[c.seg] ?? c.seg, segColor: segMap[c.seg].c, segBg: segMap[c.seg].bg, orders: String(c.orders), spent: fmt(c.spent), last: tr.rel[c.last] ?? c.last, delay: i * 0.03 + 's' }))
-  const clientStats = [{ label: tr.clientStats[0], value: '1,248' }, { label: tr.clientStats[1], value: '184' }, { label: tr.clientStats[2], value: '38%' }, { label: tr.clientStats[3], value: fmt(cd.reduce((s, c) => s + c.spent, 0) / cd.length) }]
+  const clientStats = [{ label: tr.clientStats[0], value: num(1248) }, { label: tr.clientStats[1], value: '184' }, { label: tr.clientStats[2], value: '38%' }, { label: tr.clientStats[3], value: fmt(cd.reduce((s, c) => s + c.spent, 0) / cd.length) }]
 
-  /* PAGOS */
-  const payStats = [{ label: tr.payStats[0].label, value: '$28,492', color: 'var(--text)', note: tr.payStats[0].note }, { label: tr.payStats[1].label, value: '$2,340', color: '#c7782c', note: tr.payStats[1].note }, { label: tr.payStats[2].label, value: '$780', color: '#c0392b', note: tr.payStats[2].note }, { label: tr.payStats[3].label, value: '$27,712', color: '#2e7d55', note: tr.payStats[3].note }]
+  /* PAGOS · libro mayor con suma corrida (del más antiguo al más reciente) */
+  const payStats = [{ label: tr.payStats[0].label, value: fmt(28492), note: tr.payStats[0].note }, { label: tr.payStats[1].label, value: fmt(2340), note: tr.payStats[1].note }, { label: tr.payStats[2].label, value: fmt(780), note: tr.payStats[2].note }, { label: tr.payStats[3].label, value: fmt(27712), note: tr.payStats[3].note }]
   const pd: PaymentRow[] = [
-    { tx: 'txn_9K2Lv', name: 'Marina Ovalle', brand: 'VISA', bc: '#1a4fd6', last4: '•• 4242', amt: 1290, st: 'Completado', date: '09:02' }, { tx: 'txn_8H7pQ', name: 'Théo Laurent', brand: 'MC', bc: '#eb6f2d', last4: '•• 5518', amt: 840, st: 'Completado', date: '08:47' }, { tx: 'txn_7F3nB', name: 'Sofía Klein', brand: 'AMEX', bc: '#2e7fc4', last4: '•• 1007', amt: 560, st: 'Completado', date: '08:31' }, { tx: 'txn_6D9wR', name: 'Rafael Ibáñez', brand: 'VISA', bc: '#1a4fd6', last4: '•• 9931', amt: 1150, st: 'Completado', date: '08:12' }, { tx: 'txn_5C1kT', name: 'Nadia Ferrand', brand: 'PAYPAL', bc: '#2b6ca3', last4: 'nadia@…', amt: 780, st: 'Reembolsado', date: '07:58' }, { tx: 'txn_4B8vY', name: 'Liam Whitmore', brand: 'MC', bc: '#eb6f2d', last4: '•• 3390', amt: 390, st: 'Completado', date: '07:44' }, { tx: 'txn_3A5xU', name: 'Camille Dumas', brand: 'VISA', bc: '#1a4fd6', last4: '•• 7745', amt: 560, st: 'Pendiente', date: '07:21' },
+    { tx: 'txn_9K2Lv', name: 'Marina Ovalle', amt: 1290, st: 'Completado', date: '09:02' }, { tx: 'txn_8H7pQ', name: 'Théo Laurent', amt: 840, st: 'Completado', date: '08:47' }, { tx: 'txn_7F3nB', name: 'Sofía Klein', amt: 560, st: 'Completado', date: '08:31' }, { tx: 'txn_6D9wR', name: 'Rafael Ibáñez', amt: 1150, st: 'Completado', date: '08:12' }, { tx: 'txn_5C1kT', name: 'Nadia Ferrand', amt: 780, st: 'Reembolsado', date: '07:58' }, { tx: 'txn_4B8vY', name: 'Liam Whitmore', amt: 390, st: 'Completado', date: '07:44' }, { tx: 'txn_3A5xU', name: 'Camille Dumas', amt: 560, st: 'Pendiente', date: '07:21' },
   ]
-  const stMapPay: Record<string, { c: string; bg: string }> = { Completado: { c: '#2e7d55', bg: 'rgba(46,125,85,.1)' }, Pendiente: { c: '#c7782c', bg: 'rgba(199,120,44,.12)' }, Reembolsado: { c: '#c0392b', bg: 'rgba(192,57,43,.1)' } }
   const pAll = pd.concat(MORE_PAYMENTS)
+  const signed = (p: PaymentRow) => (p.st === 'Completado' ? p.amt : p.st === 'Reembolsado' ? -p.amt : 0)
+  const runTotals: number[] = []
+  { let acc = 0; for (let i = pAll.length - 1; i >= 0; i--) { acc += signed(pAll[i]); runTotals[i] = acc } }
   const paymentsPager = pager(pAll.length, pgPayments, setPgPayments)
-  const payments = sliceList(pAll, pgPayments).map((x, i) => ({ txid: x.tx, name: x.name, amount: fmt(x.amt), status: tr.st[x.st] ?? x.st, stColor: stMapPay[x.st].c, stBg: stMapPay[x.st].bg, date: x.date, delay: i * 0.03 + 's' }))
+  const payOffset = (Math.min(pgPayments, paymentsPager.pages) - 1) * PER
 
   /* DESCUENTOS */
   const dd = [
-    { code: 'VESPER10', type: 'Porcentaje en toda la tienda', value: '−10%', uses: '342 usos', st: 'Activo', exp: '31 dic 2026' }, { code: 'ENVIOGRATIS', type: 'Envío gratis', value: 'Envío $0', uses: '1,204 usos', st: 'Activo', exp: 'Sin límite' }, { code: 'BIENVENIDA15', type: 'Primer pedido', value: '−15%', uses: '89 usos', st: 'Activo', exp: '30 sep 2026' }, { code: 'FLASH40', type: 'Calzado seleccionado', value: '−40%', uses: '56 usos', st: 'Programado', exp: 'Empieza 10 jul' }, { code: 'VERANO25', type: 'Porcentaje', value: '−25%', uses: '610 usos', st: 'Expirado', exp: 'Venció 21 jun' },
+    { code: 'VESPER10', st: 'Activo' }, { code: 'ENVIOGRATIS', st: 'Activo' }, { code: 'BIENVENIDA15', st: 'Activo' }, { code: 'FLASH40', st: 'Programado' }, { code: 'VERANO25', st: 'Expirado' },
   ]
-  const stMapD: Record<string, { c: string; bg: string }> = { Activo: { c: '#2e7d55', bg: 'rgba(46,125,85,.1)' }, Programado: { c: '#2f5fd0', bg: 'rgba(47,95,208,.1)' }, Expirado: { c: '#6b6b6b', bg: 'rgba(107,107,107,.1)' } }
-  const discounts = dd.map((x, i) => ({ code: x.code, type: tr.discounts[i].type, value: tr.discounts[i].value, uses: tr.discounts[i].uses, status: tr.st[x.st] ?? x.st, stColor: stMapD[x.st].c, stBg: stMapD[x.st].bg, expires: tr.discounts[i].exp, delay: i * 0.03 + 's' }))
+  const coupons: CouponRow[] = extraCoupons.concat(dd.map((x, i) => ({ code: es ? x.code : (EN_CODES[x.code] ?? x.code), type: tr.discounts[i].type, value: tr.discounts[i].value, uses: tr.discounts[i].uses, status: x.st, expires: relDate(tr.discounts[i].exp, es) })))
 
   /* CAJA */
-  const denoms = DENOM_DEFS.map((dn) => { const qty = counts[dn.v] || '', n = parseInt(qty || '0', 10); return { label: fmtMx(dn.v), qty, onInput: (e: React.ChangeEvent<HTMLInputElement>) => onCount(dn.v, e), sub: fmtMx(dn.v * n), labelColor: dn.v >= 50 ? 'var(--text)' : 'var(--muted)' } })
+  const denoms = DENOM_DEFS.map((dn) => { const qty = counts[dn.v] || '', n = parseInt(qty || '0', 10); return { v: dn.v, label: fmtMx(dn.v), qty, onInput: (e: React.ChangeEvent<HTMLInputElement>) => onCount(dn.v, e), sub: fmtMx(dn.v * n) } })
   const counted = DENOM_DEFS.reduce((s, dn) => s + dn.v * (parseInt(counts[dn.v] || '0', 10)), 0)
   const cashIn = movList.filter((m) => m.type === 'Ingreso').reduce((s, m) => s + m.amount, 0)
   const cashOut = movList.filter((m) => m.type === 'Retiro' || m.type === 'Gasto').reduce((s, m) => s + Math.abs(m.amount), 0)
   const expectedCash = OPEN_FLOAT + cashIn - cashOut
   const diff = counted - expectedCash
-  const diffColor = diff === 0 ? '#2e7d55' : diff > 0 ? '#2f5fd0' : '#c0392b'
+  const uncounted = Object.values(counts).every((v) => !v)
+  const diffTone = uncounted ? 'mut' : diff === 0 ? 'ok' : diff > 0 ? 'info' : 'bad'
   const cardSales = 28492
-  const cashCards = [{ label: tr.cashCards[0], value: fmtMx(OPEN_FLOAT), color: 'var(--text)' }, { label: tr.cashCards[1], value: fmtMx(cashIn), color: '#2e7d55' }, { label: tr.cashCards[2], value: fmtMx(cardSales), color: 'var(--muted)' }, { label: tr.cashCards[3], value: '−' + fmtMx(cashOut), color: '#c0392b' }, { label: tr.cashCards[4], value: fmtMx(expectedCash), color: '#8a6d1e' }]
-  const movMeta: Record<string, { icon: string; c: string; bg: string }> = { Ingreso: { icon: '↑', c: '#2e7d55', bg: 'rgba(46,125,85,.1)' }, Apertura: { icon: '↑', c: '#2e7d55', bg: 'rgba(46,125,85,.1)' }, Retiro: { icon: '↓', c: '#c0392b', bg: 'rgba(192,57,43,.1)' }, Gasto: { icon: '↓', c: '#c0392b', bg: 'rgba(192,57,43,.1)' } }
-  const movements = movList.map((m) => { const mm = movMeta[m.type] || movMeta.Ingreso; return { icon: mm.icon, label: m.label, time: m.time, amount: (m.amount >= 0 ? '+' : '−') + fmtMx(Math.abs(m.amount)), amtColor: mm.c, iconBg: mm.bg, iconColor: mm.c } })
-  const movTypes = ['Ingreso', 'Retiro', 'Gasto'].map((t) => { const a = movForm.type === t; return { label: tr.mov[t] ?? t, onClick: () => patchMov('type', t), bg: a ? '#171717' : 'var(--surface2)', color: a ? '#fff' : 'var(--muted)' } })
-
-  /* P&L */
+  const cashCards = [{ label: tr.cashCards[0], value: fmtMx(OPEN_FLOAT) }, { label: tr.cashCards[1], value: fmtMx(cashIn) }, { label: tr.cashCards[2], value: fmtMx(cardSales) }, { label: tr.cashCards[3], value: '−' + fmtMx(cashOut) }, { label: tr.cashCards[4], value: fmtMx(expectedCash) }]
+  const movements = movList.map((m) => { const out = m.type === 'Retiro' || m.type === 'Gasto'; return { icon: out ? '↓' : '↑', out, label: m.label, time: m.time, amount: (m.amount >= 0 ? '+' : '−') + fmtMx(Math.abs(m.amount)) } })
+  const movTypes = ['Ingreso', 'Retiro', 'Gasto'].map((t) => ({ label: tr.mov[t] ?? t, on: movForm.type === t, onClick: () => patchMov('type', t) }))
   const grossSales = cashIn + cardSales
   const cogs = Math.round(grossSales * 0.37)
   const fees = Math.round(cardSales * 0.027)
@@ -951,25 +941,21 @@ export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
   const expenses = movList.filter((m) => m.type === 'Gasto').reduce((s, m) => s + Math.abs(m.amount), 0)
   const netProfit = grossSales - cogs - fees - refunds - expenses
   const netMargin = grossSales > 0 ? Math.round(netProfit / grossSales * 100) : 0
-  const pnlRows = [
-    { label: tr.pnlRows[0], value: '+' + fmtMx(grossSales), color: 'var(--text)', strong: true },
-    { label: tr.pnlRows[1], value: '−' + fmtMx(cogs), color: '#c0392b', strong: false },
-    { label: tr.pnlRows[2], value: '−' + fmtMx(fees), color: '#c0392b', strong: false },
-    { label: tr.pnlRows[3], value: '−' + fmtMx(refunds), color: '#c0392b', strong: false },
-    { label: tr.pnlRows[4], value: '−' + fmtMx(expenses), color: '#c0392b', strong: false },
-  ]
+  const pnlRows = [{ label: tr.pnlRows[0], value: '+' + fmtMx(grossSales), strong: true }, { label: tr.pnlRows[1], value: '−' + fmtMx(cogs) }, { label: tr.pnlRows[2], value: '−' + fmtMx(fees) }, { label: tr.pnlRows[3], value: '−' + fmtMx(refunds) }, { label: tr.pnlRows[4], value: '−' + fmtMx(expenses) }]
 
   /* AJUSTES */
-  const setDefs = [{ k: 'inventory', label: 'Control de inventario', desc: 'Descontar stock automáticamente en cada venta.' }, { k: 'notify', label: 'Alertas de stock bajo', desc: 'Avísame cuando un producto baje de 5 unidades.' }, { k: 'tax', label: 'Precios con impuesto incluido', desc: 'Mostrar IVA dentro del precio en la tienda.' }, { k: 'guest', label: 'Compra como invitado', desc: 'Permitir pagar sin crear una cuenta.' }] as { k: keyof typeof settings; label: string; desc: string }[]
-  const settingsList = setDefs.map((s, i) => { const on = settings[s.k]; return { label: tr.setDefs[i].label, desc: tr.setDefs[i].desc, onToggle: () => toggleSetting(s.k), trackBg: on ? '#171717' : 'var(--line2)', knobLeft: on ? '22px' : '3px' } })
+  const setGroups = [
+    { title: T('Inventario', 'Inventory'), keys: [0, 1] }, { title: T('Tienda', 'Storefront'), keys: [2, 3] },
+  ]
+  const setKeys: (keyof typeof settings)[] = ['inventory', 'notify', 'tax', 'guest']
 
-  /* GLOBAL SEARCH */
+  /* BÚSQUEDA GLOBAL */
   const gq = (gQuery || '').toLowerCase().trim()
   const globalOpen = gq.length > 0
   const globalGroups: { label: string; items: { icon: ReactNode; title: string; sub: string; onClick: () => void }[] }[] = []
   if (globalOpen) {
-    const prodHits = products.filter((p) => p.name.toLowerCase().includes(gq) || (p.sku || '').toLowerCase().includes(gq)).slice(0, 4).map((p) => ({ icon: ic('tag', 15), title: p.name, sub: p.sku + ' · ' + fmt(p.price), onClick: () => { setGQuery(''); openEdit(p) } }))
-    const ordHits = oAll.filter((o) => o.id.toLowerCase().includes(gq) || o.name.toLowerCase().includes(gq)).slice(0, 4).map((o) => ({ icon: ic('bag', 15), title: o.id + ' · ' + o.name, sub: o.items, onClick: () => { setGQuery(''); setNavState('Pedidos'); openOrderDetail(o) } }))
+    const prodHits = products.filter((p) => p.name.toLowerCase().includes(gq) || (p.sku || '').toLowerCase().includes(gq)).slice(0, 4).map((p) => ({ icon: ic('tag', 15), title: tn(p.name), sub: p.sku + ' · ' + fmt(p.price), onClick: () => { setGQuery(''); openEdit(p) } }))
+    const ordHits = oAll.filter((o) => o.id.toLowerCase().includes(gq) || o.name.toLowerCase().includes(gq)).slice(0, 4).map((o) => ({ icon: ic('bag', 15), title: o.id + ' · ' + o.name, sub: tn(o.items), onClick: () => { setGQuery(''); setNavState('Pedidos'); openOrderDetail(o) } }))
     const cliHits = cAll.filter((c) => c.name.toLowerCase().includes(gq) || c.email.toLowerCase().includes(gq)).slice(0, 4).map((c) => ({ icon: ic('users', 15), title: c.name, sub: c.email, onClick: () => { setGQuery(''); setNavState('Clientes'); setCQuery(c.name); setPgClients(1) } }))
     if (prodHits.length) globalGroups.push({ label: tr.groupProducts, items: prodHits })
     if (ordHits.length) globalGroups.push({ label: tr.groupOrders, items: ordHits })
@@ -977,761 +963,618 @@ export default function VesperDashboardClient({ lang }: { lang: DemoLang }) {
   }
   const globalEmpty = globalOpen && globalGroups.length === 0
 
-  const crumb = crumbMap[nav] || tr.crumbs.inicio
-  const showRange = nav === 'Inicio'
-  const tLightBg = theme === 'light' ? 'var(--surface)' : 'transparent', tLightColor = theme === 'light' ? 'var(--text)' : 'var(--muted)'
-  const tDarkBg = theme === 'dark' ? 'var(--surface)' : 'transparent', tDarkColor = theme === 'dark' ? 'var(--text)' : 'var(--muted)'
-  const formTitle = d.id ? d.name || tr.formTitleEdit : tr.formTitleNew
-  const saveLabel = d.id ? tr.saveEdit : tr.saveNew
-  const draftStatusPill = (d.status === 'Activo' ? '● ' : '○ ') + (tr.st[d.status || 'Borrador'] ?? d.status)
-  const draftCat = d.cat || curType.cat
-  const draftCatLabel = tr.cat[draftCat] ?? draftCat
+  /* CABECERA EDITORIAL */
+  const titles: Record<string, string> = { Inicio: '', Pedidos: tr.crumbs.pedidos, Productos: tr.crumbs.productos, Form: tn(formTitle), Inventario: tr.crumbs.inventario, Clientes: tr.crumbs.clientes, Pagos: tr.crumbs.pagos, Descuentos: tr.crumbs.descuentos, Caja: tr.crumbs.caja, Ajustes: tr.crumbs.ajustes }
+  const subs: Record<string, string> = {
+    Inicio: `${tr.perfPre} · ${rangeLabel}.`,
+    Pedidos: T(`${oFiltered.length} ${oFiltered.length === 1 ? 'pedido' : 'pedidos'} · ${unfulfilled} sin cumplir`, `${oFiltered.length} ${oFiltered.length === 1 ? 'order' : 'orders'} · ${unfulfilled} unfulfilled`),
+    Productos: T(`${filtered.length} piezas en el catálogo`, `${filtered.length} pieces in the catalogue`),
+    Form: (d.status === 'Activo' ? '● ' : '○ ') + (tr.st[d.status || 'Borrador'] ?? d.status ?? ''),
+    Inventario: T(`${totalUnits} unidades · ${lowStockN} con stock bajo`, `${totalUnits} units · ${lowStockN} low on stock`),
+    Clientes: T(`${cFiltered.length} clientes`, `${cFiltered.length} customers`),
+    Pagos: T('Libro mayor del día: cada línea suma al saldo corrido.', 'The day’s ledger: every line adds to the running balance.'),
+    Descuentos: T(`${coupons.length} cupones`, `${coupons.length} coupons`),
+    Caja: T('Cuenta el efectivo y cuadra el turno.', 'Count the cash and balance the shift.'),
+    Ajustes: tr.storeControls,
+  }
+  const DEPTS = es ? ['Abrigos', 'Calzado', 'Camisería', 'Sastrería', 'Punto', 'Accesorios'] : ['Coats', 'Footwear', 'Shirting', 'Tailoring', 'Knitwear', 'Accessories']
+  const bgUrl = VD_READY.fondo ? VD.fondo : VD.fondoProvisional
+
+  const Search = ({ value, onChange, ph, cls = '' }: { value: string; onChange: (v: string) => void; ph: string; cls?: string }) => (
+    <div className={`vd-search ${cls}`}>{ic('search', 16)}<input className="vd-in" type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={ph} aria-label={ph} /></div>
+  )
 
   return (
-    <div data-theme={theme} className="vesper-root dshell" style={{ display: 'grid', gridTemplateColumns: '236px 1fr', minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', transition: 'background .35s', fontFamily: "'DM Sans',system-ui,sans-serif" }}>
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Bodoni+Moda:wght@500;600&display=swap" />
-      <style>{`
-        .vesper-root, .vesper-root *{box-sizing:border-box}
-        .vesper-root[data-theme="light"]{--bg:#f5f3ef;--surface:#ffffff;--surface2:#faf9f7;--surface3:#f4f2ee;--line:#eceae5;--line2:#dedbd4;--text:#171717;--text2:#3a3a3a;--muted:#6b6b6b;--muted2:#9a978f;--nav:#1a1a1c;--navtext:#c7c5c0;--navmut:#87857f}
-        .vesper-root[data-theme="dark"]{--bg:#0e0f13;--surface:#181a20;--surface2:#141519;--surface3:#20232b;--line:#2b2e37;--line2:#383c46;--text:#ece9e2;--text2:#c9c6bf;--muted:#a29e96;--muted2:#7e7b74;--nav:#111216;--navtext:#c9c6bf;--navmut:#7e7b74}
-        .vesper-root ::selection{background:#171717;color:#fff}
-        .vesper-root ::-webkit-scrollbar{width:10px;height:10px}
-        .vesper-root ::-webkit-scrollbar-track{background:transparent}
-        .vesper-root ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px}
-        .vesper-root input,.vesper-root textarea,.vesper-root select{font-family:inherit;color:var(--text)}
-        .vesper-root input::placeholder,.vesper-root textarea::placeholder{color:var(--muted2)}
-        .vesper-root input:focus,.vesper-root textarea:focus{outline:none;border-color:var(--text) !important}
-        .hv-s2:hover{background:var(--surface2)}
-        .hv-s3:hover{background:var(--surface3)}
-        .hv-op:hover{opacity:.88}
-        .hv-bt:hover{border-color:var(--text)}
-        .hv-nav:hover{background:rgba(255,255,255,.06)}
-        .hv-store:hover{color:#fff;border-color:rgba(255,255,255,.2)}
-        .hv-refund:hover{background:rgba(192,57,43,.06)}
-        .hv-l2:hover{border-color:var(--line2)}
-        .hv-mark:hover{color:var(--text)}
-        @keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-        @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-        @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.3}}
-        @keyframes drawLine{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
-        @keyframes riseArea{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:scaleY(1)}}
-        @keyframes growW{from{width:0}to{width:var(--w)}}
-        @keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
-        @keyframes drawerIn{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
-      `}</style>
-
-      {/* ============ SIDEBAR ============ */}
-      {navOpen && <div className="dshell-backdrop" onClick={() => setNavOpen(false)} />}
-      <aside className={`dshell-nav${navOpen ? ' is-open' : ''}`} style={{ background: 'var(--nav)', color: 'var(--navtext)', padding: '20px 14px', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 10px 20px' }}>
-          <span style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 20, letterSpacing: '.32em', paddingLeft: '.32em', color: '#fff' }}>VESPER</span>
-          <span style={{ fontSize: 9, letterSpacing: '.14em', color: '#0d0d0f', background: '#c7a36a', padding: '2px 7px', borderRadius: 5, fontWeight: 600, marginLeft: 'auto' }}>ADMIN</span>
-        </div>
-        <div style={{ position: 'relative', margin: '0 4px 16px' }}>
-          <span style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--navmut)', display: 'flex' }}>{ic('search', 15)}</span>
-          <input value={gQuery} onChange={(e) => setGQuery(e.target.value)} placeholder={tr.searchPh} style={{ width: '100%', background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 9, padding: '9px 12px 9px 32px', color: '#fff', fontSize: 13 }} />
-          {globalOpen && (
-            <div style={{ position: 'absolute', top: 'calc(100% + 8px)', left: 0, right: 0, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, boxShadow: '0 24px 60px -18px rgba(0,0,0,.55)', zIndex: 60, overflow: 'hidden', maxHeight: 420, overflowY: 'auto', animation: 'viewIn .18s ease both' }}>
-              {globalGroups.map((g, gi) => (
-                <div key={gi}>
-                  <div style={{ padding: '9px 14px 5px', fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--muted2)' }}>{g.label}</div>
-                  {g.items.map((r, ri) => (
-                    <div key={ri} onClick={r.onClick} className="hv-s2" style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '9px 14px', cursor: 'pointer', color: 'var(--text)' }}>
-                      <span style={{ color: 'var(--muted)', display: 'flex', flexShrink: 0 }}>{r.icon}</span>
-                      <div style={{ minWidth: 0 }}><div style={{ fontSize: 12.5, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.title}</div><div style={{ fontSize: 11, color: 'var(--muted2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.sub}</div></div>
+    <div ref={rootRef} data-theme={theme} className={`vd-root dg-t-vesper-dash${enter ? ' lv-on' : ''}`} style={{ ['--vd-img' as string]: `url(${bgUrl})`, ['--vd-img-m' as string]: `url(${VD_READY.fondo ? VD.fondoM : bgUrl})` }}>
+            <div className={`vd-bg${VD_READY.fondo ? ' is-ready' : ''}`} aria-hidden />
+      <div className="vd-wrap">
+        {/* ============ CABECERA: marca, búsqueda, acciones y pestañas ============ */}
+        <header className="vd-top dg">
+          <div className="vd-top-r">
+            <div className="vd-brand"><b>VESPER</b><span>ADMIN</span></div>
+            <div className="vd-search">
+              {ic('search', 16)}
+              <input className="vd-in" type="search" value={gQuery} onChange={(e) => setGQuery(e.target.value)} placeholder={tr.searchPh} aria-label={tr.searchPh} />
+              {globalOpen && (
+                <div className="vd-sres dg">
+                  {globalGroups.map((g, gi) => (
+                    <div key={gi}>
+                      <h4>{g.label}</h4>
+                      {g.items.map((r, ri) => <button type="button" key={ri} onClick={r.onClick}><span className="vd-mut">{r.icon}</span><span><b>{r.title}</b><small>{r.sub}</small></span></button>)}
                     </div>
                   ))}
+                  {globalEmpty && <div className="vd-empty">{tr.noResults}</div>}
                 </div>
-              ))}
-              {globalEmpty && <div style={{ padding: '20px 14px', textAlign: 'center', fontSize: 12.5, color: 'var(--muted2)' }}>{tr.noResults}</div>}
+              )}
             </div>
-          )}
-        </div>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto' }}>
-          {navItems.map((n, i) => (
-            <div key={i} onClick={() => { n.onClick(); setNavOpen(false) }} className="hv-nav" style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '9px 11px', borderRadius: 8, cursor: 'pointer', fontSize: 13.5, fontWeight: n.weight as CSSProperties['fontWeight'], background: n.bg, color: n.color, transition: 'background .18s' }}>
-              <span style={{ width: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.92 }}>{n.iconEl}</span>{n.label}
-              {n.badge && <span style={{ marginLeft: 'auto', fontSize: 10.5, background: n.badgeBg, color: n.badgeColor, padding: '1px 7px', borderRadius: 10, fontWeight: 600 }}>{n.badge}</span>}
-            </div>
-          ))}
-        </nav>
-        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 14 }}>
-          <a href="#" className="hv-store" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 11px', borderRadius: 8, textDecoration: 'none', color: 'var(--navmut)', fontSize: 13, border: '1px solid rgba(255,255,255,.09)' }}><span>↗</span>{tr.viewStore}</a>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 9, background: 'rgba(255,255,255,.05)' }}>
-            <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,#c7a36a,#8a6d3b)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: '#0d0d0f', fontWeight: 700, flexShrink: 0 }}>AV</div>
-            <div style={{ lineHeight: 1.3, minWidth: 0 }}><div style={{ fontSize: 12.5, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Alejandro Vega</div><div style={{ fontSize: 11, color: 'var(--navmut)' }}>{tr.owner}</div></div>
-          </div>
-        </div>
-      </aside>
-
-      {/* ============ MAIN ============ */}
-      <main style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        {/* TOPBAR */}
-        <header className="vd-head" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--surface)', borderBottom: '1px solid var(--line)', padding: '0 30px', height: 62, display: 'flex', alignItems: 'center', gap: 16 }}>
-          <button className="dshell-hamb" onClick={() => setNavOpen(true)} aria-label="Menu" aria-expanded={navOpen} style={{ width: 38, height: 38, borderRadius: 9, border: '1px solid var(--line)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg></button>
-          <div className="vd-crumb" style={{ minWidth: 0 }}><div style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{crumb}</div></div>
-          <div style={{ flex: 1 }} />
-          {showRange && (
-            <div className="vd-range" style={{ display: 'flex', background: 'var(--surface3)', border: '1px solid var(--line)', borderRadius: 9, overflow: 'hidden' }}>
-              {ranges.map((r, i) => (
-                <button key={i} onClick={r.onClick} style={{ background: r.bg, color: r.color, border: 'none', padding: '7px 13px', cursor: 'pointer', fontSize: 12.5, fontWeight: 500, transition: 'all .18s' }}>{r.label}</button>
-              ))}
-            </div>
-          )}
-          <div style={{ display: 'flex', background: 'var(--surface3)', border: '1px solid var(--line)', borderRadius: 10, padding: 3, gap: 3 }}>
-            <button onClick={() => setTheme('light')} style={{ display: 'flex', alignItems: 'center', gap: 6, border: 'none', background: tLightBg, color: tLightColor, padding: '6px 12px', borderRadius: 7, cursor: 'pointer', fontSize: 12.5, fontWeight: 500, transition: 'all .18s' }}>{ic('sun', 15)}{tr.themeLight}</button>
-            <button onClick={() => setTheme('dark')} style={{ display: 'flex', alignItems: 'center', gap: 6, border: 'none', background: tDarkBg, color: tDarkColor, padding: '6px 12px', borderRadius: 7, cursor: 'pointer', fontSize: 12.5, fontWeight: 500, transition: 'all .18s' }}>{ic('moon', 15)}{tr.themeDark}</button>
-          </div>
-          <div style={{ position: 'relative' }}>
-            <button onClick={toggleNotif} title={tr.notifTitle} className="hv-s3" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer' }}>
-              {ic('bell', 17)}
-              {!!unreadN && <span style={{ position: 'absolute', top: 4, right: 5, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8, background: '#c0392b', color: '#fff', fontSize: 9.5, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid var(--surface)' }}>{unreadN}</span>}
-            </button>
-            {notifOpen && (
-              <>
-                <div onClick={closeNotif} style={{ position: 'fixed', inset: 0, zIndex: 40 }} />
-                <div style={{ position: 'absolute', top: 48, right: 0, width: 352, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 15, boxShadow: '0 24px 60px -18px rgba(0,0,0,.4)', zIndex: 50, overflow: 'hidden', animation: 'viewIn .2s ease both' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px 18px', borderBottom: '1px solid var(--line)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}><span style={{ fontSize: 14, fontWeight: 600 }}>{tr.notifTitle}</span>{!!unreadN && <span style={{ fontSize: 10.5, fontWeight: 700, color: '#fff', background: '#c0392b', padding: '1px 7px', borderRadius: 9 }}>{unreadN}</span>}</div>
-                    <span onClick={markAllRead} className="hv-mark" style={{ fontSize: 11.5, color: 'var(--muted)', cursor: 'pointer', fontWeight: 500 }}>{tr.markAllRead}</span>
-                  </div>
-                  <div style={{ maxHeight: 370, overflowY: 'auto' }}>
-                    {notifs.map((nt, i) => (
-                      <div key={i} onClick={nt.onClick} className="hv-s3" style={{ display: 'flex', gap: 12, padding: '13px 18px', borderBottom: '1px solid var(--line)', cursor: 'pointer', background: nt.bg, transition: 'background .15s' }}>
-                        <span style={{ width: 36, height: 36, borderRadius: 10, background: nt.iconBg, color: nt.iconColor, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{nt.icon}</span>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 12.5, lineHeight: 1.45 }}><span style={{ fontWeight: 600 }}>{nt.title}</span> · {nt.text}</div>
-                          <div style={{ fontSize: 11, color: 'var(--muted2)', marginTop: 3 }}>{nt.time}</div>
-                        </div>
-                        {nt.unread && <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#2f5fd0', flexShrink: 0, marginTop: 6 }} />}
-                      </div>
-                    ))}
-                  </div>
-                  <div onClick={() => setNav('Pedidos')} className="hv-s2" style={{ padding: 13, textAlign: 'center', fontSize: 12.5, color: 'var(--text)', cursor: 'pointer', fontWeight: 500, borderTop: '1px solid var(--line)' }}>{tr.viewAllActivity}</div>
-                </div>
-              </>
-            )}
-          </div>
-        </header>
-
-        <div style={{ padding: '26px 30px 60px', flex: 1 }}>
-          {/* ==================== INICIO ==================== */}
-          {nav === 'Inicio' && (
-            <div key="v-home" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div style={{ marginBottom: 22 }}>
-                <h1 style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 32, margin: 0, fontWeight: 500 }}>{tr.greeting}</h1>
-                <p style={{ margin: '5px 0 0', color: 'var(--muted)', fontSize: 14 }}>{tr.perfPre} · {rangeLabel}.</p>
+            <div className="vd-acts">
+              <Link href="/demos/vesper-store" className="vd-btn" aria-label={tr.viewStore}>{ic('store', 16)}<span className="vd-hide-s">{tr.viewStore}</span></Link>
+              <div className="vd-theme" role="group" aria-label={T('Tema', 'Theme')}>
+                <button type="button" onClick={() => setTheme('light')} aria-pressed={theme === 'light'} aria-label={tr.themeLight}>{ic('sun', 16)}</button>
+                <button type="button" onClick={() => setTheme('dark')} aria-pressed={theme === 'dark'} aria-label={tr.themeDark}>{ic('moon', 16)}</button>
               </div>
-
-              {/* KPI strip */}
-              <div className="dcards-5" style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 0, border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', overflow: 'hidden', marginBottom: 20 }}>
-                {kpis.map((k, i) => (
-                  <div key={i} style={{ padding: '18px 20px', borderRight: '1px solid var(--line)' }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 9 }}>{k.label}</div>
-                    <div style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 26, lineHeight: 1, marginBottom: 9 }}>{k.display}</div>
-                    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 600, color: k.deltaColor, whiteSpace: 'nowrap' }}><span>{k.deltaIcon}</span>{k.delta}<span style={{ color: 'var(--muted2)', fontWeight: 400 }}>vs</span></div>
-                      <svg viewBox="0 0 100 26" preserveAspectRatio="none" style={{ width: 56, height: 22, overflow: 'visible', flexShrink: 0 }}><path d={k.sparkArea} fill={k.sparkFill} /><path d={k.sparkLine} fill="none" stroke={k.sparkColor} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Chart + funnel */}
-              <div className="dcol-2" style={{ display: 'grid', gridTemplateColumns: '1.65fr 1fr', gap: 18, marginBottom: 18 }}>
-                <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 22 }}>
-                    <div>
-                      <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>{tr.salesTotal}</div>
-                      <div style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 30, lineHeight: 1 }}>{chartTotal}</div>
-                    </div>
-                    <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--muted)' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ width: 16, height: 3, borderRadius: 3, background: '#171717' }} />{tr.thisPeriod}</span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ width: 16, height: 3, borderRadius: 3, background: 'var(--line2)' }} />{tr.prev}</span>
-                    </div>
-                  </div>
-                  <div style={{ position: 'relative', height: 230 }}>
-                    {yLabels.map((y, i) => (
-                      <div key={i} style={{ position: 'absolute', left: 0, right: 0, top: y.top, height: 0, borderTop: '1px solid var(--line)', pointerEvents: 'none' }}><span style={{ position: 'absolute', left: 0, top: -8, fontSize: 10.5, color: 'var(--muted2)', background: 'var(--surface)', paddingRight: 6 }}>{y.label}</span></div>
-                    ))}
-                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', left: 44, right: 8, top: 4, bottom: 22, width: 'calc(100% - 52px)', height: 'calc(100% - 26px)', overflow: 'visible' }}>
-                      <defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#171717" stopOpacity="0.16" /><stop offset="1" stopColor="#171717" stopOpacity="0" /></linearGradient></defs>
-                      <path d={prevPath} fill="none" stroke="var(--line2)" strokeWidth={1.4} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" style={{ opacity: 0.9 }} />
-                      <path d={areaPath} fill="url(#areaFill)" style={{ transformOrigin: 'bottom', animation: 'riseArea .8s ease both' }} />
-                      <path d={linePath} fill="none" stroke="#171717" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" strokeDasharray="1200" style={{ animation: 'drawLine 1.3s ease both' }} />
-                      {hOn && (
-                        <>
-                          <line x1={hpt.x} y1={0} x2={hpt.x} y2={100} stroke="var(--muted2)" strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-                          <circle cx={hpt.x} cy={hpt.y} r={4} fill="#171717" vectorEffect="non-scaling-stroke" />
-                          <circle cx={hpt.x} cy={hpt.y} r={8} fill="#171717" fillOpacity="0.12" vectorEffect="non-scaling-stroke" />
-                        </>
-                      )}
-                    </svg>
-                    <div style={{ position: 'absolute', left: 44, right: 8, top: 4, bottom: 22, display: 'flex' }}>
-                      {hoverCols.map((h, i) => (
-                        <div key={i} onMouseEnter={h.onEnter} onMouseLeave={h.onLeave} style={{ flex: 1, height: '100%', cursor: 'crosshair' }} />
-                      ))}
-                    </div>
-                    <div style={{ position: 'absolute', left: 44, right: 8, bottom: 0, display: 'flex', justifyContent: 'space-between' }}>
-                      {xLabels.map((x, i) => (
-                        <span key={i} style={{ fontSize: 10.5, color: 'var(--muted2)' }}>{x}</span>
-                      ))}
-                    </div>
-                    {hOn && (
-                      <div style={{ position: 'absolute', left: tipLeft, top: tipTop, transform: 'translate(-50%,-115%)', background: '#171717', color: '#fff', padding: '8px 12px', borderRadius: 9, fontSize: 12, whiteSpace: 'nowrap', pointerEvents: 'none', boxShadow: '0 8px 22px -8px rgba(0,0,0,.5)', zIndex: 3 }}><div style={{ fontSize: 10.5, opacity: 0.65, marginBottom: 2 }}>{tipLabel}</div><div style={{ fontWeight: 600, fontSize: 13.5 }}>{tipVal}</div></div>
-                    )}
-                  </div>
-                </div>
-
-                {/* FUNNEL */}
-                <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                  <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 20 }}>{tr.funnelTitle}</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    {funnel.map((f, i) => (
-                      <div key={i}>
-                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 7 }}><span style={{ fontSize: 13 }}>{f.label}</span><span style={{ fontSize: 13, fontWeight: 600 }}>{f.value}</span></div>
-                        <div style={{ height: 9, borderRadius: 6, background: 'var(--surface3)', overflow: 'hidden' }}><div style={{ height: '100%', width: f.w, background: f.color, borderRadius: 6 }} /></div>
-                        <div style={{ fontSize: 11, color: 'var(--muted2)', marginTop: 5 }}>{f.rate}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* bottom row */}
-              <div className="dcards-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 18 }}>
-                <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                  <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 18 }}>{tr.channelTitle}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-                    <div style={{ position: 'relative', width: 112, height: 112, flexShrink: 0 }}>
-                      <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: donut }} />
-                      <div style={{ position: 'absolute', inset: 17, borderRadius: '50%', background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}><span style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 20 }}>1,284</span><span style={{ fontSize: 9, letterSpacing: '.08em', color: 'var(--muted2)' }}>{tr.donutLabel}</span></div>
-                    </div>
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 11 }}>
-                      {channels.map((c, i) => (
-                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 12.5 }}><span style={{ width: 9, height: 9, borderRadius: 3, background: c.color }} /><span style={{ flex: 1, color: 'var(--text2)' }}>{c.label}</span><span style={{ fontWeight: 600 }}>{c.pct}</span></div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}><span style={{ fontSize: 13, color: 'var(--muted)' }}>{tr.bestSellers}</span><span onClick={() => setNav('Productos')} style={{ fontSize: 12, color: 'var(--text)', cursor: 'pointer', fontWeight: 500, textDecoration: 'underline', textUnderlineOffset: 3 }}>{tr.viewAll}</span></div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                    {topProducts.map((p, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ width: 38, height: 44, borderRadius: 7, overflow: 'hidden', flexShrink: 0, background: 'var(--surface3)' }}><div style={{ width: '100%', height: '100%', background: `url(${p.imgUrl}) center/cover` }} /></div>
-                        <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: 5 }}>{p.name}</div><div style={{ height: 4, borderRadius: 4, background: 'var(--surface3)', overflow: 'hidden' }}><div style={{ height: '100%', width: p.barW, background: '#171717', borderRadius: 4 }} /></div></div>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, flexShrink: 0 }}>{p.revFmt}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}><span style={{ fontSize: 13, color: 'var(--muted)' }}>{tr.recentOrdersTitle}</span><span onClick={() => setNav('Pedidos')} style={{ fontSize: 12, color: 'var(--text)', cursor: 'pointer', fontWeight: 500, textDecoration: 'underline', textUnderlineOffset: 3 }}>{tr.viewAll}</span></div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    {recentOrders.map((o, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
-                        <span style={{ width: 26, height: 26, borderRadius: '50%', background: o.avBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10.5, fontWeight: 700, color: '#fff', flexShrink: 0 }}>{o.initials}</span>
-                        <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.name}</div><div style={{ fontSize: 11, color: 'var(--muted2)' }}>{o.id}</div></div>
-                        <span style={{ fontSize: 12.5, fontWeight: 600 }}>{o.total}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-          {/* ==================== PRODUCTOS ==================== */}
-          {nav === 'Productos' && (
-            <div key="v-products" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18, flexWrap: 'wrap' }}>
-                <div style={{ position: 'relative', flex: 1, minWidth: 220 }}>
-                  <span style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted2)' }}>⌕</span>
-                  <input value={pQuery} onChange={(e) => { setPQuery(e.target.value); setPgProducts(1) }} placeholder={tr.searchByTitle} style={{ width: '100%', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 10, padding: '11px 14px 11px 36px', fontSize: 13.5 }} />
-                </div>
-                <div style={{ display: 'flex', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 10, overflow: 'hidden' }}>
-                  {catFilters.map((c, i) => (
-                    <button key={i} onClick={c.onClick} style={{ background: c.bg, color: c.color, border: 'none', padding: '10px 14px', cursor: 'pointer', fontSize: 12.5, fontWeight: 500, transition: 'all .18s' }}>{c.label}</button>
-                  ))}
-                </div>
-                <button onClick={openNew} className="hv-op" style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#171717', color: '#fff', border: 'none', padding: '11px 18px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}><span style={{ fontSize: 15 }}>＋</span>{tr.addProduct}</button>
-              </div>
-              <div className="dtable-wrap" style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '52px 1.7fr 110px 1fr 1fr 90px 70px', gap: 14, padding: '14px 22px', borderBottom: '1px solid var(--line)', fontSize: 11, letterSpacing: '.03em', textTransform: 'uppercase', color: 'var(--muted2)', fontWeight: 600 }}>
-                  <span /><span>{tr.thProducto}</span><span>{tr.thEstado}</span><span>{tr.thInventario}</span><span>{tr.thCategoria}</span><span>{tr.thPrecio}</span><span />
-                </div>
-                {productRows.map((p, i) => (
-                  <div key={i} className="hv-s2" style={{ display: 'grid', gridTemplateColumns: '52px 1.7fr 110px 1fr 1fr 90px 70px', gap: 14, padding: '12px 22px', borderBottom: '1px solid var(--line)', alignItems: 'center', animation: 'rowIn .35s both', animationDelay: p.delay }}>
-                    <div style={{ width: 40, height: 46, borderRadius: 7, overflow: 'hidden', background: 'var(--surface3)' }}><div style={{ width: '100%', height: '100%', background: `url(${p.imgUrl}) center/cover` }} /></div>
-                    <div style={{ minWidth: 0 }}><div style={{ fontSize: 13.5, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div><div style={{ fontSize: 11.5, color: 'var(--muted2)' }}>{p.sku}</div></div>
-                    <span><Pill text={p.status} color={p.stColor} bg={p.stBg} /></span>
-                    <span style={{ fontSize: 12.5, color: p.invColor }}>{p.invText}</span>
-                    <span style={{ fontSize: 12.5, color: 'var(--text2)' }}>{p.cat}</span>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{p.priceFmt}</span>
-                    <button onClick={p.onEdit} className="hv-bt" style={{ background: 'var(--surface2)', border: '1px solid var(--line)', color: 'var(--text)', padding: '7px 12px', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>{tr.edit}</button>
-                  </div>
-                ))}
-                {productRows.length === 0 && <div style={{ padding: 44, textAlign: 'center', color: 'var(--muted2)', fontSize: 14 }}>{tr.noResultsDot}</div>}
-                <PagerBar p={prodPager} />
-              </div>
-            </div>
-          )}
-
-          {/* ==================== PRODUCT FORM ==================== */}
-          {nav === 'Form' && (
-            <div key="v-form" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both', maxWidth: 960, margin: '0 auto' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
-                <button onClick={backToProducts} className="hv-s3" style={{ width: 34, height: 34, borderRadius: 9, border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--text)', cursor: 'pointer', fontSize: 16 }}>←</button>
-                <h1 style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 26, margin: 0, fontWeight: 500, flex: 1 }}>{formTitle}</h1>
-                <span style={{ fontSize: 12.5, color: 'var(--muted2)' }}>{draftStatusPill}</span>
-              </div>
-
-              <div className="dcol-2" style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 18, alignItems: 'start' }}>
-                {/* LEFT */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 4 }}>{tr.typeOfProduct}</div>
-                    <p style={{ margin: '0 0 15px', fontSize: 12, color: 'var(--muted2)' }}>{tr.typeHint}</p>
-                    <div className="dcards-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10 }}>
-                      {typeCards.map((t, i) => (
-                        <button key={i} onClick={t.onClick} className="hv-l2" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '15px 8px', borderRadius: 12, border: `1px solid ${t.border}`, background: t.bg, color: t.color, cursor: 'pointer', transition: 'all .18s' }}>
-                          <span style={{ color: t.iconColor, display: 'flex' }}>{t.iconEl}</span>
-                          <span style={{ fontSize: 12, fontWeight: 500, textAlign: 'center', lineHeight: 1.25 }}>{t.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                    <label style={{ display: 'flex', flexDirection: 'column', gap: 7, marginBottom: 18 }}><span style={{ fontSize: 12.5, fontWeight: 600 }}>{tr.fTitle}</span><input value={d.name || ''} onChange={(e) => patchDraft('name', e.target.value)} placeholder={tr.fTitlePh} style={{ background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '11px 14px', fontSize: 14 }} /></label>
-                    <label style={{ display: 'flex', flexDirection: 'column', gap: 7 }}><span style={{ fontSize: 12.5, fontWeight: 600 }}>{tr.fDesc}</span><textarea value={d.desc || ''} onChange={(e) => patchDraft('desc', e.target.value)} rows={4} placeholder={tr.fDescPh} style={{ background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '11px 14px', fontSize: 13.5, resize: 'vertical', lineHeight: 1.55 }} /></label>
-                  </div>
-
-                  {/* Media */}
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 5 }}>{tr.media}</div>
-                    <p style={{ margin: '0 0 16px', fontSize: 12, color: 'var(--muted2)' }}>{tr.mediaHint}</p>
-                    <div className="dcol-3" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: 12 }}>
-                      <div style={{ width: '100%', height: 180, borderRadius: 12, overflow: 'hidden', background: d.img ? `var(--surface3) url(${d.img}) center/cover` : 'var(--surface2)', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted2)', fontSize: 12.5 }}>{d.img ? '' : tr.mainPhoto}</div>
-                      <div style={{ width: '100%', height: 180, borderRadius: 12, background: 'var(--surface2)', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted2)', fontSize: 12.5 }}>{tr.addSlot}</div>
-                      <div style={{ width: '100%', height: 180, borderRadius: 12, background: 'var(--surface2)', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted2)', fontSize: 12.5 }}>{tr.addSlot}</div>
-                    </div>
-                  </div>
-
-                  {/* Pricing */}
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 16 }}>{tr.pricing}</div>
-                    <div className="dcards-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
-                      <label style={{ display: 'flex', flexDirection: 'column', gap: 7 }}><span style={{ fontSize: 12, color: 'var(--muted)' }}>{tr.fPrice}</span><div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '0 12px' }}><span style={{ color: 'var(--muted2)', fontSize: 14 }}>$</span><input value={d.price || ''} onChange={numInput('price')} inputMode="numeric" placeholder="0.00" style={{ border: 'none', background: 'transparent', padding: '11px 6px', fontSize: 14, width: '100%' }} /></div></label>
-                      <label style={{ display: 'flex', flexDirection: 'column', gap: 7 }}><span style={{ fontSize: 12, color: 'var(--muted)' }}>{tr.comparePrice}</span><div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '0 12px' }}><span style={{ color: 'var(--muted2)', fontSize: 14 }}>$</span><input value={d.compare || ''} onChange={numInput('compare')} inputMode="numeric" placeholder="0.00" style={{ border: 'none', background: 'transparent', padding: '11px 6px', fontSize: 14, width: '100%' }} /></div></label>
-                      <label style={{ display: 'flex', flexDirection: 'column', gap: 7 }}><span style={{ fontSize: 12, color: 'var(--muted)' }}>{tr.costPerItem}</span><div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '0 12px' }}><span style={{ color: 'var(--muted2)', fontSize: 14 }}>$</span><input value={d.cost || ''} onChange={numInput('cost')} inputMode="numeric" placeholder="0.00" style={{ border: 'none', background: 'transparent', padding: '11px 6px', fontSize: 14, width: '100%' }} /></div></label>
-                    </div>
-                    <div style={{ display: 'flex', gap: 26, marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
-                      <div style={{ fontSize: 12.5 }}><span style={{ color: 'var(--muted)' }}>{tr.marginLbl}</span><span style={{ fontWeight: 600 }}>{marginPct}</span></div>
-                      <div style={{ fontSize: 12.5 }}><span style={{ color: 'var(--muted)' }}>{tr.profitLbl}</span><span style={{ fontWeight: 600 }}>{profitFmt}</span></div>
-                    </div>
-                  </div>
-
-                  {/* Type-specific specs */}
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 5 }}><div style={{ fontSize: 13.5, fontWeight: 600 }}>{tr.specs}</div><span style={{ fontSize: 11, fontWeight: 600, color: '#8a6d1e', background: 'rgba(199,163,106,.2)', padding: '2px 9px', borderRadius: 7 }}>{typeLabel}</span></div>
-                    <p style={{ margin: '0 0 16px', fontSize: 12, color: 'var(--muted2)' }}>{tr.specsHint}</p>
-                    <div className="dcards-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                      {typeAttrs.map((f, i) => (
-                        <label key={i} style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>{f.label}</span>
-                          {f.isSelect && (
-                            <select value={f.value} onChange={f.onChange} style={{ background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '11px 12px', fontSize: 13.5, cursor: 'pointer' }}>
-                              <option value="">{f.placeholder}</option>
-                              {f.options.map((o, oi) => (<option key={oi} value={o.value}>{o.label}</option>))}
-                            </select>
-                          )}
-                          {f.isNum && (
-                            <div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '0 12px' }}><input value={f.value} onChange={f.onChange} inputMode="numeric" placeholder="0" style={{ border: 'none', background: 'transparent', padding: '11px 4px', fontSize: 13.5, width: '100%' }} /><span style={{ color: 'var(--muted2)', fontSize: 12.5 }}>{f.unit}</span></div>
-                          )}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Inventory */}
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 16 }}>{tr.invWord}</div>
-                    <div className="dcards-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                      <label style={{ display: 'flex', flexDirection: 'column', gap: 7 }}><span style={{ fontSize: 12, color: 'var(--muted)' }}>{tr.skuCode}</span><input value={d.sku || ''} onChange={(e) => patchDraft('sku', e.target.value)} placeholder="VS-000" style={{ background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '11px 14px', fontSize: 13.5 }} /></label>
-                      <label style={{ display: 'flex', flexDirection: 'column', gap: 7 }}><span style={{ fontSize: 12, color: 'var(--muted)' }}>{tr.qtyAvailable}</span><input value={d.stock || ''} onChange={numInput('stock')} inputMode="numeric" placeholder="0" style={{ background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '11px 14px', fontSize: 13.5 }} /></label>
-                    </div>
-                  </div>
-
-                  {/* Variants */}
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 5 }}>{variantAxisLabel}</div>
-                    <p style={{ margin: '0 0 14px', fontSize: 12, color: 'var(--muted2)' }}>{tr.variantHint}</p>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-                      {draftSizes.map((s, i) => (
-                        <button key={i} onClick={s.onClick} style={{ minWidth: 44, background: s.bg, color: s.color, border: `1px solid ${s.border}`, padding: '8px 12px', borderRadius: 9, cursor: 'pointer', fontSize: 13, fontWeight: 500, transition: 'all .18s' }}>{s.label}</button>
-                      ))}
-                    </div>
-                    {variantRows.length > 0 && (
-                      <div className="dtable-wrap" style={{ border: '1px solid var(--line)', borderRadius: 11, overflow: 'hidden' }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px 130px', gap: 12, padding: '10px 16px', background: 'var(--surface2)', borderBottom: '1px solid var(--line)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '.03em', color: 'var(--muted2)', fontWeight: 600 }}><span>{tr.thVariante}</span><span>{tr.fPrice}</span><span>{tr.thStock}</span></div>
-                        {variantRows.map((v, i) => (
-                          <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 110px 130px', gap: 12, padding: '11px 16px', borderBottom: '1px solid var(--line)', alignItems: 'center' }}>
-                            <span style={{ fontSize: 13, fontWeight: 500 }}>{v.size}</span>
-                            <span style={{ fontSize: 13, color: 'var(--muted)' }}>{v.price}</span>
-                            <input value={v.stock} onChange={v.onInput} inputMode="numeric" style={{ background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 8, padding: '7px 10px', fontSize: 13, width: 100 }} />
-                          </div>
+              <div style={{ position: 'relative' }}>
+                <button type="button" className="vd-btn vd-sq vd-bell" onClick={toggleNotif} aria-label={tr.notifTitle} aria-expanded={notifOpen}>{ic('bell', 17)}{!!unreadN && <b>{unreadN}</b>}</button>
+                {notifOpen && (
+                  <>
+                    <div onClick={closeNotif} style={{ position: 'fixed', inset: 0, zIndex: 40 }} aria-hidden />
+                    <div className="vd-pop dg" role="dialog" aria-label={tr.notifTitle}>
+                      <div className="vd-pop-h"><b>{tr.notifTitle}</b><button type="button" className="vd-link" onClick={markAllRead}>{tr.markAllRead}</button></div>
+                      <div className="vd-pop-l">
+                        {notifs.map((nt, i) => (
+                          <button type="button" key={i} className="vd-nt" onClick={nt.onClick}>
+                            <i style={{ color: `var(--vd-${nt.tone})`, background: `color-mix(in srgb, var(--vd-${nt.tone}) 14%, transparent)` }}>{nt.icon}</i>
+                            <div><b style={{ fontWeight: 600 }}>{nt.title}</b> · {nt.text}<small>{nt.time}</small></div>
+                            {nt.unread && <u aria-label={T('Sin leer', 'Unread')} />}
+                          </button>
                         ))}
                       </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* RIGHT sidebar */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 18, position: 'sticky', top: 80 }}>
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '20px 22px' }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>{tr.statusWord}</div>
-                    <div style={{ display: 'flex', background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, overflow: 'hidden' }}>
-                      {draftStatuses.map((st, i) => (
-                        <button key={i} onClick={st.onClick} style={{ flex: 1, background: st.bg, color: st.color, border: 'none', padding: 9, cursor: 'pointer', fontSize: 12.5, fontWeight: 500 }}>{st.label}</button>
-                      ))}
+                      <button type="button" className="vd-link" style={{ width: '100%', justifyContent: 'center', borderTop: '1px solid var(--vd-line2)' }} onClick={() => setNav('Pedidos')}>{tr.viewAllActivity}</button>
                     </div>
-                  </div>
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '20px 22px' }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 14 }}>{tr.organization}</div>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>{tr.storeCategory}</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, padding: '9px 12px', background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 9 }}><span style={{ width: 7, height: 7, borderRadius: '50%', background: '#8a6d1e' }} /><span style={{ fontSize: 12.5, fontWeight: 500 }}>{draftCatLabel}</span><span style={{ fontSize: 11, color: 'var(--muted2)', marginLeft: 'auto' }}>{tr.autoByType}</span></div>
-                    <label style={{ display: 'flex', flexDirection: 'column', gap: 7 }}><span style={{ fontSize: 12, color: 'var(--muted)' }}>{tr.vendorWord}</span><input value={d.vendor || ''} onChange={(e) => patchDraft('vendor', e.target.value)} placeholder={tr.vendorPh} style={{ background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 10, padding: '10px 12px', fontSize: 13 }} /></label>
-                  </div>
-                  <button onClick={saveDraft} className="hv-op" style={{ background: '#171717', color: '#fff', border: 'none', padding: 14, borderRadius: 11, cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>{saveLabel}</button>
-                  <button onClick={backToProducts} className="hv-s3" style={{ background: 'transparent', border: '1px solid var(--line)', color: 'var(--text2)', padding: 12, borderRadius: 11, cursor: 'pointer', fontSize: 13.5 }}>{tr.discard}</button>
-                </div>
+                  </>
+                )}
               </div>
+              <Mono text="AV" size={44} />
+            </div>
+          </div>
+          <nav className="vd-tabs" aria-label={T('Secciones del panel', 'Dashboard sections')}>
+            {navItems.map((n) => (
+              <button type="button" key={n.id} className={`vd-tab${activeKey === n.id ? ' is-on' : ''}`} aria-current={activeKey === n.id ? 'page' : undefined} onClick={() => setNav(n.id)}>
+                {n.label}{n.badge && <em className={n.warn ? 'is-warn' : ''}>{n.badge}</em>}
+              </button>
+            ))}
+          </nav>
+        </header>
+
+        <main key={nav} className="vd-view">
+          {/* ============ CABECERA EDITORIAL ============ */}
+          <div className="vd-hd">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+              {nav === 'Form' && <button type="button" className="vd-btn vd-sq vd-back" onClick={backToProducts} aria-label={tr.crumbs.productos}>←</button>}
+              <div style={{ minWidth: 0 }}>
+                {nav === 'Inicio'
+                  ? <h1 className="lv-in">{GREET[lang][dayPart]}, <em className="vd-it">Alejandro</em>.</h1>
+                  : <h1>{titles[nav] ?? ''}</h1>}
+                <p>{subs[nav]}</p>
+              </div>
+            </div>
+            {nav === 'Inicio' && phase === 'ready' && rangeEl}
+          </div>
+
+          {!online && <div className="vd-off" role="status"><i aria-hidden />{T(`Sin conexión: mostrando los datos de las ${syncAt || '--:--'}. Los cambios se guardarán al volver.`, `Offline: showing the data from ${syncAt || '--:--'}. Changes will save when you reconnect.`)}</div>}
+          {phase === 'loading' && (
+            <div role="status" aria-busy="true" aria-label={T('Cargando el panel', 'Loading the dashboard')}>
+              <div className="vd-sk vd-slab" style={{ height: 150 }} />
+              <div className="vd-sk-g"><div className="vd-sk" style={{ height: 360 }} /><div className="vd-sk" style={{ height: 360 }} /></div>
             </div>
           )}
-          {/* ==================== INVENTARIO ==================== */}
-          {nav === 'Inventario' && (
-            <div key="v-inv" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div className="dcards-5" style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 16, marginBottom: 20 }}>
-                {invStats.map((s, i) => (
-                  <div key={i} style={{ border: '1px solid var(--line)', borderRadius: 13, background: 'var(--surface)', padding: '18px 20px' }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 9 }}>{s.label}</div>
-                    <div style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 25, color: s.color }}>{s.value}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="dtable-wrap" style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '52px 1.8fr 1fr 110px 130px 120px', gap: 14, padding: '14px 22px', borderBottom: '1px solid var(--line)', fontSize: 11, letterSpacing: '.03em', textTransform: 'uppercase', color: 'var(--muted2)', fontWeight: 600 }}>
-                  <span /><span>{tr.thProducto}</span><span>{tr.thSku}</span><span>{tr.thCommitted}</span><span>{tr.thAvailable}</span><span>{tr.thAdjust}</span>
-                </div>
-                {invRows.map((r, i) => (
-                  <div key={i} className="hv-s2" style={{ display: 'grid', gridTemplateColumns: '52px 1.8fr 1fr 110px 130px 120px', gap: 14, padding: '11px 22px', borderBottom: '1px solid var(--line)', alignItems: 'center', animation: 'rowIn .35s both', animationDelay: r.delay }}>
-                    <div style={{ width: 38, height: 44, borderRadius: 7, overflow: 'hidden', background: 'var(--surface3)' }}><div style={{ width: '100%', height: '100%', background: `url(${r.imgUrl}) center/cover` }} /></div>
-                    <div style={{ minWidth: 0 }}><div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</div><div style={{ fontSize: 11.5, color: r.tagColor }}>{r.tag}</div></div>
-                    <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{r.sku}</span>
-                    <span style={{ fontSize: 13 }}>{r.committed}</span>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: r.availColor }}>{r.stock}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 0, border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden', width: 'max-content' }}>
-                      <button onClick={r.onMinus} className="hv-s3" style={{ background: 'var(--surface2)', border: 'none', color: 'var(--text)', width: 30, height: 30, cursor: 'pointer', fontSize: 15 }}>−</button>
-                      <span style={{ width: 34, textAlign: 'center', fontSize: 13, fontWeight: 600 }}>{r.stock}</span>
-                      <button onClick={r.onPlus} className="hv-s3" style={{ background: 'var(--surface2)', border: 'none', color: 'var(--text)', width: 30, height: 30, cursor: 'pointer', fontSize: 15 }}>＋</button>
+          {phase === 'error' && (
+            <section className="vd-lite dg-lite vd-state" role="alert">
+              <b>{T('No pudimos cargar el panel', 'We couldn’t load the dashboard')}</b>
+              <p>{T('Tus datos están a salvo. Revisa la conexión e inténtalo de nuevo.', 'Your data is safe. Check your connection and try again.')}</p>
+              <button type="button" className="vd-btn is-solid" onClick={retryLoad}>{T('Reintentar', 'Retry')}</button>
+            </section>
+          )}
+          {phase === 'ready' && (<>
+
+          {/* ==================== INICIO ==================== */}
+          {nav === 'Inicio' && (
+            <>
+              <section className="vd-slab dg lv-in vd-mb" style={stag(1, 90)} aria-label={T('Indicadores', 'Key figures')}>
+                <div className="vd-figs">
+                  {kpis.map((k, i) => (
+                    <div className="vd-fig" key={i}>
+                      <div className="vd-fig-k">{k.label}</div>
+                      <span className="vd-fig-v"><CountText text={k.v} play={enter} delay={i * 90 + 250} /></span>
+                      <span className={`vd-fig-d${k.up ? '' : ' is-down'}`}><span aria-hidden>{k.up ? '▲' : '▼'}</span> {k.delta}</span>
+                      <span className="vd-fig-n">{T('vs periodo anterior', 'vs previous period')}</span>
                     </div>
+                  ))}
+                </div>
+              </section>
+
+              <Sculpture es={es} months={lastMonths(tr.months)} depts={DEPTS} data={SCULPT} play={enter} fmt={fmt}
+                title={T('Escultura de ventas', 'Sales sculpture')} sub={T('12 meses por 6 departamentos. La altura de cada barra es la venta.', '12 months by 6 departments. Each bar’s height is its sales.')}
+                rangeLabel={T('Total de todos los departamentos', 'All departments combined')} allLabel={T('Todos los departamentos', 'All departments')} totalLabel={T('Total del mes', 'Month total')} />
+
+              <div className="vd-g vd-g-3 vd-mb">
+                <section className="vd-lite dg-lite vd-chartcard lv-in" style={stag(3, 90)} aria-label={tr.salesTotal}>
+                  <div className="vd-card-t"><h3>{tr.salesTotal}</h3><div className="vd-lg"><span><i />{tr.thisPeriod}</span><span><i className="is-prev" />{tr.prev}</span></div></div>
+                  <div className="vd-num" style={{ fontSize: 40, lineHeight: 1 }}><CountText text={fmt(salesNow)} play={enter} dur={1100} delay={300} /></div>
+                  <div className="vd-line-wrap" onPointerLeave={() => setHoverIdx(-1)} role="img" aria-label={`${tr.salesTotal}: ${fmt(salesNow)}, ${rangeLabel}`}>
+                    <div style={{ position: 'absolute', left: 0, right: 0, top: 6, bottom: 24 }}>{yLabels.map((y, i) => <div key={i} className="vd-yl" style={{ top: y.top }}><span>{y.label}</span></div>)}</div>
+                    <div className="vd-plot">
+                      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="lv-clip" style={stag(4, 80)} aria-hidden>
+                        <defs><linearGradient id="vdArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b08a45" stopOpacity="0.35" /><stop offset="1" stopColor="#b08a45" stopOpacity="0" /></linearGradient></defs>
+                        <path d={prevPath} fill="none" stroke="var(--vd-line2)" strokeWidth={1.4} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                        <path d={areaPath} fill="url(#vdArea)" />
+                        <path d={linePath} fill="none" stroke="var(--vd-ink)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                        {hOn && <line x1={hpt.x} y1={0} x2={hpt.x} y2={100} stroke="var(--vd-mut)" strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
+                      </svg>
+                      <div className="vd-plot-h">{CUR.map((_, i) => <div key={i} onPointerEnter={() => setHoverIdx(i)} />)}</div>
+                      {hOn && <span className="vd-hp" style={{ left: hpt.x + '%', top: hpt.y + '%' }} aria-hidden />}
+                      {hOn && <div className={`vd-tip dg${hpt.x > 72 ? ' is-r' : hpt.x < 28 ? ' is-l' : ''}`} style={{ left: hpt.x + '%', top: hpt.y + '%' }}><span>{ptLabel(hoverIdx)}</span><b className="vd-num">{fmt(CUR[hoverIdx])}</b></div>}
+                    </div>
+                    <div className="vd-xl" aria-hidden>{xLabels.map((x) => <span key={x.i} style={{ left: x.left + '%', transform: `translateX(${x.left === 0 ? '0' : x.left === 100 ? '-100%' : '-50%'})` }}>{x.text}</span>)}</div>
                   </div>
-                ))}
-                <PagerBar p={invPager} />
+                </section>
+
+                <section className="vd-lite dg-lite lv-in" style={stag(4, 90)} aria-label={tr.funnelTitle}>
+                  <div className="vd-card-t"><h3>{tr.funnelTitle}</h3></div>
+                  <div className="vd-fun">
+                    {funnel.map((f, i) => (
+                      <div className="vd-fun-r" key={i}>
+                        <div className="vd-fun-h"><span>{f.label}</span><b><CountText text={f.value} play={enter} delay={i * 120 + 500} /></b></div>
+                        <div className="vd-fun-b lv-w" style={{ ...stag(i + 5, 110), width: f.w + '%', ['--c1' as string]: f.c[0], ['--c2' as string]: f.c[1] }} />
+                        <div className="vd-fun-n">{f.rate}</div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="vd-lite dg-lite lv-in" style={stag(5, 90)} aria-label={tr.channelTitle}>
+                  <div className="vd-card-t"><h3>{tr.channelTitle}</h3></div>
+                  <div className="vd-sw" aria-hidden>{channels.map((c, i) => <i key={i} style={{ flex: c.v, background: c.bg }} />)}</div>
+                  <div className="vd-sw-l">
+                    {channels.map((c, i) => <div key={i}><i style={{ background: c.bg }} aria-hidden /><span>{c.label}</span><b>{c.v}%</b></div>)}
+                  </div>
+                  <p className="vd-fig-n" style={{ marginTop: 14 }}>{num(ordNow)} {tr.donutLabel.toLowerCase()}</p>
+                </section>
               </div>
-            </div>
+
+              <div className="vd-g vd-g-2">
+                <section className="vd-lite dg-lite lv-in" style={stag(6, 90)} aria-label={tr.bestSellers}>
+                  <div className="vd-card-t"><h3>{tr.bestSellers}</h3><button type="button" className="vd-link" onClick={() => setNav('Productos')}>{tr.viewAll}</button></div>
+                  <div className="vd-rank">
+                    {tp.map((p, i) => (
+                      <div className="vd-rank-r" key={i}>
+                        <span className="vd-rank-n" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                        <img className="vd-thumb" src={img(p.img)} alt="" width={44} height={52} loading="lazy" />
+                        <div className="vd-rank-t"><span>{tn(p.name)}</span><i><b className="lv-w" style={{ ...stag(i + 7, 90), width: ((p.rev / maxRev) * 100).toFixed(0) + '%' }} /></i></div>
+                        <span className="vd-rank-v">{fmt(p.rev)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+                <section className="vd-lite dg-lite lv-in" style={stag(7, 90)} aria-label={tr.recentOrdersTitle}>
+                  <div className="vd-card-t"><h3>{tr.recentOrdersTitle}</h3><button type="button" className="vd-link" onClick={() => setNav('Pedidos')}>{tr.viewAll}</button></div>
+                  <div>
+                    {ro.map((o, i) => (
+                      <div className="vd-ord" key={i}>
+                        <Mono text={initialsOf(o.name)} size={44} />
+                        <div className="vd-ord-n"><span>{o.name}</span><small>{o.id}</small></div>
+                        <div className="vd-ord-v">{fmt(o.total)}<Track step={SHIP_STEP[o.ship]} bad={o.ship === 'Devuelto'} label={`${tr.st[o.ship] ?? o.ship}`} /></div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            </>
           )}
 
           {/* ==================== PEDIDOS ==================== */}
           {nav === 'Pedidos' && (
-            <div key="v-orders" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div className="vd-orderfilters" style={{ display: 'flex', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 10, overflow: 'hidden', width: 'max-content', marginBottom: 18 }}>
-                {orderFilters.map((f, i) => (
-                  <button key={i} onClick={f.onClick} style={{ background: f.bg, color: f.color, border: 'none', padding: '10px 16px', cursor: 'pointer', fontSize: 12.5, fontWeight: 500, transition: 'all .18s', whiteSpace: 'nowrap', flex: '0 0 auto' }}>{f.label}</button>
-                ))}
-              </div>
-              <div className="dtable-wrap" style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '110px 1.3fr 1.4fr 100px 120px 120px 80px', gap: 14, padding: '14px 22px', borderBottom: '1px solid var(--line)', fontSize: 11, letterSpacing: '.03em', textTransform: 'uppercase', color: 'var(--muted2)', fontWeight: 600 }}>
-                  <span>{tr.thPedido}</span><span>{tr.thCliente}</span><span>{tr.thArticulos}</span><span>{tr.thTotal}</span><span>{tr.thPago}</span><span>{tr.thEnvio}</span><span>{tr.thHora}</span>
+            <>
+              <div className="vd-bar-f"><div className="vd-seg is-chips" role="group" aria-label={T('Filtrar pedidos', 'Filter orders')}>{ofDefs.map((f) => <button type="button" key={f.v} aria-pressed={orderFilter === f.v} onClick={() => { setOrderFilter(f.v); setPgOrders(1) }}>{f.label}</button>)}</div></div>
+              <section className="vd-lite dg-lite" style={{ padding: '22px 0 20px' }}>
+                <div className="vd-rh vd-o-grid"><span>{tr.thPedido}</span><span>{tr.thCliente}</span><span>{tr.thArticulos}</span><span>{tr.thTotal}</span><span>{tr.thPago}</span><span>{tr.thEnvio}</span><span>{tr.thHora}</span></div>
+                <div className="vd-rows">
+                  {sliceList(oFiltered, pgOrders).map((o, i) => (
+                    <div key={o.id} className="vd-r is-btn in-row vd-o-grid" style={{ ['--d' as string]: i * 30 + 'ms' }} role="button" tabIndex={0} aria-label={`${tr.orderWord} ${o.id}`} onClick={() => openOrderDetail(o)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openOrderDetail(o) } }}>
+                      <span className="a-id vd-cell-id">{o.id}</span>
+                      <span className="a-who vd-who"><Mono text={initialsOf(o.name)} size={36} /><span className="vd-ell">{o.name}</span></span>
+                      <span className="a-items vd-ell vd-mut">{tn(o.items)}</span>
+                      <span className="a-total vd-total">{fmt(o.total)}</span>
+                      <span className="a-pay"><Chip kind={KIND[o.pay] ?? 'mute'}>{tr.st[o.pay] ?? o.pay}</Chip></span>
+                      <span className="a-track"><Track step={SHIP_STEP[o.ship]} bad={o.ship === 'Devuelto'} label={`${tr.st[o.ship] ?? o.ship}`} /><small className="vd-mut" style={{ display: 'block', marginTop: 5, fontSize: 12 }}>{tr.st[o.ship] ?? o.ship}</small></span>
+                      <span className="a-time vd-mut">{o.time}</span>
+                    </div>
+                  ))}
+                  {oFiltered.length === 0 && (
+                    <div className="vd-empty">
+                      <b>{T('Nada por aquí', 'Nothing here')}</b>
+                      {T(`Ningún pedido ${(ofDefs.find((f) => f.v === orderFilter)?.label ?? '').toLowerCase()} en ${(rangeDefs.find((r) => r.v === range)?.label ?? '')}. Prueba con otro filtro.`, `No ${(ofDefs.find((f) => f.v === orderFilter)?.label ?? '').toLowerCase()} orders in ${(rangeDefs.find((r) => r.v === range)?.label ?? '')}. Try another filter.`)}
+                      <div><button type="button" className="vd-btn" style={{ marginTop: 14 }} onClick={() => { setOrderFilter('all'); setPgOrders(1) }}>{T('Quitar filtro', 'Clear filter')}</button></div>
+                    </div>
+                  )}
                 </div>
-                {ordersFull.map((o, i) => (
-                  <div key={i} onClick={o.onOpen} className="hv-s2" style={{ display: 'grid', gridTemplateColumns: '110px 1.3fr 1.4fr 100px 120px 120px 80px', gap: 14, padding: '13px 22px', borderBottom: '1px solid var(--line)', alignItems: 'center', cursor: 'pointer', animation: 'rowIn .35s both', animationDelay: o.delay }}>
-                    <span style={{ fontSize: 12.5, fontWeight: 600 }}>{o.id}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}><span style={{ width: 26, height: 26, borderRadius: '50%', background: o.avBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10.5, fontWeight: 700, color: '#fff', flexShrink: 0 }}>{o.initials}</span><span style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.name}</span></div>
-                    <span style={{ fontSize: 12.5, color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.items}</span>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{o.total}</span>
-                    <span><Pill text={o.pay} color={o.payColor} bg={o.payBg} /></span>
-                    <span><Pill text={o.ship} color={o.shipColor} bg={o.shipBg} dot={false} /></span>
-                    <span style={{ fontSize: 12, color: 'var(--muted2)' }}>{o.time}</span>
-                  </div>
-                ))}
-                <PagerBar p={ordersPager} />
-              </div>
-            </div>
-          )}
-          {/* ==================== CLIENTES ==================== */}
-          {nav === 'Clientes' && (
-            <div key="v-clients" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div className="dcards-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 20 }}>
-                {clientStats.map((s, i) => (
-                  <div key={i} style={{ border: '1px solid var(--line)', borderRadius: 13, background: 'var(--surface)', padding: '18px 20px' }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 9 }}>{s.label}</div>
-                    <div style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 25 }}>{s.value}</div>
-                  </div>
-                ))}
-              </div>
-              <div style={{ position: 'relative', marginBottom: 16, maxWidth: 320 }}>
-                <span style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted2)' }}>⌕</span>
-                <input value={cQuery} onChange={(e) => { setCQuery(e.target.value); setPgClients(1) }} placeholder={tr.searchClient} style={{ width: '100%', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 10, padding: '11px 14px 11px 36px', fontSize: 13.5 }} />
-              </div>
-              <div className="dtable-wrap" style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1.6fr 120px 90px 110px 110px', gap: 14, padding: '14px 22px', borderBottom: '1px solid var(--line)', fontSize: 11, letterSpacing: '.03em', textTransform: 'uppercase', color: 'var(--muted2)', fontWeight: 600 }}>
-                  <span>{tr.thCliente}</span><span>{tr.thCorreo}</span><span>{tr.thSegmento}</span><span>{tr.navLabels.pedidos}</span><span>{tr.thGastado}</span><span>{tr.thUltCompra}</span>
-                </div>
-                {clientRows.map((c, i) => (
-                  <div key={i} className="hv-s2" style={{ display: 'grid', gridTemplateColumns: '1.6fr 1.6fr 120px 90px 110px 110px', gap: 14, padding: '12px 22px', borderBottom: '1px solid var(--line)', alignItems: 'center', animation: 'rowIn .35s both', animationDelay: c.delay }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}><span style={{ width: 30, height: 30, borderRadius: '50%', background: c.avBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: '#fff', flexShrink: 0 }}>{c.initials}</span><span style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span></div>
-                    <span style={{ fontSize: 12.5, color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.email}</span>
-                    <span><span style={{ display: 'inline-flex', fontSize: 11.5, fontWeight: 500, color: c.segColor, background: c.segBg, padding: '4px 10px', borderRadius: 20 }}>{c.segment}</span></span>
-                    <span style={{ fontSize: 13 }}>{c.orders}</span>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{c.spent}</span>
-                    <span style={{ fontSize: 12, color: 'var(--muted2)' }}>{c.last}</span>
-                  </div>
-                ))}
-                <PagerBar p={clientsPager} />
-              </div>
-            </div>
+                <Pager p={ordersPager} es={es} />
+              </section>
+            </>
           )}
 
-          {/* ==================== PAGOS ==================== */}
-          {nav === 'Pagos' && (
-            <div key="v-pay" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div className="dcards-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 20 }}>
-                {payStats.map((s, i) => (
-                  <div key={i} style={{ border: '1px solid var(--line)', borderRadius: 13, background: 'var(--surface)', padding: '20px 22px' }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 11 }}>{s.label}</div>
-                    <div style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 27, color: s.color }}>{s.value}</div>
-                    <div style={{ fontSize: 11.5, color: 'var(--muted2)', marginTop: 7 }}>{s.note}</div>
-                  </div>
-                ))}
+          {/* ==================== PRODUCTOS ==================== */}
+          {nav === 'Productos' && (
+            <>
+              <div className="vd-bar-f">
+                <Search value={pQuery} onChange={(v) => { setPQuery(v); setPgProducts(1) }} ph={tr.searchByTitle} />
+                <div className="vd-seg is-chips" role="group" aria-label={T('Categoría', 'Category')}>{catFilters.map((c, i) => <button type="button" key={i} aria-pressed={c.on} onClick={c.onClick}>{c.label}</button>)}</div>
+                <button type="button" className="vd-btn is-solid" onClick={openNew}>{ic('plus', 15)}{tr.addProduct}</button>
               </div>
-              <div className="dtable-wrap" style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '130px 1.6fr 130px 130px 110px', gap: 14, padding: '14px 22px', borderBottom: '1px solid var(--line)', fontSize: 11, letterSpacing: '.03em', textTransform: 'uppercase', color: 'var(--muted2)', fontWeight: 600 }}>
-                  <span>{tr.thTransaccion}</span><span>{tr.thCliente}</span><span>{tr.thMonto}</span><span>{tr.thEstado}</span><span>{tr.thFecha}</span>
-                </div>
-                {payments.map((p, i) => (
-                  <div key={i} className="hv-s2" style={{ display: 'grid', gridTemplateColumns: '130px 1.6fr 130px 130px 110px', gap: 14, padding: '13px 22px', borderBottom: '1px solid var(--line)', alignItems: 'center', animation: 'rowIn .35s both', animationDelay: p.delay }}>
-                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>{p.txid}</span>
-                    <span style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{p.amount}</span>
-                    <span><Pill text={p.status} color={p.stColor} bg={p.stBg} /></span>
-                    <span style={{ fontSize: 12, color: 'var(--muted2)' }}>{p.date}</span>
-                  </div>
-                ))}
-                <PagerBar p={paymentsPager} />
+              <div className="vd-pgrid">
+                {sliceList(filtered, pgProducts).map((x) => {
+                  const st = x.stock === 0 ? 'bad' : x.stock <= 5 ? 'warn' : 'mut'
+                  return (
+                    <article key={x.id} className="vd-tile dg-lite" data-dg-live>
+                      <div className="vd-tile-i"><img src={img(x.img)} alt="" width={420} height={420} loading="lazy" /><Chip kind={KIND[x.status] ?? 'mute'}>{tr.st[x.status] ?? x.status}</Chip></div>
+                      <div className="vd-tile-n">{tn(x.name)}</div>
+                      <div className="vd-tile-s">{x.sku} · {tr.cat[x.cat] ?? x.cat}</div>
+                      <div className="vd-stk" style={{ color: `var(--vd-${st})` }}>{x.stock === 0 ? tr.outOfStock : x.stock + ' ' + tr.inStock}</div>
+                      <div className="vd-tile-f"><span className="vd-total">{fmt(x.price)}</span><button type="button" className="vd-btn" onClick={() => openEdit(x)}>{tr.edit}</button></div>
+                    </article>
+                  )
+                })}
               </div>
-            </div>
+              {filtered.length === 0 && <div className="vd-lite dg-lite vd-empty"><b>{T('Sin resultados', 'No results')}</b>{tr.noResultsDot}</div>}
+              <div className="vd-lite dg-lite" style={{ marginTop: 22, padding: '8px 0 20px' }}><Pager p={prodPager} es={es} /></div>
+            </>
           )}
 
-          {/* ==================== DESCUENTOS ==================== */}
-          {nav === 'Descuentos' && (
-            <div key="v-disc" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div className="dtable-wrap" style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.4fr 1fr 100px 120px 110px', gap: 14, padding: '14px 22px', borderBottom: '1px solid var(--line)', fontSize: 11, letterSpacing: '.03em', textTransform: 'uppercase', color: 'var(--muted2)', fontWeight: 600 }}>
-                  <span>{tr.thCodigo}</span><span>{tr.thTipo}</span><span>{tr.thValor}</span><span>{tr.thUsos}</span><span>{tr.thEstado}</span><span>{tr.thVence}</span>
-                </div>
-                {discounts.map((dc, i) => (
-                  <div key={i} className="hv-s2" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.4fr 1fr 100px 120px 110px', gap: 14, padding: '14px 22px', borderBottom: '1px solid var(--line)', alignItems: 'center', animation: 'rowIn .35s both', animationDelay: dc.delay }}>
-                    <span style={{ fontSize: 13, fontWeight: 600, fontFamily: "'DM Sans'", letterSpacing: '.04em', background: 'var(--surface3)', padding: '5px 11px', borderRadius: 7, width: 'max-content' }}>{dc.code}</span>
-                    <span style={{ fontSize: 12.5, color: 'var(--text2)' }}>{dc.type}</span>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{dc.value}</span>
-                    <span style={{ fontSize: 12.5 }}>{dc.uses}</span>
-                    <span><Pill text={dc.status} color={dc.stColor} bg={dc.stBg} /></span>
-                    <span style={{ fontSize: 12, color: 'var(--muted2)' }}>{dc.expires}</span>
+          {/* ==================== FORMULARIO DE PRODUCTO ==================== */}
+          {nav === 'Form' && (
+            <div className="vd-g vd-g-form">
+              <div className="vd-form">
+                <section className="vd-lite dg-lite">
+                  <h3 className="vd-sect">{tr.typeOfProduct}</h3><p className="vd-hint">{tr.typeHint}</p>
+                  <div className="vd-tcards">{typeCards.map((t, i) => <button type="button" key={i} className="vd-tcard" aria-pressed={t.on} onClick={t.onClick}>{t.iconEl}<span>{t.label}</span></button>)}</div>
+                </section>
+                <section className="vd-lite dg-lite" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                  <label className="vd-fl"><span>{tr.fTitle}</span><input className="vd-in" value={d.name || ''} onChange={(e) => patchDraft('name', e.target.value)} placeholder={tr.fTitlePh} /></label>
+                  <label className="vd-fl"><span>{tr.fDesc}</span><textarea className="vd-in" value={d.desc || ''} onChange={(e) => patchDraft('desc', e.target.value)} rows={4} placeholder={tr.fDescPh} /></label>
+                </section>
+                <section className="vd-lite dg-lite">
+                  <h3 className="vd-sect">{tr.media}</h3><p className="vd-hint">{tr.mediaHint}</p>
+                  <div className="vd-f3">
+                    <div className="vd-tile-i" style={{ margin: 0 }}>{d.img ? <img src={d.img} alt="" width={300} height={300} /> : <span className="vd-empty" style={{ display: 'block', padding: '40% 8px' }}>{ic('image', 18)}<br />{tr.mainPhoto}</span>}</div>
+                    <div className="vd-tile-i vd-empty" style={{ margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed var(--vd-line2)', padding: 8, gap: 8 }}>{ic('upload', 16)}{tr.addSlot}</div>
+                    <div className="vd-tile-i vd-empty" style={{ margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed var(--vd-line2)', padding: 8, gap: 8 }}>{ic('upload', 16)}{tr.addSlot}</div>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-          {/* ==================== CAJA ==================== */}
-          {nav === 'Caja' && (
-            <div key="v-caja" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18, padding: '15px 20px', border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)' }}>
-                <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#2e7d55', animation: 'pulseDot 1.6s infinite' }} />
-                <div style={{ flex: 1 }}><div style={{ fontSize: 14, fontWeight: 500 }}>{tr.shiftOpen}</div><div style={{ fontSize: 12, color: 'var(--muted2)' }}>{tr.cashierLine}</div></div>
-                <button onClick={exportCaja} className="hv-s3" style={{ display: 'flex', alignItems: 'center', gap: 7, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--line)', padding: '10px 15px', borderRadius: 9, cursor: 'pointer', fontSize: 13, fontWeight: 500 }}><span style={{ fontSize: 14 }}>↓</span>{tr.exportCut}</button>
-                <button onClick={() => flash(tr.toastCashClosed)} className="hv-op" style={{ background: '#171717', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 9, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>{tr.closeReg}</button>
-              </div>
-              <div className="dcards-5" style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 14, marginBottom: 18 }}>
-                {cashCards.map((c, i) => (
-                  <div key={i} style={{ border: '1px solid var(--line)', borderRadius: 13, background: 'var(--surface)', padding: '16px 18px' }}>
-                    <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 8 }}>{c.label}</div>
-                    <div style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 21, color: c.color }}>{c.value}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="dcol-2" style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: 18 }}>
-                <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px' }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 5 }}>{tr.cashCount}</div>
-                  <p style={{ margin: '0 0 16px', fontSize: 12, color: 'var(--muted2)' }}>{tr.cashCountHint}</p>
-                  <div className="dcards-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 22px' }}>
-                    {denoms.map((dn, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '7px 0', borderBottom: '1px solid var(--line)' }}>
-                        <span style={{ fontSize: 13, width: 54, color: dn.labelColor, fontWeight: 500 }}>{dn.label}</span>
-                        <span style={{ color: 'var(--muted2)' }}>×</span>
-                        <input value={dn.qty} onChange={dn.onInput} inputMode="numeric" style={{ width: 54, background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 7, padding: '6px 8px', fontSize: 13, textAlign: 'center' }} />
-                        <span style={{ marginLeft: 'auto', fontSize: 12.5, color: 'var(--muted)' }}>{dn.sub}</span>
-                      </div>
+                </section>
+                <section className="vd-lite dg-lite">
+                  <h3 className="vd-sect" style={{ marginBottom: 16 }}>{tr.pricing}</h3>
+                  <div className="vd-f3">
+                    {([['price', tr.fPrice], ['compare', tr.comparePrice], ['cost', tr.costPerItem]] as [keyof Draft, string][]).map(([k, lb]) => (
+                      <label className="vd-fl" key={k}><span style={{ fontWeight: 400, color: 'var(--vd-mut)' }}>{lb}</span><div className="vd-pill-in"><span>$</span><input value={(d[k] as string) || ''} onChange={numInput(k)} inputMode="numeric" placeholder="0.00" /></div></label>
                     ))}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
-                    <span style={{ fontSize: 14, color: 'var(--muted)' }}>{tr.totalCounted}</span>
-                    <span style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 24 }}>{fmtMx(counted)}</span>
+                  <div style={{ display: 'flex', gap: 28, marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--vd-line)', flexWrap: 'wrap' }}>
+                    <span><span className="vd-mut">{tr.marginLbl}</span> <b>{marginPct}</b></span><span><span className="vd-mut">{tr.profitLbl}</span> <b>{profitFmt}</b></span>
                   </div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                  <div style={{ border: `1px solid ${diff === 0 ? 'rgba(46,125,85,.35)' : 'var(--line)'}`, borderRadius: 14, background: diff === 0 ? 'rgba(46,125,85,.06)' : 'var(--surface)', padding: '22px 24px' }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 15 }}>{tr.reconcile}</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--muted)' }}>{tr.expectedDrawer}</span><span>{fmtMx(expectedCash)}</span></div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--muted)' }}>{tr.totalCounted}</span><span>{fmtMx(counted)}</span></div>
-                      <div style={{ height: 1, background: 'var(--line)', margin: '3px 0' }} />
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontWeight: 600 }}>{tr.difference}</span><span style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 22, color: diffColor }}>{(diff >= 0 ? '+' : '−') + fmtMx(Math.abs(diff))}</span></div>
-                      <div style={{ fontSize: 11.5, color: diffColor, textAlign: 'right', fontWeight: 500 }}>{diff === 0 ? tr.balanced : diff > 0 ? tr.over : tr.short}</div>
-                    </div>
+                </section>
+                <section className="vd-lite dg-lite">
+                  <h3 className="vd-sect" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{tr.specs}<Chip kind="info">{typeLabel}</Chip></h3><p className="vd-hint">{tr.specsHint}</p>
+                  <div className="vd-f2">
+                    {typeAttrs.map((f, i) => (
+                      <label className="vd-fl" key={i}><span style={{ fontWeight: 400, color: 'var(--vd-mut)' }}>{f.label}</span>
+                        {f.isSelect && <select className="vd-in" value={f.value} onChange={f.onChange}><option value="">{tr.selectPh}</option>{f.options.map((o, oi) => <option key={oi} value={o.value}>{o.label}</option>)}</select>}
+                        {f.isNum && <div className="vd-pill-in"><input value={f.value} onChange={f.onChange} inputMode="numeric" placeholder="0" /><span>{f.unit}</span></div>}
+                      </label>
+                    ))}
                   </div>
-                  <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px', flex: 1 }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 14 }}>{tr.shiftMovements}</div>
-                    <div style={{ background: 'var(--surface2)', border: '1px solid var(--line)', borderRadius: 11, padding: '13px 14px', marginBottom: 14 }}>
-                      <div style={{ display: 'flex', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 9, overflow: 'hidden', marginBottom: 10 }}>
-                        {movTypes.map((t, i) => (
-                          <button key={i} onClick={t.onClick} style={{ flex: 1, background: t.bg, color: t.color, border: 'none', padding: 8, cursor: 'pointer', fontSize: 12, fontWeight: 500 }}>{t.label}</button>
-                        ))}
-                      </div>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <input value={movForm.concept} onChange={(e) => patchMov('concept', e.target.value)} placeholder={tr.conceptPh} style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, padding: '9px 11px', fontSize: 12.5, minWidth: 0 }} />
-                        <div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, padding: '0 10px', width: 100 }}><span style={{ color: 'var(--muted2)', fontSize: 12.5 }}>$</span><input value={movForm.amount} onChange={(e) => patchMov('amount', e.target.value.replace(/[^0-9]/g, ''))} inputMode="numeric" placeholder="0" style={{ border: 'none', background: 'transparent', padding: '9px 4px', fontSize: 12.5, width: '100%', minWidth: 0 }} /></div>
-                        <button onClick={addMov} title={tr.recordTitle} className="hv-op" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#171717', color: '#fff', border: 'none', width: 38, borderRadius: 8, cursor: 'pointer', flexShrink: 0 }}>{ic('plus', 15)}</button>
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      {movements.map((m, i) => (
-                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '9px 0', borderBottom: '1px solid var(--line)' }}>
-                          <span style={{ width: 26, height: 26, borderRadius: 7, background: m.iconBg, color: m.iconColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, flexShrink: 0 }}>{m.icon}</span>
-                          <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12.5 }}>{m.label}</div><div style={{ fontSize: 10.5, color: 'var(--muted2)' }}>{m.time}</div></div>
-                          <span style={{ fontSize: 13, fontWeight: 600, color: m.amtColor }}>{m.amount}</span>
-                        </div>
+                </section>
+                <section className="vd-lite dg-lite">
+                  <h3 className="vd-sect" style={{ marginBottom: 16 }}>{tr.invWord}</h3>
+                  <div className="vd-f2">
+                    <label className="vd-fl"><span style={{ fontWeight: 400, color: 'var(--vd-mut)' }}>{tr.skuCode}</span><input className="vd-in" value={d.sku || ''} onChange={(e) => patchDraft('sku', e.target.value)} placeholder="VS-000" /></label>
+                    <label className="vd-fl"><span style={{ fontWeight: 400, color: 'var(--vd-mut)' }}>{tr.qtyAvailable}</span><input className="vd-in" value={d.stock || ''} onChange={numInput('stock')} inputMode="numeric" placeholder="0" /></label>
+                  </div>
+                </section>
+                <section className="vd-lite dg-lite">
+                  <h3 className="vd-sect">{variantAxisLabel}</h3><p className="vd-hint">{tr.variantHint}</p>
+                  <div className="vd-seg is-chips" role="group" aria-label={variantAxisLabel}>{draftSizes.map((s, i) => <button type="button" key={i} aria-pressed={s.on} onClick={s.onClick} style={{ minWidth: 48 }}>{s.label}</button>)}</div>
+                  {variantRows.length > 0 && (
+                    <div style={{ marginTop: 18 }}>
+                      <div className="vd-vt vd-kick" style={{ paddingTop: 0 }}><span>{tr.thVariante}</span><span>{tr.fPrice}</span><span>{tr.thStock}</span></div>
+                      {variantRows.map((v, i) => (
+                        <div className="vd-vt" key={i}><b>{v.size}</b><span className="vd-mut">{v.price}</span><input className="vd-in" aria-label={`${tr.thStock} ${v.size}`} value={v.stock} onChange={v.onInput} inputMode="numeric" /></div>
                       ))}
                     </div>
+                  )}
+                </section>
+              </div>
+
+              <aside className="vd-pre">
+                <div className="vd-prev dg dg-r-slab is-on" aria-label={T('Vista previa en la tienda', 'Store preview')}>
+                  <div className="vd-kick" style={{ padding: '0 4px 12px' }}>{ic('eye', 14)} {T('Vista previa en la tienda', 'Store preview')}</div>
+                  <div className="vd-prev-i"><img src={previewImg} alt="" width={300} height={375} /></div>
+                  <div className="vd-prev-b">
+                    <span className="vd-kick">{draftCatLabel}</span>
+                    <strong>{d.name ? tn(d.name) : <span className="vd-mut">{tr.fTitlePh}</span>}</strong>
+                    <div><span className="vd-total">{priceN > 0 ? fmt(priceN) : '—'}</span>{compareN > priceN && <s>{fmt(compareN)}</s>}</div>
                   </div>
                 </div>
-              </div>
-              {/* P&L */}
-              <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '22px 24px', marginTop: 18 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 4 }}><span style={{ color: '#2e7d55', display: 'flex' }}>{ic('trend', 16)}</span><div style={{ fontSize: 13.5, fontWeight: 600 }}>{tr.netEarnings}</div><span style={{ fontSize: 11, color: 'var(--muted2)', marginLeft: 'auto' }}>{tr.plToday}</span></div>
-                <p style={{ margin: '0 0 16px', fontSize: 12, color: 'var(--muted2)' }}>{tr.plHint}</p>
-                <div className="dcol-2" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 24, alignItems: 'center' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    {pnlRows.map((r, i) => (
-                      <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 0', borderBottom: '1px solid var(--line)' }}>
-                        <span style={{ fontSize: 13, color: 'var(--muted)' }}>{r.label}</span>
-                        <span style={{ fontSize: 13.5, fontWeight: 600, color: r.color }}>{r.value}</span>
+                <section className="vd-lite dg-lite">
+                  <h3 className="vd-sect" style={{ marginBottom: 12 }}>{tr.statusWord}</h3>
+                  <div className="vd-seg" style={{ display: 'grid', width: '100%' }} role="group" aria-label={tr.statusWord}>{draftStatuses.map((st, i) => <button type="button" key={i} aria-pressed={st.on} onClick={st.onClick} style={st.on ? { background: 'var(--vd-on)', color: 'var(--vd-onink)' } : undefined}>{st.label}</button>)}</div>
+                  <div style={{ marginTop: 18 }} className="vd-kick">{tr.storeCategory}</div>
+                  <div className="vd-pill-in" style={{ margin: '8px 0 16px' }}><span style={{ color: 'var(--vd-brass)' }}>●</span><b style={{ fontWeight: 500 }}>{draftCatLabel}</b><span style={{ marginLeft: 'auto', fontSize: 12 }}>{tr.autoByType}</span></div>
+                  <label className="vd-fl"><span style={{ fontWeight: 400, color: 'var(--vd-mut)' }}>{tr.vendorWord}</span><input className="vd-in" value={d.vendor || ''} onChange={(e) => patchDraft('vendor', e.target.value)} placeholder={tr.vendorPh} /></label>
+                </section>
+                <button type="button" className="vd-btn is-solid" onClick={onSave} aria-live="polite">{saved ? <span className="vd-ok-tick">✓ {T('Guardado', 'Saved')}</span> : (d.id ? tr.saveEdit : tr.saveNew)}</button>
+                <button type="button" className="vd-btn" onClick={backToProducts}>{tr.discard}</button>
+              </aside>
+            </div>
+          )}
+
+          {/* ==================== INVENTARIO · ESTANTES ==================== */}
+          {nav === 'Inventario' && (
+            <>
+              <section className="vd-slab dg vd-mb" aria-label={T('Resumen del inventario', 'Inventory summary')}>
+                <div className="vd-figs">{invStats.map((s, i) => <div className="vd-fig" key={i}><div className="vd-fig-k">{s.label}</div><span className="vd-fig-v is-s">{s.value}</span></div>)}</div>
+              </section>
+              <div className="vd-shelf">
+                {sliceList(products, pgInventory).map((x) => {
+                  const low = x.stock > 0 && x.stock <= 5, out = x.stock === 0
+                  return (
+                    <article className="vd-sh dg-lite" key={x.id} data-dg-live>
+                      <div className="vd-sh-t">
+                        <img className="vd-thumb" src={img(x.img)} alt="" width={44} height={52} loading="lazy" />
+                        <div><strong className="vd-ell">{tn(x.name)}</strong><small>{x.sku}</small></div>
                       </div>
+                      <div className="vd-sh-l">
+                        <div className={`vd-sh-bar${low ? ' is-low' : ''}${out ? ' is-out' : ''}`} role="img" aria-label={`${x.stock} / ${SHELF_MAX}`}><b style={{ ['--w' as string]: Math.min(100, (x.stock / SHELF_MAX) * 100) + '%' }} /></div>
+                        <div className="vd-sh-q">{x.stock}<small> {T('uds', 'u')}</small></div>
+                      </div>
+                      <div className="vd-sh-a">
+                        <span>{(low || out) && <i className={`vd-dot${out ? ' is-out' : ''}`} aria-hidden />}{out ? tr.outOfStock : low ? tr.lowStock : tr.available} · {tr.thCommitted.toLowerCase()} {x.committed}</span>
+                        <span className="vd-step"><button type="button" onClick={() => adjustStock(x.id, -1)} aria-label={`${tr.thAdjust} −1 ${tn(x.name)}`}>−</button><button type="button" onClick={() => adjustStock(x.id, 1)} aria-label={`${tr.thAdjust} +1 ${tn(x.name)}`}>＋</button></span>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+              <div className="vd-lite dg-lite" style={{ marginTop: 22, padding: '8px 0 20px' }}><Pager p={invPager} es={es} /></div>
+            </>
+          )}
+
+          {/* ==================== CLIENTES ==================== */}
+          {nav === 'Clientes' && (
+            <>
+              <section className="vd-slab dg vd-mb" aria-label={T('Resumen de clientes', 'Customer summary')}>
+                <div className="vd-figs is-4">{clientStats.map((s, i) => <div className="vd-fig" key={i}><div className="vd-fig-k">{s.label}</div><span className="vd-fig-v is-s">{s.value}</span></div>)}</div>
+              </section>
+              <div className="vd-bar-f"><Search value={cQuery} onChange={(v) => { setCQuery(v); setPgClients(1) }} ph={tr.searchClient} /></div>
+              <section className="vd-lite dg-lite" style={{ padding: '22px 0 20px' }}>
+                <div className="vd-rh vd-c-grid"><span>{tr.thCliente}</span><span>{tr.thCorreo}</span><span>{tr.thSegmento}</span><span>{tr.navLabels.pedidos}</span><span>{tr.thGastado}</span><span>{tr.thUltCompra}</span></div>
+                <div className="vd-rows">
+                  {sliceList(cFiltered, pgClients).map((c, i) => (
+                    <div key={c.email} className="vd-r is-btn in-row vd-c-grid" style={{ ['--d' as string]: i * 30 + 'ms' }} role="button" tabIndex={0} aria-label={`${T('Ficha de', 'Profile of')} ${c.name}`} onClick={() => setOpenClient(c)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenClient(c) } }}>
+                      <span className="a-who vd-who"><Mono text={initialsOf(c.name)} size={40} /><span className="vd-ell">{c.name}</span></span>
+                      <span className="a-mail vd-ell vd-mut">{c.email}</span>
+                      <span className="a-seg"><Chip kind={SEGK[c.seg] ?? 'mute'}>{tr.seg[c.seg] ?? c.seg}</Chip></span>
+                      <span className="a-ord">{c.orders} <span className="vd-mut">{(c.orders === 1 ? tr.navLabels.pedidos.slice(0, -1) : tr.navLabels.pedidos).toLowerCase()}</span></span>
+                      <span className="a-spent vd-total">{fmt(c.spent)}</span>
+                      <span className="a-last vd-mut">{tr.rel[c.last] ?? c.last}</span>
+                    </div>
+                  ))}
+                  {cFiltered.length === 0 && <div className="vd-empty"><b>{T('Sin coincidencias', 'No matches')}</b>{tr.noResults}</div>}
+                </div>
+                <Pager p={clientsPager} es={es} />
+              </section>
+            </>
+          )}
+
+          {/* ==================== PAGOS · LIBRO MAYOR ==================== */}
+          {nav === 'Pagos' && (
+            <>
+              <section className="vd-slab dg vd-mb" aria-label={T('Resumen de pagos', 'Payments summary')}>
+                <div className="vd-figs is-4">{payStats.map((s, i) => <div className="vd-fig" key={i}><div className="vd-fig-k">{s.label}</div><span className="vd-fig-v is-s">{s.value}</span><span className="vd-fig-n">{s.note}</span></div>)}</div>
+              </section>
+              <section className="vd-lite dg-lite" style={{ padding: '22px 0 20px' }}>
+                <div className="vd-rh vd-l-grid"><span>{tr.thTransaccion}</span><span>{tr.thCliente}</span><span>{tr.thMonto}</span><span>{tr.thEstado}</span><span>{tr.thFecha}</span><span style={{ textAlign: 'right' }}>{T('Suma corrida', 'Running total')}</span></div>
+                <div className="vd-rows">
+                  {sliceList(pAll, pgPayments).map((p, i) => {
+                    const s = signed(p), run = runTotals[payOffset + i]
+                    return (
+                      <div key={p.tx} className="vd-r in-row vd-l-grid" style={{ ['--d' as string]: i * 30 + 'ms' }}>
+                        <span className="a-tx vd-mut">{p.tx}</span>
+                        <span className="a-who vd-ell">{tn(p.name)}</span>
+                        <span className="a-amt vd-total" style={{ color: s < 0 ? 'var(--vd-bad)' : s === 0 ? 'var(--vd-mut)' : undefined }}>{s < 0 ? '−' : ''}{fmt(p.amt)}</span>
+                        <span className="a-st"><Chip kind={KIND[p.st] ?? 'mute'}>{tr.st[p.st] ?? p.st}</Chip></span>
+                        <span className="a-time vd-mut">{p.date}</span>
+                        <span className="a-run vd-run">{fmt(run)}{s === 0 && <small>{T('aún no cuenta', 'not counted yet')}</small>}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+                <Pager p={paymentsPager} es={es} />
+              </section>
+            </>
+          )}
+
+          {/* ==================== DESCUENTOS · CUPONES PERFORADOS ==================== */}
+          {nav === 'Descuentos' && (
+            <>
+              <section className="vd-lite dg-lite vd-mb" aria-label={T('Nuevo cupón', 'New coupon')}>
+                <h3 className="vd-sect" style={{ marginBottom: 14 }}>{ic('gift', 16)} {T('Nuevo cupón', 'New coupon')}</h3>
+                <form className="vd-newc" onSubmit={(e) => { e.preventDefault(); addCoupon() }} noValidate>
+                  <label className="vd-fl"><span>{T('Código', 'Code')}</span><input className="vd-in" value={cupForm.code} onChange={(e) => { setCupForm((f) => ({ ...f, code: e.target.value.toUpperCase() })); setCupErr('') }} placeholder="ATELIER20" maxLength={16} aria-invalid={!!cupErr} /></label>
+                  <label className="vd-fl"><span>{T('Descuento (%)', 'Discount (%)')}</span><input className="vd-in" value={cupForm.pct} onChange={(e) => { setCupForm((f) => ({ ...f, pct: e.target.value.replace(/[^0-9]/g, '').slice(0, 2) })); setCupErr('') }} inputMode="numeric" /></label>
+                  <button type="submit" className="vd-btn is-solid">{T('Crear cupón', 'Create coupon')}</button>
+                </form>
+                {cupErr && <p className="vd-err" role="alert">{cupErr}</p>}
+              </section>
+              <div className="vd-cgrid">
+                {coupons.map((c) => (
+                  <div key={c.code} className={`vd-cup-w${c.status === 'Expirado' ? ' is-off' : ''}${c.fresh ? ' is-new' : ''}`}>
+                  <article className="vd-cup dg-lite" data-dg-live>
+                    <div className="vd-cup-l">
+                      <Chip kind={KIND[c.status] ?? 'mute'}>{tr.st[c.status] ?? c.status}</Chip>
+                      <div className="vd-cup-c">{c.code}</div>
+                      <div className="vd-cup-t">{c.type}</div>
+                      <div className="vd-cup-t">{c.uses} · {ic('calendar', 14)} {c.expires}</div>
+                    </div>
+                    <div className="vd-cup-r"><span className={`vd-cup-v${c.value.length > 6 ? ' is-long' : ''}`}>{c.value}</span></div>
+                  </article>
+                  <span className="vd-cup-o" aria-hidden />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* ==================== CAJA ==================== */}
+          {nav === 'Caja' && (
+            <>
+              <section className="vd-slab dg vd-mb">
+                <div className="vd-shift">
+                  <span className="vd-shift-d" aria-hidden />
+                  <div className="vd-shift-t"><b>{tr.shiftOpen}</b><span className="vd-mut">{ic('clock', 14)} {tr.cashierLine}</span></div>
+                  <button type="button" className="vd-btn" onClick={exportCaja}>{ic('download', 16)}{tr.exportCut}</button>
+                  <button type="button" className="vd-btn is-solid" onClick={() => flash(tr.toastCashClosed)}>{tr.closeReg}</button>
+                </div>
+                <div className="vd-figs">{cashCards.map((c, i) => <div className="vd-fig" key={i}><div className="vd-fig-k">{c.label}</div><span className="vd-fig-v is-s">{c.value}</span></div>)}</div>
+              </section>
+              <div className="vd-g vd-g-caja vd-mb">
+                <section className="vd-lite dg-lite">
+                  <h3 className="vd-sect">{tr.cashCount}</h3><p className="vd-hint">{tr.cashCountHint}</p>
+                  <div className="vd-denom">
+                    {denoms.map((dn) => (
+                      <div className="vd-den" key={dn.v}><b>{dn.label}</b><span className="vd-mut" aria-hidden>×</span><input className="vd-in" value={dn.qty} onChange={dn.onInput} inputMode="numeric" aria-label={`${dn.label} ×`} /><span>{dn.sub}</span></div>
                     ))}
                   </div>
-                  <div style={{ background: 'linear-gradient(135deg,rgba(46,125,85,.1),rgba(199,163,106,.08))', border: '1px solid rgba(46,125,85,.25)', borderRadius: 13, padding: '22px 24px', textAlign: 'center' }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>{tr.netProfit}</div>
-                    <div style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 34, color: '#2e7d55', lineHeight: 1 }}>{fmtMx(netProfit)}</div>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 12, fontSize: 12, fontWeight: 600, color: '#2e7d55', background: 'rgba(46,125,85,.12)', padding: '5px 12px', borderRadius: 20 }}>{tr.netMargin} {netMargin}%</div>
-                  </div>
+                  <div className="vd-sum is-key"><span>{tr.totalCounted}</span><span className="vd-num">{fmtMx(counted)}</span></div>
+                </section>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+                  <section className="vd-lite dg-lite" aria-label={tr.reconcile}>
+                    <h3 className="vd-sect" style={{ marginBottom: 12 }}>{tr.reconcile}</h3>
+                    <div className="vd-sum"><span>{T('Fondo inicial', 'Opening float')}</span><span>{fmtMx(OPEN_FLOAT)}</span></div>
+                    <div className="vd-sum"><span>{T('+ Ingresos en efectivo', '+ Cash in')}</span><span style={{ color: 'var(--vd-ok)' }}>+{fmtMx(cashIn)}</span></div>
+                    <div className="vd-sum"><span>{T('− Retiros y gastos', '− Withdrawals and expenses')}</span><span style={{ color: 'var(--vd-bad)' }}>−{fmtMx(cashOut)}</span></div>
+                    <div className="vd-sum"><span>{tr.expectedDrawer}</span><b>{fmtMx(expectedCash)}</b></div>
+                    <div className="vd-sum"><span>{tr.totalCounted}</span><b>{fmtMx(counted)}</b></div>
+                    <div className="vd-sum is-key"><span>{tr.difference}<small style={{ color: `var(--vd-${diffTone})` }}>{uncounted ? T('Por contar', 'Not counted yet') : diff === 0 ? tr.balanced : diff > 0 ? tr.over : tr.short}</small></span><span className="vd-num" style={{ color: `var(--vd-${diffTone})` }}>{uncounted ? '—' : (diff >= 0 ? '+' : '−') + fmtMx(Math.abs(diff))}</span></div>
+                    <p className="vd-expl" role="status">
+                      {counted === 0
+                        ? T(`Cuenta los billetes y monedas para ver el cuadre. Se esperan ${fmtMx(expectedCash)}: ${fmtMx(OPEN_FLOAT)} de fondo, más ${fmtMx(cashIn)} de ingresos, menos ${fmtMx(cashOut)} de retiros y gastos.`, `Count the cash to see the reconciliation. ${fmtMx(expectedCash)} is expected: ${fmtMx(OPEN_FLOAT)} float, plus ${fmtMx(cashIn)} in, minus ${fmtMx(cashOut)} out.`)
+                        : diff === 0
+                          ? T('La caja cuadra: lo contado es exactamente lo esperado.', 'The drawer balances: the count matches what was expected.')
+                          : diff > 0
+                            ? T(`Sobran ${fmtMx(diff)}: hay más efectivo del esperado. Revisa si falta registrar un ingreso.`, `${fmtMx(diff)} over: there is more cash than expected. Check for an unrecorded cash-in.`)
+                            : T(`Faltan ${fmtMx(-diff)}: hay menos efectivo del esperado. Revisa si falta registrar un retiro o gasto, o recuenta los billetes.`, `${fmtMx(-diff)} short: there is less cash than expected. Check for an unrecorded withdrawal or expense, or recount.`)}
+                    </p>
+                  </section>
+                  <section className="vd-lite dg-lite">
+                    <h3 className="vd-sect" style={{ marginBottom: 14 }}>{tr.shiftMovements}</h3>
+                    <div className="vd-seg is-chips" role="group" aria-label={tr.shiftMovements} style={{ marginBottom: 12 }}>{movTypes.map((t, i) => <button type="button" key={i} aria-pressed={t.on} onClick={t.onClick}>{t.label}</button>)}</div>
+                    <div className="vd-mv-f">
+                      <input className="vd-in" value={movForm.concept} onChange={(e) => patchMov('concept', e.target.value)} placeholder={tr.conceptPh} aria-label={tr.conceptPh} />
+                      <div className="vd-pill-in" style={{ width: 120 }}><span>$</span><input value={movForm.amount} onChange={onAmount} inputMode="decimal" aria-label={tr.amountLabel} placeholder="0" /></div>
+                      <button type="button" className="vd-btn is-solid vd-sq" onClick={addMov} aria-label={tr.recordTitle}>{ic('plus', 16)}</button>
+                    </div>
+                    {movements.map((m, i) => (
+                      <div className="vd-mv" key={i}><i style={{ color: m.out ? 'var(--vd-bad)' : 'var(--vd-ok)', background: `color-mix(in srgb, ${m.out ? 'var(--vd-bad)' : 'var(--vd-ok)'} 14%, transparent)` }}>{m.icon}</i><div>{m.label}<small>{m.time}</small></div><b style={{ color: m.out ? 'var(--vd-bad)' : 'var(--vd-ok)' }}>{m.amount}</b></div>
+                    ))}
+                  </section>
                 </div>
               </div>
-            </div>
+              <section className="vd-lite dg-lite">
+                <div className="vd-card-t"><h3>{tr.netEarnings}</h3><span className="vd-mut" style={{ fontSize: 12 }}>{tr.plToday}</span></div>
+                <p className="vd-hint">{tr.plHint}</p>
+                <div className="vd-pnl">
+                  <div>{pnlRows.map((r, i) => <div className="vd-sum" key={i}><span className={r.strong ? '' : 'vd-mut'}>{r.label}</span><b style={{ color: r.strong ? undefined : 'var(--vd-bad)' }}>{r.value}</b></div>)}</div>
+                  <div style={{ textAlign: 'center', padding: '10px 0' }}>
+                    <div className="vd-kick" style={{ marginBottom: 10 }}>{tr.netProfit}</div>
+                    <div className="vd-num" style={{ fontSize: 'clamp(40px,5vw,60px)', lineHeight: 1, color: 'var(--vd-ok)' }}>{fmtMx(netProfit)}</div>
+                    <div style={{ marginTop: 12 }}><Chip kind="ok">{tr.netMargin} {netMargin}%</Chip></div>
+                  </div>
+                </div>
+              </section>
+            </>
           )}
 
           {/* ==================== AJUSTES ==================== */}
           {nav === 'Ajustes' && (
-            <div key="v-set" style={{ animation: 'viewIn .45s cubic-bezier(.2,.7,.2,1) both', maxWidth: 640 }}>
-              <div style={{ border: '1px solid var(--line)', borderRadius: 14, background: 'var(--surface)', padding: '24px 26px' }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 6 }}>{tr.storePrefs}</div>
-                <p style={{ margin: '0 0 8px', fontSize: 12.5, color: 'var(--muted2)' }}>{tr.storeControls}</p>
-                {settingsList.map((s, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px 0', borderBottom: '1px solid var(--line)' }}>
-                    <div><div style={{ fontSize: 13.5 }}>{s.label}</div><div style={{ fontSize: 12, color: 'var(--muted2)', marginTop: 3 }}>{s.desc}</div></div>
-                    <div onClick={s.onToggle} style={{ width: 44, height: 25, borderRadius: 20, background: s.trackBg, position: 'relative', cursor: 'pointer', transition: 'background .25s', flexShrink: 0 }}><span style={{ position: 'absolute', top: 3, left: s.knobLeft, width: 19, height: 19, borderRadius: '50%', background: '#fff', transition: 'left .25s', boxShadow: '0 1px 3px rgba(0,0,0,.2)' }} /></div>
-                  </div>
-                ))}
-              </div>
+            <div className="vd-set">
+              {setGroups.map((g, gi) => (
+                <section className="vd-lite dg-lite" key={gi} aria-label={g.title}>
+                  <h3 className="vd-sect" style={{ marginBottom: 4 }}>{g.title}</h3>
+                  {g.keys.map((ki) => {
+                    const sdef = tr.setDefs[ki], k = setKeys[ki]
+                    return (
+                      <div className="vd-set-r" key={ki}>
+                        <div id={`vd-set-${ki}`}>{sdef.label}<small>{sdef.desc}</small></div>
+                        <button type="button" role="switch" aria-checked={settings[k]} aria-labelledby={`vd-set-${ki}`} className="vd-sw-t" onClick={() => toggleSetting(k)} />
+                      </div>
+                    )
+                  })}
+                </section>
+              ))}
             </div>
           )}
-        </div>
+          </>)}
+        </main>
+      </div>
 
-        {/* ORDER DETAIL */}
-        {orderDetail && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 70, display: 'flex', justifyContent: 'flex-end' }}>
-            <div onClick={closeOrderDetail} style={{ position: 'absolute', inset: 0, background: 'rgba(20,20,20,.45)', backdropFilter: 'blur(3px)' }} />
-            <div style={{ position: 'relative', width: 'min(560px,96vw)', height: '100%', background: 'var(--surface)', borderLeft: '1px solid var(--line)', boxShadow: '-30px 0 60px -20px rgba(0,0,0,.4)', overflowY: 'auto', animation: 'drawerIn .35s cubic-bezier(.2,.7,.2,1) both' }}>
-              <div style={{ position: 'sticky', top: 0, background: 'var(--surface)', borderBottom: '1px solid var(--line)', padding: '20px 26px', display: 'flex', alignItems: 'center', gap: 12, zIndex: 2 }}>
-                <div style={{ flex: 1 }}><div style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 22 }}>{tr.orderWord} {orderDetail.id}</div><div style={{ fontSize: 12, color: 'var(--muted2)', marginTop: 2 }}>{tr.todayAt}{orderDetail.time}</div></div>
-                <Pill text={orderDetail.pay} color={orderDetail.payColor} bg={orderDetail.payBg} />
-                <Pill text={orderDetail.ship} color={orderDetail.shipColor} bg={orderDetail.shipBg} dot={false} />
-                <button onClick={closeOrderDetail} className="hv-s3" style={{ width: 34, height: 34, borderRadius: 9, border: '1px solid var(--line)', background: 'var(--surface2)', color: 'var(--text)', cursor: 'pointer', fontSize: 16 }}>✕</button>
-              </div>
-              <div style={{ padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: 22 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 13, padding: 16, border: '1px solid var(--line)', borderRadius: 13, background: 'var(--surface2)' }}>
-                  <span style={{ width: 44, height: 44, borderRadius: '50%', background: orderDetail.avBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 700, color: '#fff', flexShrink: 0 }}>{orderDetail.initials}</span>
-                  <div style={{ minWidth: 0 }}><div style={{ fontSize: 14.5, fontWeight: 600 }}>{orderDetail.name}</div><div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{orderDetail.email} · {orderDetail.phone}</div></div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 16 }}>{tr.shipTracking}</div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    {orderDetail.timeline.map((t, i) => (
-                      <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
-                        {t.showLine && <span style={{ position: 'absolute', top: 13, left: '-50%', width: '100%', height: 2, background: t.lineBg }} />}
-                        <span style={{ position: 'relative', zIndex: 1, width: 26, height: 26, borderRadius: '50%', background: t.dotBg, color: t.dotColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{t.check}</span>
-                        <span style={{ fontSize: 11.5, color: t.textColor, marginTop: 8, textAlign: 'center' }}>{t.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div style={{ border: '1px solid var(--line)', borderRadius: 13, overflow: 'hidden' }}>
-                  <div style={{ padding: '12px 16px', background: 'var(--surface2)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', color: 'var(--muted2)' }}>{tr.itemsHdr}</div>
-                  {orderDetail.items.map((it, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '12px 16px', borderTop: '1px solid var(--line)' }}>
-                      <div style={{ width: 42, height: 50, borderRadius: 8, overflow: 'hidden', background: 'var(--surface3)', flexShrink: 0 }}><div style={{ width: '100%', height: '100%', background: `url(${it.img}) center/cover` }} /></div>
-                      <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.name}</div><div style={{ fontSize: 12, color: 'var(--muted2)' }}>{it.qty}</div></div>
-                      <span style={{ fontSize: 13, fontWeight: 600 }}>{it.lineFmt}</span>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 9, fontSize: 13 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--muted)' }}>{tr.subtotal}</span><span>{orderDetail.subtotalFmt}</span></div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--muted)' }}>{tr.shippingWord}</span><span>{orderDetail.shipFmt}</span></div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--muted)' }}>{tr.vat}</span><span>{orderDetail.taxFmt}</span></div>
-                  <div style={{ height: 1, background: 'var(--line)', margin: '3px 0' }} />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontWeight: 600 }}>{tr.totalWord}</span><span style={{ fontFamily: "'Bodoni Moda',serif", fontSize: 22 }}>{orderDetail.totalFmt}</span></div>
-                </div>
-                <div style={{ border: '1px solid var(--line)', borderRadius: 13, padding: 16 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', color: 'var(--muted2)', marginBottom: 8 }}>{tr.shipAddress}</div>
-                  <div style={{ fontSize: 13, lineHeight: 1.55 }}>{orderDetail.address}</div>
-                </div>
-                <div style={{ display: 'flex', gap: 10 }}>
-                  {orderDetail.canFulfill && <button onClick={fulfillOrder} className="hv-op" style={{ flex: 1, background: '#171717', color: '#fff', border: 'none', padding: 13, borderRadius: 11, cursor: 'pointer', fontSize: 13.5, fontWeight: 600 }}>{tr.markShipped}</button>}
-                  {orderDetail.canRefund && <button onClick={refundOrderD} className="hv-refund" style={{ flex: 1, background: 'transparent', border: '1px solid var(--line2)', color: '#c0392b', padding: 13, borderRadius: 11, cursor: 'pointer', fontSize: 13.5, fontWeight: 600 }}>{tr.refundWord}</button>}
-                </div>
-              </div>
-            </div>
+      {/* ============ HOJA DEL PEDIDO ============ */}
+      {orderDetail && (
+        <Sheet title={`${tr.orderWord} ${orderDetail.id}`} sub={`${tr.todayAt}${orderDetail.time}`} onClose={closeOrderDetail} closeLabel={T('Cerrar', 'Close')}>
+          <div className="vd-who" style={{ gap: 14 }}>
+            <Mono text={initialsOf(orderDetail.name)} size={52} />
+            <div style={{ minWidth: 0 }}><div className="vd-total" style={{ fontSize: 22 }}>{orderDetail.name}</div><div className="vd-mut vd-ell" style={{ fontSize: 12.5 }}>{orderDetail.email} · {orderDetail.phone}</div></div>
           </div>
-        )}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><Chip kind={KIND[orderDetail.payRaw] ?? 'mute'}>{orderDetail.pay}</Chip><Chip kind={KIND[orderDetail.shipRaw] ?? 'mute'}>{orderDetail.ship}</Chip></div>
+          <div>
+            <h3>{tr.shipTracking}</h3>
+            <Track big step={orderDetail.step} bad={orderDetail.shipRaw === 'Devuelto'} labels={stepLabels} label={`${tr.shipTracking}: ${orderDetail.ship}`} />
+          </div>
+          <div>
+            <h3>{tr.itemsHdr}</h3>
+            {orderDetail.items.map((it, i) => (
+              <div className="vd-it-r" key={i}><img className="vd-thumb" src={it.img} alt="" width={52} height={52} loading="lazy" /><div><span>{tn(it.name)}</span><small>{it.qty}</small></div><b className="vd-total" style={{ fontSize: 17 }}>{it.lineFmt}</b></div>
+            ))}
+          </div>
+          <div>
+            <div className="vd-sum"><span className="vd-mut">{tr.subtotal}</span><span>{orderDetail.subtotalFmt}</span></div>
+            <div className="vd-sum"><span className="vd-mut">{tr.shippingWord}</span><span>{orderDetail.shipFmt}</span></div>
+            <div className="vd-sum"><span className="vd-mut">{tr.vat}</span><span>{orderDetail.taxFmt}</span></div>
+            <div className="vd-sum is-key"><span>{tr.totalWord}</span><span className="vd-num">{orderDetail.totalFmt}</span></div>
+          </div>
+          <div><h3>{ic('pin', 15)} {tr.shipAddress}</h3><div>{orderDetail.address}</div></div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            {orderDetail.canFulfill && <button type="button" className="vd-btn is-solid" style={{ flex: 1 }} onClick={fulfillOrder}>{tr.markShipped}</button>}
+            {orderDetail.canRefund && <button type="button" className="vd-btn is-bad" style={{ flex: 1 }} onClick={refundOrderD}>{tr.refundWord}</button>}
+          </div>
+        </Sheet>
+      )}
 
-        {/* TOAST */}
-        {toast && (
-          <div style={{ position: 'fixed', bottom: 26, left: '50%', background: '#171717', color: '#fff', padding: '12px 22px', borderRadius: 11, fontSize: 13.5, zIndex: 60, boxShadow: '0 16px 44px -12px rgba(0,0,0,.5)', display: 'flex', alignItems: 'center', gap: 10, animation: 'toastIn .3s ease both' }}><span style={{ color: '#8fd0a8' }}>✓</span>{toast}</div>
-        )}
-      </main>
+      {/* ============ FICHA DE CLIENTE ============ */}
+      {openClient && (
+        <Sheet title={openClient.name} sub={openClient.email} onClose={() => setOpenClient(null)} closeLabel={T('Cerrar', 'Close')}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+            <Mono text={initialsOf(openClient.name)} size={92} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}><Chip kind={SEGK[openClient.seg] ?? 'mute'}>{tr.seg[openClient.seg] ?? openClient.seg}</Chip><span className="vd-mut">{T('Última compra', 'Last purchase')}: {tr.rel[openClient.last] ?? openClient.last}</span></div>
+          </div>
+          <div className="vd-figs is-4" style={{ gridTemplateColumns: '1fr 1fr', rowGap: 22 }}>
+            <div className="vd-fig"><div className="vd-fig-k">{tr.navLabels.pedidos}</div><span className="vd-fig-v is-s">{openClient.orders}</span></div>
+            <div className="vd-fig"><div className="vd-fig-k">{tr.thGastado}</div><span className="vd-fig-v is-s">{fmt(openClient.spent)}</span></div>
+            <div className="vd-fig" style={{ borderLeft: 0, paddingLeft: 2 }}><div className="vd-fig-k">{T('Ticket medio', 'Average order')}</div><span className="vd-fig-v is-s">{fmt(openClient.spent / Math.max(1, openClient.orders))}</span></div>
+          </div>
+          <button type="button" className="vd-btn" onClick={() => { const n = openClient.name; setOpenClient(null); setOrderFilter('all'); setNav('Pedidos'); setGQuery(''); flash(T('Pedidos de ', 'Orders by ') + n) }}>{ic('eye', 16)}{T('Ver pedidos', 'View orders')}</button>
+        </Sheet>
+      )}
+
+      {toast && <div className="vd-toast" role="status">{toast}</div>}
     </div>
   )
 }

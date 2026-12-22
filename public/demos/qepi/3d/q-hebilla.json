@@ -1,0 +1,52 @@
+{
+ "glb": "q-hebilla.glb",
+ "hdr": "q-hebilla-estudio.hdr",
+ "triangulos": 16808,
+ "unidades": "metros, Y arriba, la cara superior mira a +Z",
+ "nodos": {
+  "hebilla": [
+   "hembra",
+   "macho",
+   "muelle"
+  ],
+  "cremallera": [
+   "cursor",
+   "tirador"
+  ]
+ },
+ "despiece_m": {
+  "hembra": [
+   -0.014,
+   0.0,
+   -0.0
+  ],
+  "macho": [
+   0.018,
+   0.0,
+   -0.0
+  ],
+  "muelle": [
+   -0.002,
+   0.014,
+   -0.0
+  ],
+  "cursor": [
+   0.0,
+   -0.006,
+   -0.0
+  ],
+  "tirador": [
+   0.006,
+   0.012,
+   -0.0
+  ]
+ },
+ "clip": {
+  "despiece": "1 s: montado (t=0) -> despiezado (t=1); mixer.setTime(progreso del scroll)"
+ },
+ "cotas_sugeridas": {
+  "hebilla": "38 mm (paso de cinta)",
+  "cremallera": "n.º 10"
+ },
+ "camara": "macro 100 mm, elevación 28°, azimut -30°"
+}

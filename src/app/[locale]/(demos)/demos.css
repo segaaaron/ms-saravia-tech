@@ -54,6 +54,28 @@
   }
 }
 
+/* Tokens de movimiento comunes (C3). Las clases se añaden donde hace falta: el hover solo con puntero fino
+   y sin movimiento reducido. */
+[data-demo-surface] {
+  --d-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --d-ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+  --d-press: 140ms;
+  --d-ui: 220ms;
+  --d-theme: 600ms;
+}
+.d-press { transition: transform var(--d-press) var(--d-ease-out); }
+.d-press:active { transform: scale(0.97); }
+.d-lift { transition: transform var(--d-ui) var(--d-ease-out); }
+.d-photo { overflow: hidden; }
+.d-photo > img, .d-photo > .d-photo-in { transition: transform 400ms var(--d-ease-out); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .d-lift:hover { transform: translateY(-2px); }
+  .d-photo:hover > img, .d-photo:hover > .d-photo-in { transform: scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .d-press:active { transform: none; }
+}
+
 /* ============================================================
    CAPA RESPONSIVE
    Los demos usan estilos inline, que no admiten @media. Las grids
@@ -568,3 +590,114 @@
   min-width: 9ch;
   text-align: center;
 }
+
+/* PULSE · panel de gestión: en móvil el CTA pasa a icono de 44 px y el título se queda completo (PD3). */
+@media (max-width: 600px) {
+  .pd-cta { width: 44px; height: 44px; padding: 0 !important; justify-content: center; }
+  .pd-cta-l { display: none; }
+}
+
+/* VESPER dashboard: el rango se muestra sobre los KPI en móvil (la cabecera no tiene sitio) y el tema queda en iconos. */
+.vd-range-m { display: none !important; }
+@media (max-width: 600px) {
+  .vd-range-m { display: grid !important; width: 100%; margin-bottom: 14px; }
+  .vd-tl { display: none; }
+}
+
+/* BRASA panel · login en móvil: solo la marca arriba; el formulario queda en el primer pliegue (B12). */
+@media (max-width: 860px) {
+  .bp-hero { padding: 24px !important; min-height: 0 !important; }
+  .bp-hero > :nth-child(n+3) { display: none !important; }
+}
+
+@media (max-width: 600px) {
+  .pd-head-title { white-space: normal !important; font-size: 19px !important; line-height: 1.15 !important; overflow: visible !important; }
+}
+
+/* KPI en 2 columnas: si el número de tarjetas es impar, la última ocupa la fila completa (sin huérfana). */
+@media (max-width: 600px) {
+  .dstat.dcards-5 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* VESPER dashboard · KPI en móvil: 2 por fila dentro de la misma tarjeta (no 5 filas de ~280 px). */
+@media (max-width: 600px) {
+  .vd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .vd-kpis > div { border-right: 0 !important; border-bottom: 1px solid var(--line); padding: 14px 16px !important; }
+  .vd-kpis > div:nth-child(odd) { border-right: 1px solid var(--line) !important; }
+  .vd-kpis > div:last-child { border-bottom: 0; grid-column: 1 / -1; border-right: 0 !important; }
+}
+@media (max-width: 600px) { .vd-kpis svg { display: none; } }
+
+/* ==========================================================================
+   GLASS (bloque B0 · nota 2026-12-16-glass-y-3d.md §3). Único dueño: este bloque.
+   Dos niveles:
+     .dg       vidrio real (backdrop-filter). Cuesta GPU por capa y por píxel desenfocado.
+     .dg-lite  mismo aspecto SIN desenfoque en vivo: va sobre un fondo que ya viene desenfocado en el archivo.
+   TOPES (se miden, no se suponen): máx. 6 elementos `.dg` visibles a la vez en escritorio y 3 en táctil
+   (la cabecera fija cuenta como 1). Rejillas largas, tablas y listas: `.dg-lite`.
+   Nunca animar blur() ni poner `.dg` en algo que se mueve con el scroll (salvo la cabecera). Blur máx. 24 px
+   escritorio / 14 px táctil. Los valores van SOLO en las variables --g-* de cada demo (abajo); ninguno suelto en las vistas.
+   Uso: <section class="dg-t-pulse"> … <div class="dg dg-r-volt" data-dg-live>. `.dg-t-*` = tokens de la demo; `.dg-r-*` = rasgo físico.
+   ========================================================================== */
+.dg{background:var(--g-tint);-webkit-backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));border:1px solid var(--g-border);border-radius:var(--g-radius);box-shadow:inset 0 1px 0 var(--g-spec),var(--g-shadow,none);position:relative;isolation:isolate}
+.dg-lite{background:var(--g-tint-lite,var(--g-tint));border:1px solid var(--g-border);border-radius:var(--g-radius);box-shadow:inset 0 1px 0 var(--g-spec);position:relative}
+.dg::before,.dg-lite::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,var(--g-sheen,rgba(255,255,255,.14)) 0%,transparent 38%);mix-blend-mode:screen;opacity:var(--g-sheen-o,1)}
+/* Sin soporte de backdrop-filter: tinte casi opaco (el texto sigue leyéndose) */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dg{background:var(--g-fallback)}}
+/* Transparencia reducida (soporte de navegador no verificado hoy; no rompe donde no exista) */
+@media (prefers-reduced-transparency:reduce){.dg,.dg-lite{background:var(--g-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (hover:none),(pointer:coarse){.dg{--g-blur:var(--g-blur-m,12px)}}
+
+/* «Tarjetas con vida»: [data-dg-live] + hook useDgLive (_fx/loop.tsx) escribe --mx/--my/--dg-rx/--dg-ry. Solo puntero fino y sin movimiento reducido. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  [data-dg-live]{transform:perspective(900px) translateY(var(--dg-lift,0px)) rotateX(var(--dg-rx,0deg)) rotateY(var(--dg-ry,0deg));will-change:transform}
+  [data-dg-live]::before{background:radial-gradient(260px at var(--mx,20%) var(--my,0%),var(--g-sheen,rgba(255,255,255,.14)),transparent 62%)}
+}
+
+/* ---- Tokens por demo (valores exactos de §3.3). Orden: blur/blur-m/sat · tinte/lite/fallback · borde/especular/sombra · radio ---- */
+.dg-t-pulse{--g-blur:22px;--g-blur-m:14px;--g-sat:1.6;--g-tint:rgba(18,20,26,.55);--g-tint-lite:rgba(255,255,255,.06);--g-fallback:rgba(21,25,34,.94);--g-border:rgba(255,255,255,.08);--g-spec:rgba(255,255,255,.14);--g-shadow:0 30px 60px -30px rgba(0,0,0,.8);--g-radius:28px;--g-radius-m:16px;--g-radius-pill:999px}
+.dg-t-brasa{--g-blur:16px;--g-blur-m:12px;--g-sat:1.35;--g-tint:rgba(40,20,10,.60);--g-tint-lite:rgba(40,20,10,.38);--g-fallback:rgba(36,20,12,.95);--g-border:rgba(246,200,150,.18);--g-spec:rgba(255,214,170,.28);--g-shadow:0 20px 50px -18px rgba(10,4,0,.7);--g-radius:14px}
+.dg-t-brasa-panel{--g-blur:14px;--g-blur-m:10px;--g-sat:1.3;--g-tint:rgba(28,20,14,.66);--g-tint-lite:rgba(28,20,14,.42);--g-fallback:rgba(28,20,14,.96);--g-border:rgba(194,162,116,.16);--g-spec:rgba(255,214,170,.20);--g-shadow:0 16px 40px -18px rgba(0,0,0,.7);--g-radius:10px}
+.dg-t-aura{--g-blur:18px;--g-blur-m:12px;--g-sat:1.25;--g-tint:rgba(30,24,16,.50);--g-tint-lite:rgba(30,24,16,.30);--g-fallback:#2a241d;--g-border:rgba(233,214,178,.28);--g-spec:rgba(255,248,235,.35);--g-shadow:0 24px 60px -20px rgba(20,14,6,.55);--g-radius:2px}
+.dg-t-aura-l{--g-tint:rgba(255,252,246,.62);--g-tint-lite:rgba(255,252,246,.45);--g-fallback:#f6f0e6}
+.dg-t-savera{--g-blur:20px;--g-blur-m:12px;--g-sat:1.4;--g-tint:rgba(14,14,16,.58);--g-tint-lite:rgba(14,14,16,.40);--g-fallback:rgba(14,14,16,.96);--g-border:rgba(255,255,255,.10);--g-spec:rgba(255,255,255,.22);--g-shadow:0 30px 80px -30px rgba(0,0,0,.9);--g-radius:0px}
+.dg-t-vesper{--g-blur:24px;--g-blur-m:14px;--g-sat:1.1;--g-tint:rgba(255,255,255,.62);--g-tint-lite:rgba(255,255,255,.42);--g-fallback:#f4efe8;--g-border:rgba(255,255,255,.6);--g-spec:rgba(255,255,255,.9);--g-shadow:none;--g-radius:0px}
+.dg-t-vesper-d{--g-tint:rgba(18,18,20,.55);--g-tint-lite:rgba(18,18,20,.42);--g-fallback:#141416}
+.dg-t-vesper-dash{--g-blur:20px;--g-blur-m:12px;--g-sat:1.15;--g-tint:rgba(250,248,244,.62);--g-tint-lite:rgba(250,248,244,.45);--g-fallback:#f6f2ec;--g-border:rgba(255,255,255,.55);--g-spec:rgba(255,255,255,.85);--g-shadow:0 1px 0 rgba(40,30,20,.06);--g-radius:6px}
+.dg-t-roman{--g-blur:16px;--g-blur-m:10px;--g-sat:1.2;--g-tint:rgba(10,13,18,.58);--g-tint-lite:rgba(10,13,18,.40);--g-fallback:rgba(12,15,20,.96);--g-border:rgba(201,168,106,.30);--g-spec:rgba(255,240,210,.18);--g-shadow:0 24px 60px -24px rgba(0,0,0,.8);--g-radius:0px}
+.dg-t-qepi{--g-blur:14px;--g-blur-m:10px;--g-sat:1.3;--g-tint:rgba(245,240,230,.60);--g-tint-lite:rgba(245,240,230,.40);--g-fallback:#f3ede1;--g-border:rgba(255,255,255,.55);--g-spec:rgba(255,255,255,.7);--g-shadow:0 12px 30px -16px rgba(30,40,20,.35);--g-radius:18px}
+.dg-t-escuadra{--g-blur:10px;--g-blur-m:8px;--g-sat:1.1;--g-tint:rgba(232,240,255,.55);--g-tint-lite:rgba(232,240,255,.35);--g-fallback:#e8ecf4;--g-border:rgba(255,255,255,.7);--g-spec:rgba(255,255,255,.95);--g-shadow:0 2px 0 rgba(0,0,0,.18);--g-radius:6px}
+.dg-t-galeria{--g-blur:18px;--g-blur-m:12px;--g-sat:1.3;--g-tint:rgba(10,12,18,.50);--g-tint-lite:rgba(10,12,18,.32);--g-fallback:#0e1118;--g-border:rgba(255,255,255,.12);--g-spec:rgba(255,255,255,.2);--g-shadow:0 30px 60px -30px rgba(0,0,0,.7);--g-radius:20px}
+
+/* ---- Rasgo físico de la tarjeta (uno por demo; se suma a .dg / .dg-lite) ---- */
+/* PULSE · anillo voltio de 1 px que sigue al cursor (con [data-dg-live] escribe --mx/--my) */
+.dg-r-volt::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(160px at var(--mx,50%) var(--my,50%),rgba(200,255,46,.55),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.dg-r-volt:hover::after,.dg-r-volt:focus-within::after{opacity:1}
+/* BRASA · dentado de ticket abajo (br-ticket-borde.svg, 12 px de alto: 4 px de dientes) */
+.dg-r-ticket{-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,url(/demos/brasa/svg/br-ticket-borde.svg) bottom/24px 12px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,url(/demos/brasa/svg/br-ticket-borde.svg) bottom/24px 12px repeat-x}
+/* BRASA panel · degradado de lámpara de calor arriba */
+.dg-r-lamp{background:linear-gradient(180deg,rgba(226,128,63,.18),transparent 40%),var(--g-tint)}
+/* AURA · vitrina: filete de latón de 1 px solo arriba */
+.dg-r-brass{border-top-color:#c2a274}
+/* SAVERA · esquina achaflanada; en hover, una luz roja de 1 px recorre el borde (900 ms). El clip-path recorta la sombra: es lo esperado */
+@property --dg-orbit-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.dg-r-chamfer{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.dg-r-chamfer::after{content:"";position:absolute;inset:0;padding:1px;pointer-events:none;opacity:0;background:conic-gradient(from var(--dg-orbit-a),#e50914 0 8%,transparent 16%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.dg-r-chamfer:hover::after{opacity:1;animation:dg-orbit .9s linear 1 forwards}
+@keyframes dg-orbit{to{--dg-orbit-a:360deg}}
+/* VESPER store · vidrio de leche: sin sombra ni radio (ya en los tokens); la leyenda va fuera, debajo */
+/* VESPER dashboard · losas apiladas: la activa deja ver la de debajo desplazada 6 px */
+.dg-r-slab.is-on{box-shadow:inset 0 1px 0 var(--g-spec),6px 6px 0 -1px var(--g-fallback),6px 6px 0 0 var(--g-border)}
+/* Roman · cristal biselado de puerta antigua: doble filete */
+.dg-r-bevel{outline:1px solid rgba(255,255,255,.06);outline-offset:-5px}
+/* QEPI · etiqueta de equipaje: agujero perforado arriba a la izquierda */
+.dg-r-tag{-webkit-mask:radial-gradient(circle 6px at 18px 18px,#0000 98%,#000);mask:radial-gradient(circle 6px at 18px 18px,#0000 98%,#000)}
+/* ESCUADRA · cartel de metacrilato con 4 tornillos. Imagen: e-tornillo.svg:
+   hasta entonces --g-screw queda en `none` (sin petición 404). Al llegar: --g-screw:url(/demos/escuadra/e-tornillo.svg) en .dg-t-escuadra */
+.dg-r-screws{--g-screw:none}
+.dg-r-screws::after{content:"";position:absolute;inset:8px;pointer-events:none;background:var(--g-screw) left top/10px 10px no-repeat,var(--g-screw) right top/10px 10px no-repeat,var(--g-screw) left bottom/10px 10px no-repeat,var(--g-screw) right bottom/10px 10px no-repeat}
+/* Galería · barrido especular al pasar el cursor (-40 % a 140 %, 900 ms) */
+.dg-r-sweep{overflow:hidden}
+.dg-r-sweep::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,var(--g-spec) 50%,transparent 60%);transform:translateX(-140%)}
+.dg-r-sweep:hover::after{transform:translateX(140%);transition:transform .9s ease}
+@media (prefers-reduced-motion:reduce){.dg-r-sweep:hover::after{transition:none;transform:translateX(-140%)}.dg-r-chamfer:hover::after{animation:none}}

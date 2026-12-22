@@ -306,7 +306,7 @@ export default async function ServicePage({
                 <Link
                   key={slug}
                   href={`${locale === 'es' ? '/es' : ''}/demos/${slug}`}
-                  className="rounded-full border px-4 py-2 text-sm transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="relative rounded-full border px-4 py-2 text-sm before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 >
                   {humanizeSlug(slug)}
@@ -325,7 +325,7 @@ export default async function ServicePage({
                 <Link
                   key={c.slug}
                   href={locale === 'es' ? `/es/work/${c.slug}` : `/work/${c.slug}`}
-                  className="rounded-full border px-4 py-2 text-sm transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="relative rounded-full border px-4 py-2 text-sm before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 >
                   {caseTitle(c.slug)}
@@ -344,7 +344,7 @@ export default async function ServicePage({
                 <Link
                   key={sol.slug}
                   href={`${locale === 'es' ? '/es' : ''}/solutions/${sol.slug}`}
-                  className="rounded-full border px-4 py-2 text-sm transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="relative rounded-full border px-4 py-2 text-sm before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] transition-colors duration-[var(--dur-fast)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ borderColor: 'var(--color-line)', color: 'var(--color-ink-600)' }}
                 >
                   {tSol(`items.${sol.slug}.h1`)}

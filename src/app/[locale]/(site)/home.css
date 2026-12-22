@@ -34,10 +34,11 @@
 :where(.ti) .hero-grid{position:relative;z-index:2;padding-block:56px 96px}
 :where(.ti) .hero-copy{max-width:540px}
 :where(.ti) .hero-copy .lead{margin-top:24px}
+@media(min-width:1281px){:where(.ti) .hero-copy .lead{max-width:470px}}
 :where(.ti) .hero-ctas{display:flex;align-items:center;gap:12px;margin-top:32px;flex-wrap:wrap}
 :where(.ti) .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
 :where(.ti) .hero-chips li{font-size:var(--t-0);font-weight:600;color:var(--ink);padding:7px 14px;border-radius:9999px;background:var(--gl);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);box-shadow:var(--gedge-l),inset 0 0 0 1px rgba(17,21,28,.08),0 6px 16px -10px rgba(17,32,90,.35)}
-:where(.ti) .hero-art{position:absolute;z-index:1;right:-2%;top:50%;width:min(62%,1040px);margin:0;translate:0 -52%}
+:where(.ti) .hero-art{position:absolute;z-index:1;right:1.5%;top:50%;width:min(58%,1040px);margin:0;translate:0 -52%}
 :where(.ti) .hero-art .parallax{position:relative}
 :where(.ti) .hero-art img{width:100%;height:auto;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 30px 40px rgba(17,32,90,.18))}
 :where(.ti) .hero-art .pulse{position:absolute;inset:8% 6% 4% 8%;z-index:0;border-radius:50%;background:radial-gradient(closest-side,rgba(37,72,232,.42),rgba(37,72,232,0) 72%);filter:blur(18px);opacity:.5}
@@ -57,7 +58,7 @@
 }
 @media(min-width:901px) and (max-width:1020px){
   :where(.ti) .hero-copy{max-width:440px}
-  :where(.ti) .hero-art{width:44%;right:-4%}
+  :where(.ti) .hero-art{width:44%}
 }
 @media(max-width:900px){
   :where(.ti) .hero{display:block;min-height:0}
@@ -84,6 +85,7 @@
 :where(.ti) .card-light:before,:where(.ti) .soon:before{background:linear-gradient(135deg,#fff,rgba(255,255,255,.4) 30%,rgba(37,72,232,.18) 65%,rgba(255,255,255,.9))}
 :where(.ti) .card-light:after{background:radial-gradient(420px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.7),transparent 45%);mix-blend-mode:normal;opacity:.55}
 :where(.ti) .spec{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.28),rgba(255,255,255,0) 55%);transition:opacity 300ms var(--ease)}
+:where(.ti) .gcard .spec{background:radial-gradient(200px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.1),rgba(255,255,255,0) 60%)}
 :where(.ti) .card-light .spec{background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(37,72,232,.12),rgba(37,72,232,0) 60%)}
 :where(.ti) .card .kicker{font-size:var(--t-0);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;margin-top:0}
 :where(.ti) .card h3{margin-top:6px}
@@ -374,7 +376,7 @@
   :where(.ti) .service-grid>li>.card,:where(.ti) .demo-grid>li>.card{width:100%}
   :where(.ti) .card-art{max-width:220px;margin-inline:auto;width:100%}
   :where(.ti) .svc-tabs{display:flex;position:relative;z-index:1;margin-bottom:14px;border-bottom:2px solid rgba(255,255,255,.22)}
-  :where(.ti) .svc-tabs button{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;font:600 13px/1.2 var(--font-inter),Arial,sans-serif;color:rgba(255,255,255,.78);background:none;border:0;cursor:pointer;
+  :where(.ti) .svc-tabs button{flex:1 1 0;min-width:0;min-height:44px;padding:0 2px;white-space:nowrap;font:600 13px/1.2 var(--font-inter),Arial,sans-serif;color:rgba(255,255,255,.78);background:none;border:0;cursor:pointer;
     transition:color 240ms var(--ease-io)}
   :where(.ti) .svc-tabs button[aria-current="true"]{color:#fff}
   :where(.ti) .svc-tabs button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:8px}
@@ -583,6 +585,8 @@
 :where(.ti) .lbl-box{position:relative;width:100%;container-type:inline-size}
 :where(.ti) .lbl-box>img{display:block;width:100%;height:auto}
 :where(.ti) .lbl-layer{position:absolute;inset:0;z-index:2;pointer-events:none;-webkit-user-select:none;user-select:none}
+/* ≤640 px los rótulos (aria-hidden, repiten el texto de la tarjeta) medirían 3-6 px: se ocultan todos (incluidos los 4 de la plataforma del hero: a 9 px mínimo no caben sin pisarse). */
+@media(max-width:640px){:where(.ti) .lbl-layer{display:none}}
 :where(.ti) .lbl{position:absolute;display:flex;align-items:center;white-space:nowrap;line-height:1;font-family:var(--font-inter),Arial,sans-serif;transform-origin:left center}
 :where(.ti) .lbl-c{justify-content:center;transform-origin:center}
 :where(.ti) .lbl-wrap{white-space:normal;line-height:1.1}
@@ -652,6 +656,14 @@
 :where(.ti-home.scrub-on) .svc-scroll .card ul{margin-top:24px}
 :where(.ti-home.scrub-on) .svc-scroll .card-art{position:absolute;right:0;top:50%;width:58%;height:min(72vh,680px);margin:0;padding:0;aspect-ratio:auto;overflow:visible;background:none;box-shadow:none;
   transform:translateY(-50%) perspective(1400px) translateX(calc(var(--t,0)*-10%)) rotateY(calc(var(--t,0)*-38deg)) scale(calc(1 - var(--a,0)*.2))}
+:where(.ti-home.scrub-on) .svc-scroll .card-art{--sh:min(72vh,680px)}
+/* W-01: el objeto se centra contra .svc-pin, no contra la tarjeta (esta mide su texto y va pegada al fondo): ni perspective ni
+   transform-style:preserve-3d ni position:relative en li/card/ul, así el offsetParent de .card-art es .svc-pin. La imagen es 1:1
+   y se acota a la caja (--sh) para que no sobresalga. */
+:where(.ti-home.scrub-on) .svc-scroll .service-grid>li{perspective:none}
+:where(.ti-home.scrub-on) .svc-scroll .service-grid,:where(.ti-home.scrub-on) .svc-scroll .card{position:static;transform-style:flat}
+:where(.ti-home.scrub-on) .svc-scroll .card-art>img,:where(.ti-home.scrub-on) .svc-scroll .card-art .lbl-stage{width:min(100%,var(--sh))}
+:where(.ti-home.scrub-on) .svc-scroll .card-art>img,:where(.ti-home.scrub-on) .svc-scroll .card-art .lbl-box>img{max-height:var(--sh);object-fit:contain}
 :where(.ti-home.scrub-on) .svc-rail{display:flex;align-self:end;gap:28px;width:40%;padding-top:14px;position:relative;z-index:2;font-size:var(--t-0);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.78)}
 :where(.ti-home.scrub-on) .svc-rail:before,:where(.ti-home.scrub-on) .svc-rail:after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,.22)}
 :where(.ti-home.scrub-on) .svc-rail:after{background:#fff;transform-origin:0 50%;transform:scaleX(calc(.04 + var(--p,0)*.96))}
@@ -668,7 +680,7 @@
 :where(.ti-home.scrub-on) .hero{position:sticky;top:0;height:100vh;min-height:0}
 :where(.ti-home.scrub-on) .hero-copy,:where(.ti-home.scrub-on) .hero-wave{opacity:calc(1 - var(--i,0)*1.8);transform:translateY(calc(var(--i,0)*-90px))}
 :where(.ti-home.scrub-on) .is-story .hero-copy{visibility:hidden}
-:where(.ti-home.scrub-on) .hero-art{--hw:min(62vw,1040px);translate:calc(var(--i,0)*(var(--hw)/2 - 52vw)) calc(-52% - var(--i,0)*7% - var(--i,0)*4vh);scale:calc(1 - var(--i,0)*.1)}
+:where(.ti-home.scrub-on) .hero-art{--hw:min(58vw,1040px);translate:calc(var(--i,0)*(var(--hw)/2 - 48.5vw)) calc(-52% - var(--i,0)*7% - var(--i,0)*4vh);scale:calc(1 - var(--i,0)*.1)}
 @media(min-width:901px) and (max-width:1280px){
   :where(.ti-home.scrub-on) .hero-art{--hw:46vw;scale:calc(1 + var(--i,0)*.2)}
 }
@@ -857,6 +869,8 @@
 :where(.ti) .steps li:hover .step-n{border-top-color:var(--blue)}
 :where(.ti) .steps h3{margin-top:6px;font-family:var(--font-inter),Arial,sans-serif;font-size:var(--t-0);font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.3;color:var(--ink)}
 :where(.ti) .steps p{margin-top:8px;color:var(--muted);font-size:15px}
+:where(.ti) .steps h3{overflow-wrap:anywhere}
+@media(max-width:359px){:where(.ti) .steps h3{font-size:12px;letter-spacing:.06em}:where(.ti) .svc-tabs button{font-size:12px;padding:0}} /* ES a 320: «DESCUBRIMIENTO» cabe en la columna de 122 px con holgura */
 :where(.ti) .steps .res{font-family:var(--font-space),Arial,sans-serif;font-size:var(--t-2);font-weight:600;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
 :where(.ti) .steps .pt-img{--iw:calc(min(100%,220px)*1.29);display:block;width:var(--iw);max-width:none;height:auto;margin:calc(var(--iw)*-.12) 0 calc(var(--iw)*-.285 + 16px) calc((100% - var(--iw))/2)}
 @media(max-width:1180px){:where(.ti) .steps{grid-template-columns:repeat(3,1fr)}}

@@ -1,0 +1,17 @@
+{
+ "glb": "ra-balanza.glb",
+ "hdr": "ra-estudio.hdr",
+ "triangulos": 11992,
+ "unidades": "metros, Y arriba",
+ "nodos": {
+  "brazo": "pivote en su origen (0, 0.282, 0); gira en Z",
+  "platillo_a": "izquierda, origen en el gancho",
+  "platillo_b": "derecha (resultado), origen en el gancho",
+  "fiel": "hijo del brazo"
+ },
+ "inclinacion": "brazo.rotation.z = -θ baja el platillo_b (θ hasta 6° = 0.1047 rad); platillo_a/b.rotation.z = +θ para que cuelguen a plomo",
+ "clip": {
+  "inclinar": "1 s, 0 -> 6° con suavizado; mixer.setTime(conteo/total) para ligarlo al conteo"
+ },
+ "camara": "3/4 a 50 mm: elevación 14°, azimut -35°, objetivo a 0.165 m de altura"
+}

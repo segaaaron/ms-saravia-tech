@@ -1344,16 +1344,16 @@
         "pulse": {
           "type": "Gym · SaaS",
           "desc": "Connected gym software: check-in, payment and booking update the dashboard live.",
-          "alt": "Real screenshot of Pulse: landing page \"Your whole gym, on one screen\""
+          "alt": "Real screenshot of Pulse: landing page \"Your gym runs itself\""
         },
         "vesper": {
           "type": "E-commerce",
           "desc": "Online store with wishlist, catalog and free shipping from $80.",
-          "alt": "Real screenshot of Vesper: store with a flash sale on footwear"
+          "alt": "Real screenshot of Vesper: storefront with the “City Edition” look"
         },
         "brasa": {
           "type": "Restaurant",
-          "desc": "Bolivian grill house: table booking, history and QR payment with no queues.",
+          "desc": "Live-fire grill house: table booking, history and QR payment with no queues.",
           "alt": "Real screenshot of Brasa: the diner's web with a table finder"
         },
         "savera-gt": {
@@ -1364,7 +1364,7 @@
         "aura": {
           "type": "Aesthetics",
           "desc": "Dermo-aesthetic clinic landing page with a 3D scene, results, doctor and WhatsApp booking.",
-          "alt": "Real screenshot of Aura: the clinic's reception"
+          "alt": "Real screenshot of Aura: the clinic's entrance doors"
         },
         "roman-ashford": {
           "type": "Legal",
@@ -1618,5 +1618,11 @@
         "Improvements"
       ]
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or has been moved.",
+    "home": "Back to home",
+    "estimate": "Estimate my app"
   }
 }

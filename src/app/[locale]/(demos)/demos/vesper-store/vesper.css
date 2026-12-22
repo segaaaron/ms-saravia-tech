@@ -1,0 +1,205 @@
+/* VESPER store · estilos de las vistas nuevas (la base de cristal vive en demos.css: .dg / .dg-lite / .dg-t-vesper).
+   Curva editorial (.65,0,.35,1) · 700 ms. Todo bajo .vesper-scope. */
+.vesper-scope{--vs-ed:cubic-bezier(.65,0,.35,1);--vs-camel:#b08d57;--vs-mesa:#ece6dc;--vs-carbon:#16161a;--vs-hueso:#f2f0ec}
+
+/* ---------- Pie: marquesina + boletín en vidrio de leche ---------- */
+.vesper-scope .vs-foot{margin-top:60px;padding:clamp(56px,8vw,104px) 0 clamp(36px,5vw,64px);background:var(--surface3);overflow:hidden}
+.vesper-scope .vs-foot-head{max-width:1300px;margin:0 auto;padding:0 28px clamp(8px,1.5vw,20px)}
+.vesper-scope .vs-foot-head h2{margin:0;font-family:var(--f-bodoni),serif;font-weight:500;font-size:clamp(34px,4.6vw,64px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance;max-width:15em}
+.vesper-scope .vs-foot-sub{max-width:1300px;margin:0 auto;padding:clamp(18px,2vw,26px) 28px 0;font-size:15px;color:var(--text2)}
+.vesper-scope .vs-mq-stage{position:relative}
+.vesper-scope .vs-mq{overflow:hidden;padding:clamp(28px,4vw,60px) 0}
+.vesper-scope .vs-mq-in{display:flex;width:max-content;animation:vsMq var(--mq-d,60s) linear infinite;will-change:transform}
+.vesper-scope .vs-mq-set{display:flex;flex:none;gap:clamp(36px,5vw,72px);padding-right:clamp(36px,5vw,72px);font-family:var(--f-bodoni),serif;font-weight:500;font-size:clamp(68px,11vw,172px);line-height:1;white-space:nowrap;color:var(--text)}
+@keyframes vsMq{to{transform:translate3d(-50%,0,0)}}
+.vesper-scope .vs-mq-stage:hover .vs-mq-in,.vesper-scope .vs-mq-stage:focus-within .vs-mq-in{animation-play-state:paused}
+.vesper-scope .vs-nl{position:relative;margin:clamp(20px,3vw,36px) auto 0 max(20px,calc((100% - 1300px) / 2 + 28px));width:min(580px,calc(100% - 40px));display:flex;align-items:stretch;gap:6px;padding:8px;z-index:2}
+.vesper-scope .vs-nl input{flex:1;min-width:0;min-height:48px;padding:0 16px;border:none;background:transparent;color:var(--text);font:inherit;font-size:15px}
+.vesper-scope .vs-nl input::placeholder{color:var(--muted)}
+.vesper-scope .vs-nl input:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.vesper-scope .vs-nl[data-s="err"]{border-color:var(--danger)}
+.vesper-scope .vs-nl button{min-height:48px;min-width:44px;padding:0 26px;border:none;border-radius:0;background:var(--ink);color:var(--on-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .2s var(--vs-ed)}
+.vesper-scope .vs-nl button:active{transform:scale(.97)}
+.vesper-scope .vs-nl-msg{max-width:1300px;margin:0 auto;padding:8px 28px 0;min-height:30px;font-size:13.5px;font-weight:600}
+.vesper-scope .vs-nl-msg[data-s="err"]{color:var(--danger)}
+.vesper-scope .vs-nl-msg[data-s="ok"]{color:var(--ok)}
+@media (max-width:560px){.vesper-scope .vs-foot-head,.vesper-scope .vs-foot-sub,.vesper-scope .vs-nl-msg{padding-left:20px;padding-right:20px}.vesper-scope .vs-nl button{padding:0 16px}}
+@media (prefers-reduced-motion:reduce){.vesper-scope .vs-mq-in{animation:none}}
+
+/* ---------- Categorías: mosaicos editoriales 3:4 ---------- */
+.vesper-scope .vs-cats-sec{max-width:1300px;margin:0 auto;padding:clamp(40px,5vw,72px) 28px 8px}
+.vesper-scope .vs-cats-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.vesper-scope .vs-cat{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;text-decoration:none;color:var(--vs-carbon);background:var(--vs-mesa);isolation:isolate}
+.vesper-scope .vs-cat[data-tone="b"]{background:var(--vs-camel)}
+.vesper-scope .vs-cat[data-tone="c"]{background:var(--vs-hueso)}
+.vesper-scope .vs-cat[data-tone="d"]{background:var(--vs-carbon);color:#f6f5f3}
+.vesper-scope .vs-cat-ph{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 700ms var(--vs-ed)}
+.vesper-scope .vs-cat-n{position:absolute;left:18px;top:14px;font-family:var(--f-bodoni),serif;font-size:15px;letter-spacing:.2em;opacity:.7}
+.vesper-scope .vs-cat-it{position:absolute;left:18px;right:18px;top:38%;font-family:var(--f-bodoni),serif;font-style:italic;font-weight:500;font-size:clamp(34px,3.4vw,50px);line-height:1;letter-spacing:-.01em;transition:transform 700ms var(--vs-ed),opacity 500ms var(--vs-ed)}
+.vesper-scope .vs-cat[data-photo="1"] .vs-cat-it{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.4)}
+.vesper-scope .vs-cat[data-photo="0"] .vs-cat-it{top:auto;bottom:74px;font-size:clamp(34px,2.9vw,44px)}
+.vesper-scope .vs-cat[data-photo="0"] .vs-cat-leg b{display:none}
+.vesper-scope .vs-cat-leg{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:3px;padding:14px 18px 16px;font-size:13px}
+.vesper-scope .vs-cat-leg b{font-size:15px;font-weight:600;letter-spacing:.02em}
+.vesper-scope .vs-cat-leg em{font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.vesper-scope .vs-cat[data-photo="1"] .vs-cat-leg{color:var(--text)}
+.vesper-scope .vs-cat:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){
+  .vesper-scope .vs-cat[data-photo="1"] .vs-cat-it{opacity:0;transform:translateY(18px)}
+  .vesper-scope .vs-cat[data-photo="1"]:hover .vs-cat-it,.vesper-scope .vs-cat[data-photo="1"]:focus-visible .vs-cat-it{opacity:1;transform:none}
+  .vesper-scope .vs-cat[data-photo="0"]:hover .vs-cat-it{transform:translateX(10px)}
+  .vesper-scope .vs-cat:hover .vs-cat-ph{transform:scale(1.04)}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:reduce){.vesper-scope .vs-cat-it,.vesper-scope .vs-cat-ph{transition:none}}
+@media (max-width:900px){
+  .vesper-scope .vs-cats-sec{padding-left:0;padding-right:0}
+  .vesper-scope .vs-cats-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:0 20px 14px;scroll-padding:0 20px;-webkit-overflow-scrolling:touch}
+  .vesper-scope .vs-cats-grid>li{flex:0 0 min(64vw,300px);scroll-snap-align:start}
+}
+
+/* ---------- Catálogo: rejilla asimétrica ---------- */
+.vesper-scope .vs-shop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:18px}
+.vesper-scope .vs-shop .vs-card{animation:none;transition:box-shadow .35s,transform .18s ease-out,border-color .35s,opacity 120ms ease}
+.vesper-scope .vs-shop .vs-card[data-leaving="1"]{opacity:0;transform:scale(.98);pointer-events:none}
+.vesper-scope .vs-shop .vs-card[data-feat]{grid-column:span 2;grid-row:span 2}
+.vesper-scope .vs-shop .vs-card[data-feat] .vs-card-media{aspect-ratio:auto;flex:1;min-height:0}
+.vesper-scope .vs-shop .vs-card[data-feat] .vs-cp-name{font-size:clamp(19px,1.8vw,26px)}
+.vesper-scope .vs-cp-name{margin:0;font-size:15.5px;font-weight:600;line-height:1.28}
+.vesper-scope .vs-week{background:var(--vs-carbon);color:#f6f5f3;border-color:transparent;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+/* talla rápida: banda de vidrio de leche que sube desde el pie de la foto (200 ms) */
+.vesper-scope .vs-qa{position:absolute;z-index:3;display:flex;flex-wrap:nowrap;left:10px;right:10px;bottom:54px;align-items:center;padding:6px 6px 6px 14px;gap:6px;pointer-events:auto;border-radius:14px;background:color-mix(in srgb,var(--surface,#fff) 90%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
+.vesper-scope .vs-qa .vs-qa-l{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-right:auto;white-space:nowrap}
+.vesper-scope .vs-qa button{pointer-events:auto;padding:0 10px;cursor:pointer;font-family:var(--f-dmsans),sans-serif;font-size:13px;font-weight:600;color:var(--text);border-radius:10px;background:transparent;border:1px solid var(--line2);box-shadow:none;height:40px;min-width:40px;transition:background .15s,color .15s,border-color .15s}
+@media (hover:hover) and (pointer:fine){
+  .vesper-scope .vs-qa{opacity:0;transform:translateY(16px);transition:opacity 200ms var(--vs-ed),transform 200ms var(--vs-ed);pointer-events:none}
+  .vesper-scope [data-card]:hover .vs-qa,.vesper-scope [data-card]:focus-within .vs-qa{opacity:1;transform:none;pointer-events:auto}
+  .vesper-scope .vs-qa button:hover{background:var(--ink);color:var(--on-ink)}
+}
+@media (hover:none),(pointer:coarse){.vesper-scope .vs-qa{display:none}}
+
+/* ---------- Barra de filtros ---------- */
+.vesper-scope .vs-fbar{position:sticky;top:var(--vs-hh,72px);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding:0 6px 0 14px;margin:0 0 26px}
+.vesper-scope .vs-ftabs{position:relative;display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.vesper-scope .vs-ftabs::-webkit-scrollbar{display:none}
+.vesper-scope .vs-ftabs button{flex:none;min-height:52px;padding:0 16px;border:none;background:none;color:var(--muted);font:inherit;font-size:13.5px;font-weight:500;letter-spacing:.01em;cursor:pointer;transition:color .3s var(--vs-ed)}
+.vesper-scope .vs-ftabs button[aria-pressed="true"]{color:var(--text);font-weight:600}
+.vesper-scope .vs-ful{position:absolute;left:0;bottom:0;height:2px;width:var(--uw,0);transform:translateX(var(--ux,0));background:var(--vs-camel);transition:transform 420ms var(--vs-ed),width 420ms var(--vs-ed);pointer-events:none}
+.vesper-scope .vs-fbar .vs-sortbar{flex:none;gap:8px}
+.vesper-scope .vs-fbar .vs-sortbar button,.vesper-scope .vs-fbar .vs-sortbar select{border-radius:0}
+@media (max-width:720px){
+  .vesper-scope .vs-fbar{position:static;flex-direction:column;align-items:stretch;padding:0 0 10px}
+  .vesper-scope .vs-ftabs{padding:0 6px}
+  .vesper-scope .vs-fbar .vs-sortbar{padding:0 10px;width:100%}
+}
+@media (prefers-reduced-motion:reduce){.vesper-scope .vs-ful{transition:none}}
+
+/* ---------- Estado vacío por filtro ---------- */
+.vesper-scope .vs-empty{max-width:640px;margin:0 auto;padding:clamp(48px,7vw,96px) 20px;text-align:center}
+.vesper-scope .vs-empty h3{margin:0 0 10px;font-family:var(--f-bodoni),serif;font-weight:500;font-size:clamp(26px,3.2vw,40px);line-height:1.12;text-wrap:balance}
+.vesper-scope .vs-empty p{margin:0 0 24px;color:var(--muted);font-size:14.5px}
+.vesper-scope .vs-empty .vs-empty-act{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.vesper-scope .vs-empty button{min-height:48px;padding:0 24px;border:1px solid var(--ink);background:var(--ink);color:var(--on-ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.vesper-scope .vs-empty button.vs-ghost{background:transparent;color:var(--text)}
+
+/* ---------- Panel de filtros: hoja inferior en móvil ---------- */
+.vesper-scope .vs-fscrim{display:none}
+@media (max-width:720px){
+  .vesper-scope .vs-fscrim{display:block;position:fixed;inset:0;z-index:84;background:rgba(14,14,16,.5);animation:vsFade .25s ease both}
+  .vesper-scope .vs-fpanel{position:fixed!important;left:0;right:0;bottom:0;margin:0!important;z-index:85;max-height:84vh;max-height:84dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:0!important;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px))!important;animation:vsSheetIn .46s var(--vs-ed) both!important}
+  .vesper-scope .vs-fpanel .dcol-3{grid-template-columns:minmax(0,1fr)!important;gap:22px!important}
+}
+
+/* ---------- Rejilla en tabletas y móvil ---------- */
+@media (max-width:1100px){.vesper-scope .vs-shop{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media (max-width:900px){.vesper-scope .vs-shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media (max-width:900px){
+  .vesper-scope .vs-shop .vs-card[data-feat]{grid-column:1/-1;grid-row:auto}
+  .vesper-scope .vs-shop .vs-card[data-feat] .vs-card-media{aspect-ratio:1/1;flex:none}
+}
+@media (max-width:560px){
+  .vesper-scope .vs-shop{gap:10px}
+  .vesper-scope .vs-card-panel{margin:-34px 6px 6px;padding:10px 10px 8px;gap:5px}
+  .vesper-scope .vs-shop .vs-card:not([data-feat]) :is(.vs-cp-top,.vs-cp-stock,.vs-cp-save){display:none!important}
+  .vesper-scope .vs-shop .vs-card:not([data-feat]) .vs-cp-name{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vesper-scope .vs-shop .vs-card:not([data-feat]) .vs-add{font-size:12.5px;padding:0 6px}
+  .vesper-scope .vs-act{right:2px}
+}
+
+/* ---------- Odómetro ---------- */
+.vesper-scope .vs-odo{display:inline-flex;font-variant-numeric:tabular-nums;line-height:1}
+.vesper-scope .vs-od-d{display:inline-block;height:1em;overflow:hidden;line-height:1}
+.vesper-scope .vs-od-c{display:flex;flex-direction:column;transition:transform 600ms var(--vs-ed);will-change:transform}
+.vesper-scope .vs-od-c>span,.vesper-scope .vs-od-s{display:block;height:1em;line-height:1}
+.vesper-scope .vs-od-s{display:inline-block;height:auto}
+@media (prefers-reduced-motion:reduce){.vesper-scope .vs-od-c{transition:none}}
+
+/* ---------- Cajón del carrito en vidrio de leche ---------- */
+.vesper-scope .vs-drawer{position:fixed;top:0;right:0;bottom:0;z-index:80;width:min(440px,94vw);display:flex;flex-direction:column;border-radius:0;border-width:0 0 0 1px;transform:translateX(106%);transition:transform 520ms var(--vs-ed)}
+.vesper-scope .vs-drawer[data-open="1"]{transform:none}
+.vesper-scope[data-theme="light"] .vs-drawer{background-image:linear-gradient(var(--g-tint),var(--g-tint)),url(/demos/vesper-store/ve-fondo-vidrio-cajon-carrito.webp);background-size:cover;background-position:center}
+@media (prefers-reduced-transparency:reduce){.vesper-scope[data-theme="light"] .vs-drawer{background-image:none}}
+.vesper-scope .vs-dr-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;border-bottom:1px solid var(--line)}
+.vesper-scope .vs-dr-head h2{margin:0;font-family:var(--f-bodoni),serif;font-weight:500;font-size:26px;letter-spacing:-.01em}
+.vesper-scope .vs-dr-head h2 span{font-family:var(--f-dmsans),sans-serif;font-size:14px;color:var(--muted2);margin-left:4px}
+.vesper-scope .vs-cl{display:grid;grid-template-rows:1fr;transition:grid-template-rows 240ms var(--vs-ed),opacity 240ms var(--vs-ed);animation:vsLineIn 320ms var(--vs-ed) both}
+.vesper-scope .vs-cl>div{min-height:0;overflow:hidden}
+.vesper-scope .vs-cl[data-leaving="1"]{grid-template-rows:0fr;opacity:0}
+@keyframes vsLineIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.vesper-scope .vs-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 24px 0;padding:10px 14px;border:1px solid var(--line2);background:var(--g-tint-lite);font-size:13px}
+.vesper-scope .vs-undo button{min-height:44px;padding:0 6px;border:none;background:none;color:var(--text);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.vesper-scope .vs-shipline{height:3px;background:var(--line2);overflow:hidden}
+.vesper-scope .vs-shipline i{display:block;height:100%;background:var(--vs-camel);transform-origin:left;transition:width 700ms var(--vs-ed)}
+.vesper-scope .vs-box-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px;text-align:center}
+.vesper-scope .vs-box-img{width:min(280px,72%);aspect-ratio:1400/1100;background:center/contain no-repeat}
+.vesper-scope .vs-box-empty h3{margin:0;font-family:var(--f-bodoni),serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.1}
+.vesper-scope .vs-box-empty p{margin:0;color:var(--muted);font-size:14px}
+.vesper-scope .vs-box-empty button{min-height:48px;padding:0 28px;border:1px solid var(--ink);background:var(--ink);color:var(--on-ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+@media (max-width:560px){
+  .vesper-scope .vs-drawer{top:auto;left:0;right:0;width:100%;height:88vh;height:88dvh;border-width:1px 0 0;transform:translateY(106%)}
+  .vesper-scope .vs-drawer[data-open="1"]{transform:none}
+}
+@media (prefers-reduced-motion:reduce){.vesper-scope .vs-drawer{transition:opacity .15s}.vesper-scope .vs-cl{animation:none;transition:none}}
+
+/* ---------- Checkout en vidrio de leche ---------- */
+.vesper-scope .vs-scrim{position:absolute;inset:0;background:rgba(236,230,220,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:vsFade .3s ease both}
+.vesper-scope[data-theme="dark"] .vs-scrim{background:rgba(8,8,10,.6)}
+.vesper-scope[data-theme="light"] .vs-scrim::before{content:"";position:absolute;inset:0;background:url(/demos/vesper-store/ve-fondo-vidrio-checkout.webp) center/cover;opacity:.55}
+@media (max-width:667px){.vesper-scope[data-theme="light"] .vs-scrim::before{background-image:url(/demos/vesper-store/ve-fondo-vidrio-m.webp)}}
+.vesper-scope[data-theme="light"] .vs-foot{background:linear-gradient(rgba(244,242,238,.55),rgba(244,242,238,.8)),url(/demos/vesper-store/ve3d-tela-seda-onda.webp) center 40%/cover}
+.vesper-scope .vs-co{position:relative;animation:vsCoIn 520ms var(--vs-ed) both}
+@keyframes vsCoIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.vesper-scope .vs-step{flex:1;display:flex;flex-direction:column;animation:vsStepIn 420ms var(--vs-ed) both}
+@keyframes vsStepIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.vesper-scope .vs-paystage{padding:20px;background:linear-gradient(135deg,#b08d57 0%,#6b5330 62%,#16161a 100%);display:flex;justify-content:center;perspective:1000px;margin-bottom:4px}
+.vesper-scope .vs-paycard{position:relative;width:min(320px,100%);aspect-ratio:1.586;transform-style:preserve-3d;transition:transform 700ms var(--vs-ed)}
+.vesper-scope .vs-paycard[data-flip="1"]{transform:rotateY(180deg)}
+.vesper-scope .vs-pc-f,.vesper-scope .vs-pc-b{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;color:#f6f5f3;overflow:hidden}
+.vesper-scope .vs-pc-b{transform:rotateY(180deg)}
+.vesper-scope .vs-pc-brand{font-family:var(--f-bodoni),serif;font-size:15px;letter-spacing:.34em}
+.vesper-scope .vs-pc-num{font-size:clamp(17px,5vw,21px);letter-spacing:.12em;font-variant-numeric:tabular-nums;font-weight:500}
+.vesper-scope .vs-pc-row{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;letter-spacing:.08em}
+.vesper-scope .vs-pc-row small{display:block;font-size:10px;letter-spacing:.14em;opacity:.8;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.vesper-scope .vs-paycard{transition:none}.vesper-scope .vs-co,.vesper-scope .vs-step{animation:none}}
+.vesper-scope .vs-ok-h{margin:0 0 8px;font-family:var(--f-bodoni),serif;font-weight:500;font-size:clamp(28px,4vw,36px);line-height:1.1}
+
+/* ---------- Seguimiento: el paso actual late una vez al entrar ---------- */
+.vesper-scope .vs-now{animation:vsBeat 900ms var(--vs-ed) 1 both}
+@keyframes vsBeat{0%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--st-go) 45%,transparent)}40%{transform:scale(1.35);box-shadow:0 0 0 8px color-mix(in srgb,var(--st-go) 0%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.vesper-scope .vs-now{animation:none}}
+
+.vesper-scope .vs-fl{display:inline-flex;align-items:center;min-height:28px;min-width:44px}
+
+/* ---------- Botón de pago con barra de progreso ---------- */
+.vesper-scope .vs-paybtn{position:relative;overflow:hidden;flex:1;min-height:52px;border:none;background:var(--ink);color:var(--on-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.vesper-scope .vs-paybtn span{position:relative;z-index:1}
+.vesper-scope .vs-paybtn i{position:absolute;left:0;bottom:0;height:100%;width:100%;background:var(--vs-camel);transform:scaleX(0);transform-origin:left;opacity:.9}
+.vesper-scope .vs-paybtn[data-paying="1"]{cursor:progress}
+.vesper-scope .vs-paybtn[data-paying="1"] i{animation:vsPayBar 1200ms var(--vs-ed) forwards}
+.vesper-scope .vs-paybtn[data-paying="1"] span{color:#171717}
+@keyframes vsPayBar{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.vesper-scope .vs-paybtn[data-paying="1"] i{animation-duration:.01s}}
+.vesper-scope .vs-cat[data-photo="1"] .vs-cat-n{color:#fff;opacity:1;text-shadow:0 1px 14px rgba(0,0,0,.55)}
+.vesper-scope .vs-box-img{display:block;margin:0 auto 6px;min-height:150px;flex:none}
+.vesper-scope .vs-box-empty .vs-box-img{width:min(92%,400px);margin-bottom:0;filter:contrast(1.14) saturate(1.1) drop-shadow(0 16px 10px rgba(30,24,16,.3))}
+/* El título cursivo en hover repetía la leyenda y tapaba el producto: fuera. */
+.vesper-scope .vs-cat[data-photo="1"] .vs-cat-it{display:none}

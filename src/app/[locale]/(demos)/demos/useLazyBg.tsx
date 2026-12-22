@@ -44,6 +44,9 @@ export function useLazyBg<T extends HTMLElement = HTMLDivElement>(rootMargin = '
   return [setNode, visible] as const
 }
 
+// Capa de fondo: las que ya vienen como `image-set(...)` (ver `bgSet`) no se envuelven en url().
+export const bgLayer = (u: string) => (u.startsWith('image-set(') ? u : `url("${u}")`)
+
 // Div cuyo `background-image` solo se setea al acercarse al viewport. Para usar dentro de .map(),
 // donde no se puede llamar al hook por item. El resto de estilos (gradientes, color de base) se
 // pasan por `style` y se pintan siempre, así no aparece un hueco vacío mientras carga.
@@ -69,7 +72,7 @@ export function LazyBg({
       className,
       style: {
         ...style,
-        backgroundImage: visible ? layers.map((u) => `url("${u}")`).join(', ') : undefined,
+        backgroundImage: visible ? layers.map(bgLayer).join(', ') : undefined,
       },
     },
     children

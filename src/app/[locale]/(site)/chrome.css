@@ -144,7 +144,7 @@
 .ft-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
 .ft-cols p { line-height: 1.5; max-width: 34ch; }
 .ft-h { font-size: var(--t-0); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: 8px; }
-.ft-cols ul a, .ft-mail { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted); }
+.ft-cols ul a, .ft-mail { position: relative; min-height: 44px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted); }
 .ft-cols ul a:hover, .ft-mail:hover { color: var(--blue); }
 .ft-loc { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
 .ft-legal { padding-top: 24px; border-top: 1px solid var(--line); }
@@ -208,3 +208,18 @@
 }
 /* WCAG 2.4.11: la barra fija del cotizador (≤1100) no debe tapar el foco al tabular */
 @media (max-width: 1100px) { html { scroll-padding-bottom: 88px; } }
+
+/* 404 de marca (titanio + ultramarino): dentro del chrome del sitio. */
+:where(.ti).nf { position: relative; isolation: isolate; overflow: clip; min-height: 100svh; display: grid; place-items: center; padding: calc(var(--header-h) + 48px) 0 72px; text-align: center;
+  background: radial-gradient(48% 44% at 50% 38%, rgba(37, 72, 232, 0.16), transparent 72%), linear-gradient(180deg, #f5f7fb, #e8edf7 60%, #dbe3f1); }
+:where(.ti) .nf-in { display: grid; justify-items: center; gap: 16px; }
+:where(.ti) .nf-n { font-family: var(--font-space), Arial, sans-serif; font-size: clamp(72px, 14vw, 132px); font-weight: 700; letter-spacing: -0.04em; line-height: 0.9;
+  background: linear-gradient(180deg, #5b7cf2, #2548e8 55%, #1a36b8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:where(.ti).nf h1 { font-family: var(--font-space), Arial, sans-serif; font-size: clamp(30px, 5vw, 48px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+:where(.ti) .nf-b { max-width: 460px; color: var(--muted); text-wrap: balance; }
+:where(.ti) .nf-wave { position: absolute; right: 0; bottom: 0; width: min(60%, 760px); height: auto; opacity: .5; z-index: -1; pointer-events: none; }
+:where(.ti) .nf-ctas { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: center; margin-top: 12px; }
+:where(.ti) .nf-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--blue); text-decoration: none; }
+:where(.ti) .nf-link:hover { text-decoration: underline; }
+/* Zona táctil >= 44 px de ancho en enlaces cortos (Work, Demos) sin cambiar el aspecto */
+.desktop-nav a::before, .ft-cols ul a::before { content: ''; position: absolute; inset: 0 -6px; }

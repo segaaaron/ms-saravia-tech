@@ -8,10 +8,14 @@ export const QUERIES = {
   fine: '(hover: hover) and (pointer: fine)',
   scrub: '(min-width:901px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)',
   trace: '(min-width:1101px) and (hover:hover) and (pointer:fine)',
+  drag: '(min-width:768px) and (hover:hover) and (pointer:fine)',
 } as const
 
 export const isStill = () => matchMedia(QUERIES.still).matches
 export const isFine = () => matchMedia(QUERIES.fine).matches
+export const isScrub = () => matchMedia(QUERIES.scrub).matches
+// Arrastre de tickets del panel BRASA: ratón desde 768 px (= breakpoint en que panelStyles.ts muestra 3 rieles, `max-width:767px` colapsa a 1); panelStyles lo importa de aquí (no depende de movimiento reducido: sin animación pero sí arrastra).
+export const isDrag = () => matchMedia(QUERIES.drag).matches
 export const has = (root: HTMLElement, flag: 'scrub' | 'trace' | 'live') =>
   root.classList.contains(flag === 'live' ? 'tr-live' : `${flag}-on`)
 
@@ -33,4 +37,16 @@ export function applyFlags(root: HTMLElement, q: Record<string, string>) {
     const w = document.documentElement.clientWidth
     root.style.setProperty('--tr-x', Math.round((w - Math.min(1240, w - 144)) / 2 - 36) + 'px')
   } else root.style.removeProperty('--tr-x')
+}
+
+// WebGL2 disponible (las escenas 3D de las demos la usan para decidir entre escena y póster). Solo en cliente.
+// Crea un canvas desechable y lo libera con WEBGL_lose_context para no gastar uno de los ~16 contextos del navegador.
+export function canWebGL(): boolean {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return !!gl
+  } catch {
+    return false
+  }
 }

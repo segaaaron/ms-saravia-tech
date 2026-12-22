@@ -1,182 +1,89 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { useLazyBg } from './useLazyBg'
-// Link locale-aware: recibe href sin prefijo (`/demos/<slug>`) y añade `/es` según el locale
-// actual. Soft-nav dentro del grupo (demos), mismo root layout que el sitio.
+import Image from 'next/image'
+// Link locale-aware: recibe href sin prefijo (`/demos/<slug>`) y añade `/es` según el locale actual.
 import { Link } from '@/i18n/navigation'
 import { track } from '@/lib/analytics'
+import MaskIcon from './_fx/MaskIcon'
+
+// Iconos de la galería (public/demos/galeria/iconos, trazo 1,5): uno por tipo de pieza.
+const KIND_IC = { Web: 'ic-monitor', Panel: 'ic-grid', App: 'ic-smartphone' } as const
+const ic = (n: string) => `/demos/galeria/iconos/${n}.svg`
 
 export type GalleryCardData = {
   href: string
-  accent: string
-  accent2: string
-  thumb: string
-  vertical: string
+  /** captura real 1600x1000 de la demo (ausente = marco oscuro sin imagen) */
+  thumb?: string
+  /** 3 pliegues reales apilados (1600x3000): al pasar el cursor la captura se desplaza mostrando más página */
+  tall?: string
+  kind: 'Web' | 'Panel' | 'App'
+  /** objeto 3D de la demo (render con alfa) y su sprite de giro de 24 fotogramas; ambos opcionales */
+  obj?: string
+  spin?: string
   name: string
+  /** categoría + descripción: solo para lectores de pantalla */
   desc: string
-  tags: string[]
   view: string
+  priority?: boolean
 }
 
-// Tilt 3D elegante siguiendo el puntero. Wrapper cliente sobre la card del
-// server component: el <Link> aporta la perspectiva, el <article> rota en 3D
-// según la posición del cursor y una veladura (glare) recorre la superficie.
+// Tarjeta de cristal neutro (.dg-t-galeria, .dg-lite: rejilla larga sin desenfoque en vivo, §3.5; barrido .dg-r-sweep) con la captura real y el nombre en una línea.
+// El objeto 3D flota en la esquina inferior derecha rebasando el borde 24 px (fuera del cristal, que recorta por el barrido).
 export default function GalleryCard({ data }: { data: GalleryCardData }) {
-  const ref = useRef<HTMLElement>(null)
-  const [setThumbNode, thumbVisible] = useLazyBg<HTMLDivElement>()
-  const [t, setT] = useState({ rx: 0, ry: 0, mx: 50, my: 50, active: false })
-  const MAX = 8
-
-  const onMove = (e: React.PointerEvent<HTMLElement>) => {
-    // Solo ratón. `pointermove` también dispara con el dedo, así que arrastrar sobre la galería
-    // metía un setState —y por lo tanto un re-render— por cada muestra del gesto, justo mientras
-    // el usuario scrollea. Además en táctil no hay `pointerleave`, así que la card quedaba
-    // trabada en tilt después de un tap.
-    if (e.pointerType !== 'mouse') return
-    const el = ref.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
-    setT({ rx: (0.5 - py) * MAX, ry: (px - 0.5) * MAX, mx: px * 100, my: py * 100, active: true })
-  }
-  const onLeave = () => setT((s) => ({ ...s, rx: 0, ry: 0, active: false }))
-
   return (
     <Link
       href={data.href}
-      className="gallery-card"
-      style={{ display: 'block', perspective: '1000px' }}
+      className="gcard"
       onClick={() => track('demo-open', { demo: data.href.split('/').pop() || data.href, placement: 'gallery' })}
     >
-      <article
-        ref={ref}
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
-        style={{
-          position: 'relative',
-          height: '100%',
-          borderRadius: 20,
-          overflow: 'hidden',
-          border: '1px solid rgba(140,170,210,0.14)',
-          background: 'linear-gradient(180deg, #0E1626, #0A111C)',
-          transformStyle: 'preserve-3d',
-          transform: t.active
-            ? `rotateX(${t.rx}deg) rotateY(${t.ry}deg) translateY(-6px) scale(1.012)`
-            : 'rotateX(0deg) rotateY(0deg)',
-          transition: t.active
-            ? 'transform .08s linear, box-shadow .3s ease, border-color .3s ease'
-            : 'transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease, border-color .4s ease',
-          boxShadow: t.active
-            ? `0 30px 70px -30px rgba(0,0,0,0.85), 0 0 40px -20px ${data.accent}66`
-            : '0 14px 40px -30px rgba(0,0,0,0.7)',
-          borderColor: t.active ? `${data.accent}55` : 'rgba(140,170,210,0.14)',
-        }}
-      >
-        <div
-          ref={setThumbNode}
-          aria-hidden
-          style={{
-            height: 150,
-            // Imagen clara: overlay solo en el tercio inferior (legibilidad del badge),
-            // resto transparente. Tinte de marca muy sutil para no opacar la foto.
-            // La foto (ultima capa) solo se pide al acercarse: un background-image no tiene
-            // loading="lazy" y las 10 miniaturas salian juntas, compitiendo con el LCP. Los
-            // gradientes se pintan siempre, asi que no queda un hueco mientras carga.
-            backgroundImage: [
-              'linear-gradient(180deg, rgba(6,8,16,0) 42%, rgba(10,17,28,0.62) 100%)',
-              `radial-gradient(70% 120% at 30% 0%, ${data.accent}1f, transparent 70%)`,
-              `radial-gradient(60% 100% at 90% 100%, ${data.accent2}14, transparent 65%)`,
-              ...(thumbVisible ? [`url('${data.thumb}')`] : []),
-            ].join(', '),
-            backgroundSize: 'cover, cover, cover, cover',
-            backgroundPosition: 'center',
-            borderBottom: `1px solid ${data.accent}22`,
-            display: 'flex',
-            alignItems: 'flex-end',
-            padding: 20,
-            transform: 'translateZ(30px)',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--font-manrope), monospace',
-              fontSize: 12,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: '#EAF0F7',
-              background: 'rgba(8,12,20,0.55)',
-              border: `1px solid ${data.accent}77`,
-              borderRadius: 999,
-              padding: '5px 12px',
-              backdropFilter: 'blur(4px)',
-            }}
-          >
-            {data.vertical}
-          </span>
+      <article className="gcard-glass dg-lite dg-r-sweep" data-dg-live>
+        <div className="gcard-shot">
+          {(data.tall ?? data.thumb) && (
+            <Image className={data.tall ? 'gcard-scroll' : undefined} src={(data.tall ?? data.thumb)!} alt="" fill sizes="(min-width:1240px) 400px, (min-width:1000px) 33vw, (min-width:640px) 50vw, 100vw" quality={78} priority={data.priority} style={{ objectFit: 'cover', objectPosition: 'top center' }} />
+          )}
+          <span className="gcard-frame" aria-hidden />
+          <span className="gcard-play" aria-hidden><MaskIcon src={ic('ic-play')} size={22} /></span>
         </div>
-        <div style={{ padding: 24, transform: 'translateZ(24px)' }}>
-          <h2
-            style={{
-              fontFamily: 'var(--font-manrope), sans-serif',
-              fontWeight: 700,
-              fontSize: '1.4rem',
-              letterSpacing: '-0.02em',
-              margin: 0,
-            }}
-          >
-            {data.name}
-          </h2>
-          <p style={{ color: '#8FA0B4', fontSize: 15, margin: '10px 0 18px' }}>{data.desc}</p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-            {data.tags.map((tag) => (
-              <span
-                key={tag}
-                style={{
-                  fontFamily: 'var(--font-manrope), monospace',
-                  fontSize: 12,
-                  color: '#9fb0c4',
-                  border: '1px solid rgba(140,170,210,0.16)',
-                  borderRadius: 8,
-                  padding: '5px 9px',
-                }}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              color: data.accent,
-              fontWeight: 600,
-              fontSize: 15,
-            }}
-          >
-            {data.view}
-            <span className="arrow" style={{ transition: 'transform .25s' }}>→</span>
-          </span>
+        <div className="gcard-cap">
+          <h2 className="gcard-name">{data.name}</h2>
+          <span className="gcard-kind" aria-hidden><MaskIcon src={ic(KIND_IC[data.kind])} size={16} />{data.kind}<MaskIcon className="gcard-go" src={ic('ic-external-link')} size={16} /></span>
         </div>
-
-        {/* Glare — veladura que sigue el cursor */}
-        <span
-          aria-hidden
-          style={{
-            position: 'absolute',
-            inset: 0,
-            pointerEvents: 'none',
-            borderRadius: 20,
-            background: `radial-gradient(340px circle at ${t.mx}% ${t.my}%, rgba(255,255,255,0.10), transparent 60%)`,
-            opacity: t.active ? 1 : 0,
-            transition: 'opacity .3s ease',
-            mixBlendMode: 'screen',
-            transform: 'translateZ(60px)',
-          }}
-        />
+        <span className="gcard-sr">{data.kind} · {data.desc} · {data.view}</span>
       </article>
+      {data.obj && (
+        <span className="gcard-obj" aria-hidden>
+          <Image src={data.obj} alt="" width={512} height={512} sizes="150px" />
+          {data.spin && <span className="gcard-spin" style={{ backgroundImage: `url(${data.spin})` }} />}
+        </span>
+      )}
+      <style>{css}</style>
     </Link>
   )
 }
+
+const css = `
+.gcard{position:relative;display:block;text-decoration:none;color:inherit;border-radius:20px;animation:gcard-in .7s cubic-bezier(.16,1,.3,1) both}
+.gcard-glass{border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:0}
+.gcard-shot{position:relative;aspect-ratio:16/10;border-radius:13px;overflow:hidden;background:linear-gradient(160deg,#121a2a,#0a0f1a);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+.gcard-shot img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.gcard-shot img.gcard-scroll{transition:object-position 3.6s cubic-bezier(.45,.05,.25,1)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.gcard:hover .gcard-shot img.gcard-scroll,.gcard:focus-visible .gcard-shot img.gcard-scroll{object-position:50% 100%!important}.gcard:hover .gcard-shot img:not(.gcard-scroll){transform:scale(1.035)}}
+.gcard-cap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 10px 4px 8px}
+.gcard-name{margin:0;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 1.02rem var(--font-manrope),sans-serif;letter-spacing:-.01em;color:#EAF0F7}
+.gcard-kind{flex:none;display:inline-flex;align-items:center;gap:7px;font:500 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:#7f8da1;transition:color .25s}
+.gcard-go{width:0!important;opacity:0;margin-left:-7px;transition:width .3s cubic-bezier(.16,1,.3,1),opacity .25s,margin .3s}
+.gcard:hover .gcard-go,.gcard:focus-visible .gcard-go{width:16px!important;opacity:1;margin-left:0}
+.gcard-frame{position:absolute;inset:10px;pointer-events:none;color:rgba(234,240,247,.55);background:currentColor;-webkit-mask:url(/demos/galeria/svg/gl-marco-visor.svg) 0 0/100% 100% no-repeat;mask:url(/demos/galeria/svg/gl-marco-visor.svg) 0 0/100% 100% no-repeat}
+.gcard-play{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;border-radius:50%;color:#EAF0F7;background:rgba(6,8,16,.55);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset;opacity:0;transform:scale(.9);transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1);pointer-events:none}
+@media (hover:hover){.gcard:hover .gcard-play,.gcard:focus-visible .gcard-play{opacity:1;transform:none}}
+.gcard:hover .gcard-kind{color:#EAF0F7}
+.gcard-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gcard:focus-visible{outline:2px solid #00E5FF;outline-offset:4px}
+.gcard-obj{position:absolute;right:clamp(-24px,-2vw,-12px);bottom:34px;width:clamp(84px,32%,150px);aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55));z-index:2}
+.gcard-obj img{width:100%;height:auto;display:block}
+.gcard-spin{position:absolute;inset:0;opacity:0;background-size:2400% 100%;background-repeat:no-repeat}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.gcard:hover .gcard-spin,.gcard:focus-visible .gcard-spin{opacity:1;animation:gcard-spin .8s steps(23) 1 both}.gcard:hover .gcard-obj img,.gcard:focus-visible .gcard-obj img{opacity:0}}
+@keyframes gcard-spin{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes gcard-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gcard{animation:none}.gcard-shot img{transition:none}}
+`
