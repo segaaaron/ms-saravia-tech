@@ -29,7 +29,7 @@ export async function generateMetadata({
   }
 }
 
-// /estimate con el mismo cotizador de la portada. Spec: comunicacion-ia/entregas/2026-12-07-038-precios/diseno-cotizador.md §6
+// /estimate con el mismo cotizador de la portada.
 export default async function EstimatePage({
   params,
 }: {

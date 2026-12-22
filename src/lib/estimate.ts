@@ -1,12 +1,12 @@
 // Calculadora de costo aproximado de apps. Lógica pura (sin UI, sin i18n).
 // Tarifas competitivas frente a estudios pequeños y freelancers senior (investigación 2026-12-07,
-// comunicacion-ia: Lemon.io Q3 2026, Clutch 2026, KOM Perú y Fencode México con precios públicos).
+// Lemon.io Q3 2026, Clutch 2026, KOM Perú y Fencode México con precios públicos).
 // Es un lead magnet, no una cotización vinculante. Estimación orientativa en USD.
 
-// Catálogo de 7 servicios: comunicacion-ia/entregas/2026-12-07-038-precios/catalogo-po.md (§2-§9).
+// Catálogo de 7 servicios.
 
 // local = mercados andinos y centroamericanos de menor costo; latam = resto de LATAM; europe = UE/EEE, Suiza y
-// Balcanes; us = EE. UU./Canadá/UK. Decisión del dueño de producto 2026-12-07 (comunicacion-ia/entregas/2026-12-07-038-precios).
+// Balcanes; us = EE. UU./Canadá/UK. Decisión del dueño de producto 2026-12-07.
 export type Region = 'local' | 'latam' | 'europe' | 'us'
 
 const REGION_RATE: Record<Region, number> = { local: 14, latam: 18, europe: 30, us: 35 }

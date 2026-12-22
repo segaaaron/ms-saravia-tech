@@ -1,4 +1,4 @@
-// Generado de comunicacion-ia/entregas/2026-11-30-030-.../rotulos.json (solicitud 030). Geometría de los rótulos
+// Geometría de los rótulos
 // en % de la imagen: x,y,w,h = caja del texto; wt = peso; c = color; a = l|c; r = ángulo (mediana del grupo); l = líneas; s = factor de tamaño (opcional, normaliza hermanos o encaja textos largos).
 // Los textos (es/en) viven en i18n `home.labels.<clave>`, en el mismo orden.
 export type Label = { x: number; y: number; w: number; h: number; wt: number; c: string; a: 'l' | 'c'; r: number; l: number; s?: number }

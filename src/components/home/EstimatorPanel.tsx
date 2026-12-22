@@ -10,7 +10,7 @@ import {
 } from '@/lib/estimate'
 import { budgetFor, emitEstimate, projectTypeFor } from './estimate-bridge'
 
-// Cotizador (portada y /estimate). Diseño: comunicacion-ia/entregas/2026-12-07-038-precios/diseno-cotizador.md.
+// Cotizador (portada y /estimate).
 // Controles nativos (fieldset/legend + radio/checkbox + details). La región no se muestra.
 const REGION_TIMEOUT_MS = 2500
 const ICONS: Record<ServiceKey, typeof Bot> = {

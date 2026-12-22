@@ -1,4 +1,4 @@
-/* /work · Titanio v15. Spec: comunicacion-ia/entregas/2026-12-07-035-work-hub/diseno.md */
+/* /work · Titanio v15. */
 /* Hero */
 :where(.ti).wk-hero{position:relative;isolation:isolate;overflow:clip;padding-top:calc(var(--header-h) + 28px);padding-bottom:clamp(32px,4vw,56px);
   background:radial-gradient(60% 80% at 0% 0%,var(--blue-tint),transparent 70%),linear-gradient(180deg,var(--bg),#EEF2FA)}

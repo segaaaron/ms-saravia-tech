@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
-// Todo lo que genera Playwright va a comunicacion-ia/ (regla del dueño, gitignored).
+// Los resultados de Playwright van a una carpeta local ignorada por git.
 const OUT = path.resolve(__dirname, '../../comunicacion-ia/pruebas/playwright')
 const PORT = 3100
 

@@ -33,7 +33,7 @@ export async function generateMetadata({
   }
 }
 
-// /work con el sistema de la portada (Titanio v15). Spec: comunicacion-ia/entregas/2026-12-07-035-work-hub/diseno.md
+// /work con el sistema de la portada (Titanio v15).
 export default async function WorkHubPage({
   params,
 }: {
