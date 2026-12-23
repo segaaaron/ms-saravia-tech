@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "NEXT_FONT_GOOGLE_MOCKED_RESPONSES=$PWD/src/fonts/google.cjs next build",
     "start": "next start",
     "test:e2e": "playwright test -c src/e2e/playwright.config.ts",
     "lint": "ESLINT_USE_FLAT_CONFIG=true eslint \"src/**/*.{ts,tsx}\""
