@@ -8,7 +8,7 @@
 
 /* Lista de casos */
 :where(.ti).wk-cases{padding-top:clamp(32px,4vw,56px)}
-:where(.ti) .wk-list{display:grid;gap:clamp(28px,3vw,40px)}
+:where(.ti) .wk-list{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,3vw,40px)}
 :where(.ti) .case .project-body h2{font-size:var(--t-4)}
 :where(.ti) .case .link{scroll-margin-top:calc(var(--header-h) + 24px)}
 

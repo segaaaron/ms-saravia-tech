@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Manrope, Inter } from 'next/font/google'
+import EnterEffects from '@/components/home/EnterEffects'
 import './demos.css'
 
 // Chrome de las DEMOS (piezas de portafolio). Layout de segmento (NO renderiza <html>/<body>:
@@ -38,6 +39,7 @@ export default function DemosLayout({ children }: { children: React.ReactNode })
   return (
     <div data-demo-surface className={`${manrope.variable} ${inter.variable}`}>
       {children}
+      <EnterEffects />
     </div>
   )
 }

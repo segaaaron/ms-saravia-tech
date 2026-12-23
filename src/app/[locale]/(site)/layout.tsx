@@ -4,6 +4,7 @@ import LocaleSuggest from '@/components/nav/LocaleSuggest'
 import Navbar from '@/components/nav/Navbar'
 import Footer from '@/components/sections/Footer'
 import JsonLd from '@/components/seo/JsonLd'
+import EnterEffects from '@/components/home/EnterEffects'
 import './chrome.css'
 
 // Chrome del SITIO de marketing. Es un layout de segmento (NO renderiza <html>/<body>: eso vive
@@ -30,6 +31,7 @@ export default async function SiteLayout({
       <Navbar />
       {locale === 'en' && <LocaleSuggest />}
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
+      <EnterEffects />
       <Footer />
     </div>
   )

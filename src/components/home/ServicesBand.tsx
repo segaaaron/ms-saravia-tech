@@ -29,7 +29,7 @@ export default async function ServicesBand() {
                 <li key={it.title} className="deck reveal" style={{ '--d': i } as React.CSSProperties}>
                   <GlassCard tilt>
                     <div className="card-art layer">
-                      <LabeledImage pic={img.services[i]} alt={it.alt} sizes="(max-width: 1100px) 340px, min(52vw, 720px)" />
+                      <LabeledImage pic={img.services[i]} alt={it.alt} sizes="(max-width: 620px) 220px, (max-width: 1100px) 340px, min(52vw, 720px)" />
                     </div>
                     <p className="kicker">{it.kicker}</p>
                     <h3>{it.title}</h3>

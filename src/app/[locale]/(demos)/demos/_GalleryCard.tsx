@@ -33,13 +33,13 @@ export default function GalleryCard({ data }: { data: GalleryCardData }) {
   return (
     <Link
       href={data.href}
-      className="gcard"
+      className="gcard reveal"
       onClick={() => track('demo-open', { demo: data.href.split('/').pop() || data.href, placement: 'gallery' })}
     >
       <article className="gcard-glass dg-lite dg-r-sweep" data-dg-live>
         <div className="gcard-shot">
           {(data.tall ?? data.thumb) && (
-            <Image className={data.tall ? 'gcard-scroll' : undefined} src={(data.tall ?? data.thumb)!} alt="" fill sizes="(min-width:1240px) 400px, (min-width:1000px) 33vw, (min-width:640px) 50vw, 100vw" quality={78} priority={data.priority} style={{ objectFit: 'cover', objectPosition: 'top center' }} />
+            <Image className={data.tall ? 'gcard-scroll' : undefined} src={(data.tall ?? data.thumb)!} alt="" fill sizes="(min-width:1240px) 600px, (min-width:1000px) 50vw, (min-width:640px) 50vw, 100vw" quality={78} priority={data.priority} style={{ objectFit: 'cover', objectPosition: 'top center' }} />
           )}
           <span className="gcard-frame" aria-hidden />
           <span className="gcard-play" aria-hidden><MaskIcon src={ic('ic-play')} size={22} /></span>
@@ -85,5 +85,15 @@ const css = `
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.gcard:hover .gcard-spin,.gcard:focus-visible .gcard-spin{opacity:1;animation:gcard-spin .8s steps(23) 1 both}.gcard:hover .gcard-obj img,.gcard:focus-visible .gcard-obj img{opacity:0}}
 @keyframes gcard-spin{from{background-position:0 0}to{background-position:100% 0}}
 @keyframes gcard-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* La entrada espera a que la tarjeta asome (initReveal en _GalleryGrid) */
+.reveal-on .gcard:not(.in){opacity:0;animation:none}
+/* Táctil: la tarjeta del centro de la pantalla (.is-live) hace lo que en escritorio hace el cursor */
+@media (hover:none) and (prefers-reduced-motion:no-preference){
+.gcard.is-live .gcard-shot img.gcard-scroll{object-position:50% 100%!important}
+.gcard.is-live .gcard-shot img:not(.gcard-scroll){transform:scale(1.035)}
+.gcard.is-live .gcard-spin{opacity:1;animation:gcard-spin .8s steps(23) 1 both}
+.gcard.is-live .gcard-obj:has(.gcard-spin) img{opacity:0}
+.gcard.is-live .dg-r-sweep::after{transform:translateX(140%);transition:transform .9s ease}
+}
 @media (prefers-reduced-motion:reduce){.gcard{animation:none}.gcard-shot img{transition:none}}
 `

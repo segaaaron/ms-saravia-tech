@@ -6,7 +6,7 @@ import { Search, ShoppingBag } from 'lucide-react'
 import { isStill } from '@/components/home/fx/caps'
 import type { DemoLang } from '../types'
 import Cart from './Cart'
-import { IMG, PRODUCTS, STR, type AddFn, type Line } from './data'
+import { IMG, PRODUCTS, STR, cintaPhone, cintaUrl, type AddFn, type Line } from './data'
 import Hero from './Hero'
 import { LoopProvider, useDgLive } from './loop'
 import PackTest from './PackTest'
@@ -28,7 +28,7 @@ function Preloader({ lang, still, onDone }: { lang: DemoLang; still: boolean; on
     try { seen = sessionStorage.getItem('qepi-pre') === '1' } catch { /* sin storage */ }
     if (seen) { onDone(); return }
     // progreso real: decodifica la bolsa 1 y la cinta; tope de 1,4 s
-    const urls = [PRODUCTS[0].img, 'cinta/q-cinta-00'].map(IMG)
+    const urls = [IMG(PRODUCTS[0].img), cintaUrl(0, cintaPhone())]
     let n = 0
     urls.forEach((u) => {
       const im = new Image()

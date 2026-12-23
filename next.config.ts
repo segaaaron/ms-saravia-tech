@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   images: {
     // Whitelist explícita — nunca '**' (usar el optimizador como proxy abierto es un
     // vector de abuso de ancho de banda / SSRF). Único host remoto real: unsplash (demos).
+    // Sin esto el navegador vuelve a pedir cada imagen optimizada a los 60 s.
+    minimumCacheTTL: 604800,
     remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
   },
   async redirects() {
@@ -23,6 +25,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Los archivos de public/ salen con max-age=0: cada visita revalidaba decenas de fotogramas y fotos. Sin hash en el
+      // nombre, así que un día y luego se refresca en segundo plano.
+      ...['/demos/:file*(webp|svg|glb|hdr)', '/draco/:file*'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      })),
       {
         source: '/:path*',
         headers: [

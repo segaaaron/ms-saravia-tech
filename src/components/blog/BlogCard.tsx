@@ -2,7 +2,7 @@ import TrackLink from '@/components/nav/TrackLink'
 import { ArrowUpRight } from 'lucide-react'
 
 // Índice tipográfico, sin portada (v3 § 4 "/blog": 5 posts no tienen foto, así ninguno queda
-// "vacío" frente a los que sí). Barra de 6px del color del clúster (mapeo por servicio, igual
+// "vacío" frente a los que sí). Punto del color del clúster (mapeo por servicio, igual
 // que Services.tsx/Work.tsx: saas → sky, mobile-apps → coral, ai-agents → lime,
 // tech-consulting → sun), título + 1 línea + fecha.
 const CLUSTER_COLOR: Record<string, string> = {
@@ -29,13 +29,13 @@ export default function BlogCard({
   return (
     <TrackLink
       href={href}
-      className="group flex gap-4 py-5 pl-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-      style={{ borderLeft: `6px solid ${barColor}` }}
+      className="in-card group flex p-5 transition-transform duration-[160ms] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       event="blog-open"
       data={{ slug, placement: 'blog-hub' }}
     >
       <div className="flex-1">
         <div className="flex items-center gap-2.5 text-[12px]" style={{ color: 'var(--color-ink-600)' }}>
+          <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: barColor }} />
           <span>{dateLabel}</span>
           <span aria-hidden>·</span>
           <span>{readingLabel}</span>

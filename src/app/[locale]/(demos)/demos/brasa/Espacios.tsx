@@ -1,6 +1,7 @@
 'use client'
 
 import type { DemoLang } from '../types'
+import { optimized } from '../unsplash'
 
 // «Espacios» (Inicio): cuatro fotos, cada una una sola vez en toda la demo (WebP 1x/2x).
 const T = {
@@ -28,7 +29,7 @@ export default function Espacios({ lang }: { lang: DemoLang }) {
           {t.items.map(([src, name, desc]) => (
             <li key={src} className="br-esp-i">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/demos/brasa/${src}.webp`} srcSet={`/demos/brasa/${src}.webp 1536w, /demos/brasa/${src}-2x.webp 3072w`} sizes="(max-width:640px) 50vw, (max-width:1100px) 46vw, 25vw" alt={name} loading="lazy" decoding="async" width={1536} height={1024} />
+              <img src={`/demos/brasa/${src}.webp`} srcSet={[640, 1080, 1920].map((w) => `${optimized(`/demos/brasa/${src}-2x.webp`, w, 78)} ${w}w`).join(', ')} sizes="(max-width: 700px) 85vw, 900px" alt={name} loading="lazy" decoding="async" width={1536} height={1024} />
               <div className="br-esp-c"><strong className="serif">{name}</strong><span>{desc}</span></div>
             </li>
           ))}

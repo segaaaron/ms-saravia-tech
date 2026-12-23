@@ -102,7 +102,7 @@ export default function Expediente({ eyebrow, title, stepsLabel, termLabel, step
     <section id="proceso" className="ra-ex ra-dark" data-scrub={scrub} data-seal={scrub && end}>
       <div ref={track} className="ra-ex-track">
         <div ref={stage} className="ra-ex-stage">
-          <div className="ra-ex-bg" aria-hidden><Image src={IMG + 'ra-escritorio.webp'} alt="" fill sizes={scrub ? '100vw' : '(max-width: 1024px) 1140px, 100vw'} quality={80} style={{ objectFit: 'cover', objectPosition: '30% 40%' }} /></div>
+          <div className="ra-ex-bg" aria-hidden><Image src={IMG + 'ra-escritorio.webp'} alt="" fill sizes={scrub ? '(max-aspect-ratio: 16/9) 135vw, 100vw' : '(max-width: 1024px) 1140px, 100vw'} quality={80} style={{ objectFit: 'cover', objectPosition: '30% 40%' }} /></div>
           <div className="ra-ex-veil" aria-hidden />
           <div ref={day} className="ra-ex-day" aria-hidden />
           <div className="ra-w ra-ex-in">

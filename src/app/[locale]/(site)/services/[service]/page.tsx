@@ -226,9 +226,9 @@ export default async function ServicePage({
             no tarjetas con sombra (v3 § 4/5, corrige el "kit de tarjetas idénticas"). */}
         <section>
           <SectionLabel>{tPage('capabilitiesLabel')}</SectionLabel>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {capabilities.map((cap) => (
-              <div key={cap.title} className="pl-4" style={{ borderLeft: `4px solid ${color.field}` }}>
+              <div key={cap.title} className="in-card p-6">
                 <h3 className="font-display-m text-lg" style={{ color: 'var(--color-ink-900)' }}>{cap.title}</h3>
                 <p className="mt-2 text-sm leading-[1.7]" style={{ color: 'var(--color-ink-600)' }}>{cap.desc}</p>
               </div>
@@ -239,8 +239,8 @@ export default async function ServicePage({
         {/* Process — 4 pasos numerados: secuencia real, la numeración se queda (v3 § 3.1). */}
         <section className="mt-16 lg:mt-28">
           <SectionLabel>{tPage('processLabel')}</SectionLabel>
-          <ol className="relative mt-8 grid gap-8 sm:grid-cols-4 sm:gap-6">
-            <span aria-hidden className="absolute left-4 right-4 top-[18px] hidden h-px sm:block" style={{ background: 'var(--color-line)' }} />
+          <ol className="relative mt-8 grid gap-8 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-6">
+            <span aria-hidden className="absolute left-4 right-4 top-[18px] hidden h-px lg:block" style={{ background: 'var(--color-line)' }} />
             {steps.map((step, i) => (
               <li key={step.title} className="relative">
                 <span

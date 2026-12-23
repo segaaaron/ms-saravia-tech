@@ -5,6 +5,10 @@ import type { DemoLang } from '../types'
 
 export type L2 = Record<DemoLang, string>
 export const IMG = (name: string) => `/demos/qepi/${name}.webp`
+// Cinta del héroe: 48 fotogramas de 1600 px; en teléfono, los de 760 px (cinta-m): la mitad de descarga y un cuarto de la memoria.
+export const CINTA_M = '(max-width: 700px)' // la del <source>; en JS, cintaPhone()
+export const cintaPhone = () => innerWidth <= 700
+export const cintaUrl = (i: number, phone: boolean) => IMG(`cinta${phone ? '-m' : ''}/q-cinta-${String(i).padStart(2, '0')}`)
 
 /* Recursos de Blender (lado y espalda ya integrados, 2026-12-17): con `false` se usa el estado elegante de reserva y no se
    pide ningún archivo (0 respuestas 404). Al llegar el archivo a public/demos/qepi/, se pone en `true` y nada más cambia.

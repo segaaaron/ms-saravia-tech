@@ -432,7 +432,6 @@ img.qp-ly, .qp-ly.qp-fail { object-fit: fill; }
 @media (max-width: 860px) {
   .qp .qp-rev { background-image: url('/demos/qepi/qe-fondo-vidrio-m.webp'); }
   .qp-rev-grid { grid-template-columns: minmax(0, 1fr); }
-  .qp-rev-grid li + li { border-left: 0; padding-left: 0; border-top: 1px solid var(--hair); padding-top: 20px; }
   .qp-pz-grid { grid-template-columns: minmax(0, 1fr); }
   .qp-pz-img { min-height: 320px; }
   .qp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); --h0: 188px; --hk: 3.6px; gap: 28px 14px; padding-bottom: 0; border-bottom: 0; }

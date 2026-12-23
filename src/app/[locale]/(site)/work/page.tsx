@@ -99,7 +99,7 @@ export default async function WorkHubPage({
                         alt={en && m.esOnly ? p.alt + '.' + tPage('esSiteNote') : p.alt}
                         quality={85}
                         priority={i === 0}
-                        sizes="(max-width: 900px) calc(100vw - 104px), (max-width: 1100px) 45vw, 640px"
+                        sizes="(max-width: 900px) calc(100vw - 104px), (max-width: 1100px) 50vw, 700px"
                       />
                       {m.tablet && <Image className="float" src={en ? m.tabletEn! : m.tablet} alt={p.altTablet ?? ''} quality={85} sizes="(max-width: 900px) 45vw, 300px" />}
                     </figure>

@@ -62,7 +62,7 @@ export default async function BlogHubPage({
         items={[{ name: tCrumb('home'), path: '' }, { name: t('title') }]}
       />
 
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-24 pt-4" style={{ background: 'var(--color-porcelain)' }}>
+      <div className="blog-hub mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pb-24 pt-4" style={{ background: 'var(--color-porcelain)' }}>
         <header className="max-w-2xl space-y-4">
           <h1 className="font-display-l text-4xl sm:text-5xl" style={{ color: 'var(--color-ink-900)' }}>
             {t('title')}
@@ -82,7 +82,7 @@ export default async function BlogHubPage({
                 <h2 className="font-display-m text-xl pb-3 border-b" style={{ color: 'var(--color-ink-900)', borderColor: 'var(--color-line)' }}>
                   {serviceItems[i]?.title ?? slug}
                 </h2>
-                <div>
+                <div className="mt-6 grid gap-4 md:grid-cols-2">
                   {group.map((p) => {
                     const c = p[loc]
                     return (

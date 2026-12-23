@@ -89,7 +89,7 @@ export default async function SolutionPage({
       {/* Público PyME desde ads (supuesto móvil): CTA arriba, sin campo de color propio
           (v3 § 4 "/solutions/[industry]": las demos van sobre el color del servicio que las
           construye, no esta landing). */}
-      <article className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pb-24 pt-10" style={{ background: 'var(--color-porcelain)' }}>
+      <article className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pb-24 pt-10" style={{ background: 'var(--color-porcelain)' }}>
         <header className="max-w-3xl space-y-5">
           <h1 className="font-display-l text-4xl sm:text-5xl leading-[1.1]" style={{ color: 'var(--color-ink-900)' }}>
             {h1}

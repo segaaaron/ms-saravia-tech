@@ -39,8 +39,9 @@ export function local(path: string, w = 828, q = 70) {
 // pantallas de DPR 2 se servía la mitad de resolución. Estas dos devuelven el par 1x/2x y el
 // navegador elige (el optimizador no amplía: si el origen no alcanza, sirve el origen).
 // Fondo CSS (LazyBg / useLazyBg aceptan capas que ya empiezan por `image-set(`).
+// Tope de 2048 px en 2x: `image-set` no distingue móvil de escritorio y un iPhone bajaba fondos de 3840 px (≈33 MB en memoria).
 export const bgSet = (src: string, cssW: number, q = 70) =>
-  `image-set(url("${optimized(src, cssW, q)}") 1x, url("${optimized(src, cssW * 2, q)}") 2x)`
+  `image-set(url("${optimized(src, cssW, q)}") 1x, url("${optimized(src, Math.min(cssW * 2, 2048), q)}") 2x)`
 
 // Atributo `srcSet` de un <img>.
 export const imgSet = (src: string, cssW: number, q = 70) =>
@@ -52,4 +53,5 @@ export const unsSrc = (id: string) => `https://images.unsplash.com/photo-${id}`
 // `sizes` de héroes `cover` de foto apaisada: en vertical la caja es más alta que ancha y `cover`
 // escala por la ALTURA (~2,3x el ancho de pantalla). Con `100vw` se servían 828 px para una foto
 // pintada a ~1700. Hasta tener el recorte vertical (<picture>), se pide el ancho real.
-export const PORTRAIT_SIZES = '(max-aspect-ratio: 1/1) 230vw, 100vw'
+// Teléfono: 160vw (1920 px a DPR 3) en vez de 230vw, que saltaba al archivo de 3840. Entre 1:1 y 16:9 manda también la altura.
+export const PORTRAIT_SIZES = '(max-width: 500px) 160vw, (max-aspect-ratio: 1/1) 230vw, (max-aspect-ratio: 16/9) 135vw, 100vw'

@@ -237,10 +237,12 @@
 :where(.ti) .soon p{color:var(--muted);font-size:15px;margin-top:4px}
 :where(.ti) .soon .tag{background:#fff}
 :where(.ti) .soon .link{margin-top:4px}
-:where(.ti) .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+:where(.ti) .work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 :where(.ti) .project{padding:0 0 28px}
-:where(.ti) .project-stage{position:relative;margin:0;border-radius:22px 22px 0 0;background:linear-gradient(160deg,var(--ti-1),var(--ti-2));padding:28px 28px 0;aspect-ratio:16/10.5}
-:where(.ti) .project-stage .shot{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:12px 12px 0 0;box-shadow:0 24px 40px -20px rgba(17,32,90,.45)}
+:where(.ti) .project-stage{position:relative;margin:0;border-radius:22px 22px 0 0;background:linear-gradient(160deg,var(--ti-1),var(--ti-2));aspect-ratio:16/10.5}
+/* La captura va fuera del flujo: con `height:100%` dentro de un padre con `aspect-ratio`, Safari de iPhone (iOS 18 y 26) medía la
+   pista de la rejilla con la imagen y la tarjeta crecía hasta ~1160 px en una pantalla de 390. */
+:where(.ti) .project-stage .shot{position:absolute;left:28px;top:28px;width:calc(100% - 56px);height:calc(100% - 28px);object-fit:cover;object-position:top;border-radius:12px 12px 0 0;box-shadow:0 24px 40px -20px rgba(17,32,90,.45)}
 :where(.ti) .project-stage .float{position:absolute;width:46%;height:auto;right:-4%;bottom:-8%;filter:drop-shadow(0 24px 24px rgba(17,32,90,.35))}
 :where(.ti) .project-body{padding:28px 28px 0;display:grid;gap:8px;justify-items:start}
 :where(.ti) .project-body h3{font-size:var(--t-3)}
@@ -328,7 +330,7 @@
   :where(.ti) .faq-grid{grid-template-columns:1fr;gap:24px}
 }
 @media(max-width:1100px){
-  :where(.ti) .work-grid{grid-template-columns:1fr 1fr}
+  :where(.ti) .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* D8: con 3 proyectos en 2 columnas la tercera quedaba sola; ocupa las dos, en horizontal */
 @media(min-width:901px) and (max-width:1100px){
@@ -339,7 +341,7 @@
 }
 @media(max-width:900px){
   :where(.ti) .work-top{grid-template-columns:1fr;gap:40px}
-  :where(.ti) .work-grid{grid-template-columns:1fr}
+  :where(.ti) .work-grid{grid-template-columns:minmax(0,1fr)}
   :where(.ti) .demo-grid{grid-template-columns:1fr;max-width:600px;margin-inline:auto}
   :where(.ti) .demo-feat,:where(.ti) .demo-half,:where(.ti) .demo-third{grid-column:auto}
   :where(.ti) .demo-feat .card{grid-template-columns:1fr}
@@ -605,10 +607,17 @@
   :where(.ti) .card-light[data-tilt].is-tilting{box-shadow:0 0 0 1px rgba(17,21,28,.08),0 36px 54px -26px rgba(17,32,90,.45)}
 }
 @media (prefers-reduced-motion:no-preference){
-  /* Escritorio: todo `.reveal`. Móvil y tablet táctil (director, fase 4): solo cabecera de sección e imagen principal,
-     nunca tarjetas sueltas (el resto queda visible desde el inicio; el JS igual las marca `.in`). */
-  :where(.ti-home.reveal-on.scrub-on) .reveal,:where(.ti-home.reveal-on:not(.scrub-on)) :is(.sec-head,.figure,.obs-stage,.gstack).reveal{opacity:0;transform:translateY(16px)}
+  /* Todo `.reveal` en todos los tiers (dueño 2026-12-23: en iPhone no se veía movimiento). */
+  :where(.ti-home.reveal-on) .reveal{opacity:0;transform:translateY(16px)}
   :where(.ti-home.reveal-on) .reveal.in{opacity:1;transform:none;transition:opacity 600ms var(--ease) calc(var(--d,0)*70ms),transform 600ms var(--ease) calc(var(--d,0)*70ms)}
+}
+/* Táctil: al entrar la tarjeta, la captura crece hasta su sitio y la tablet sube después. Con IntersectionObserver (fx/reveal.ts) y no
+   con `view()`, que iOS anterior a 26 no soporta. `scale`/`translate` sueltos: no chocan con `transform`. */
+@media (hover:none) and (prefers-reduced-motion:no-preference){
+  :where(.ti-home.reveal-on) :is(.project-stage,.demo-stage)>.shot{transform-origin:50% 100%;transition:scale 800ms var(--ease) 80ms}
+  :where(.ti-home.reveal-on) .project-stage>.float{transition:translate 800ms var(--ease) 160ms,opacity 400ms var(--ease) 160ms}
+  :where(.ti-home.reveal-on) .reveal:not(.in) :is(.project-stage,.demo-stage)>.shot{scale:.9}
+  :where(.ti-home.reveal-on) .reveal:not(.in) .project-stage>.float{translate:0 32px;opacity:0}
 }
 /* s3d. Escritorio (`scrub-on`): fx/scroll3d.ts escribe --p por fotograma. Móvil y tablet táctil: sin JS por scroll;
    la entrada va en CSS con `view()` (más abajo) y, sin soporte o con reduce-motion, queda el estado final estático. */

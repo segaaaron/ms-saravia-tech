@@ -418,8 +418,8 @@ function Aura({ lang, have }: { lang: DemoLang; have: string[] }) {
         .au-hd[data-tone=paper] { background: rgba(246,242,236,.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: rgba(43,36,25,.1); }
         .au-hd[data-tone=paper] .au-hd-fg { color: #2b2419 !important; }
         .au-hd[data-tone=paper] .au-hd-btn { background: rgba(251,248,242,.55); }
-        .au-door-sub { --sub-ls: .08em; --sub-gap: 24px; --sub-w: 94vw; } /* ≤360: cada mitad en 1 línea y dentro del cristal (10 px, tracking .08em) */
-        @media (max-width: 360px) { .au-door-sub { font-size: 10px !important; } }
+        .au-door-sub { --sub-ls: .08em; --sub-gap: 24px; --sub-w: 94vw; } /* ≤360: cada mitad en 1 línea y dentro del cristal (11 px, sin tracking) */
+        @media (max-width: 360px) { .au-door-sub { font-size: 11px !important; letter-spacing: 0 !important; } }
         .au-door-logo { transform: translateX(-3px); }
         .au-door-logo .au-door-r { margin-left: 28px; } /* móvil: el poste (≈23 px) cae en el hueco entre U y R con aire a cada lado */
         @media (min-width: 668px) { .au-door-logo { transform: none; } .au-door-logo .au-door-r { margin-left: 0; } }
@@ -492,13 +492,13 @@ function Aura({ lang, have }: { lang: DemoLang; have: string[] }) {
             </div>
           </div>
 
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', opacity: 'var(--enterText,0)' as unknown as number, background: 'radial-gradient(closest-side at 50% 50%, rgba(246,242,236,.9), rgba(246,242,236,.6) 55%, rgba(246,242,236,0)) center/min(100vw,920px) 86% no-repeat' }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 24px', opacity: 'var(--enterText,0)' as unknown as number, background: 'radial-gradient(closest-side at 50% 50%, rgba(246,242,236,.9), rgba(246,242,236,.6) 55%, rgba(246,242,236,0)) center/min(100vw,920px) 86% no-repeat' }}>
             <div style={{ fontSize: 12, letterSpacing: '.28em', color: '#7d5f2a', textTransform: 'uppercase', marginBottom: 16 }}>{c.enterBadge}</div>
-            <h1 style={{ fontFamily: "var(--f-marcellus),serif", fontSize: 'clamp(34px,5.5vw,64px)', lineHeight: 1.05, color: '#2b2419', margin: 0, maxWidth: '14ch' }}>{accent(c.enterTitle)}</h1>
+            <h1 style={{ fontFamily: "var(--f-marcellus),serif", fontSize: 'clamp(34px,5.5vw,64px)', lineHeight: 1.05, color: '#2b2419', margin: 0, maxWidth: '14ch', textWrap: 'balance' }}>{accent(c.enterTitle)}</h1>
             <p style={{ maxWidth: 400, fontSize: 15, lineHeight: 1.7, color: '#6a5c44', margin: '20px auto 0', padding: '0 24px' }}>{c.enterDesc}</p>
-            <div style={{ display: 'flex', gap: 14, marginTop: 34 }}>
-              <a href="#agendar" style={{ fontSize: 13, letterSpacing: '.05em', color: '#f6f2ec', background: '#2b2419', padding: '14px 26px', borderRadius: 100, textDecoration: 'none', fontWeight: 600 }}>{c.ctaBook}</a>
-              <a href="#servicios" style={{ fontSize: 13, letterSpacing: '.05em', color: '#2b2419', background: 'transparent', border: '1px solid rgba(43,36,25,.35)', padding: '14px 26px', borderRadius: 100, textDecoration: 'none', fontWeight: 500 }}>{c.ctaTreat}</a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 34 }}>
+              <a href="#agendar" style={{ fontSize: 13, letterSpacing: '.05em', color: '#f6f2ec', background: '#2b2419', padding: '14px clamp(18px,5vw,26px)', borderRadius: 100, textDecoration: 'none', fontWeight: 600 }}>{c.ctaBook}</a>
+              <a href="#servicios" style={{ fontSize: 13, letterSpacing: '.05em', color: '#2b2419', background: 'transparent', border: '1px solid rgba(43,36,25,.35)', padding: '14px clamp(18px,5vw,26px)', borderRadius: 100, textDecoration: 'none', fontWeight: 500 }}>{c.ctaTreat}</a>
             </div>
           </div>
         </div>

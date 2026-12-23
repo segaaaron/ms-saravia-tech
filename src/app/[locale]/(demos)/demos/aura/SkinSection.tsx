@@ -252,7 +252,7 @@ export default function SkinSection({ lang, treatments }: { lang: DemoLang; trea
                 <p key={i} className="sk-word" data-on={on(i)} style={{ '--n': w.length } as CSSProperties}>{w}</p>
               ))}
             </div>
-            {GOBO && <div className="sk-par" data-d="-14" aria-hidden><img className="sk-fr" src={src('au-capas-gobo')} alt="" style={{ inset: 0, mixBlendMode: 'multiply', opacity: 0.35, width: '100%', height: '100%', objectFit: 'cover' }} /></div>}
+            {GOBO && <div className="sk-par" data-d="-14" aria-hidden><img className="sk-fr" src={src('au-capas-gobo')} loading="lazy" alt="" style={{ inset: 0, mixBlendMode: 'multiply', opacity: 0.35, width: '100%', height: '100%', objectFit: 'cover' }} /></div>}
             <div ref={frameRef} className="sk-frame" style={{ aspectRatio: FRAME }}>
               {near && (
                 <div className="sk-par" data-d="10" aria-hidden>
@@ -278,7 +278,7 @@ export default function SkinSection({ lang, treatments }: { lang: DemoLang; trea
                 </div>
               )}
             </div>
-            {PRIMER_PLANO && <div className="sk-par sk-pp" data-d="26" aria-hidden><img className="sk-fr" src={src('au-capas-primer-plano')} alt="" style={{ inset: 'auto -2% -3% auto', width: 'auto', height: '82%', maxWidth: 'none' }} /></div>}
+            {PRIMER_PLANO && <div className="sk-par sk-pp" data-d="26" aria-hidden><img className="sk-fr" src={src('au-capas-primer-plano')} loading="lazy" alt="" style={{ inset: 'auto -2% -3% auto', width: 'auto', height: '82%', maxWidth: 'none' }} /></div>}
             <div className="sk-veil" aria-hidden />
           </div>
           <div ref={labelRef} className="sk-lab" data-side={side} aria-hidden>

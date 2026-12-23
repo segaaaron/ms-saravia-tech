@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import type { DemoLang } from '../types'
 import { useVisibleInterval } from '../useVisibleInterval'
-import { IMG, PRODUCTS, STR, fmt, type Product } from './data'
+import { CINTA_M, PRODUCTS, STR, cintaPhone, cintaUrl, fmt, type Product } from './data'
 import Img from './Img'
 import { useTick } from './loop'
 import MaskIcon from '../_fx/MaskIcon'
@@ -21,7 +21,6 @@ const N = PRODUCTS.length
 // Coordenadas medidas sobre el fotograma: centro de la elipse de la banda, semiejes de su línea media y ancho exterior.
 const FR = { n: 48, w: 1600, h: 860, cx: 800, cy: 352, rx: 447, ry: 165, outer: 1142, fps: 12, scroll: 24 }
 const FRAME_ORDER = [0, 24, 12, 36, 6, 18, 30, 42, ...Array.from({ length: FR.n }, (_, i) => i)].filter((v, i, a) => a.indexOf(v) === i)
-const frameUrl = (i: number) => IMG(`cinta/q-cinta-${String(i).padStart(2, '0')}`)
 const mod = (a: number, n: number) => ((a % n) + n) % n
 type Vars = CSSProperties & Record<`--${string}`, string | number>
 
@@ -72,9 +71,10 @@ export default function Hero({ lang, still, ready, onAdd }: { lang: DemoLang; st
   useEffect(() => {
     if (still) return
     let dead = false
+    const phone = cintaPhone()
     const go = () => FRAME_ORDER.forEach((i) => {
       const im = new Image()
-      im.src = frameUrl(i)
+      im.src = cintaUrl(i, phone)
       im.decode().then(() => { if (!dead) s.current.imgs[i] = im }, () => {})
     })
     const ric = 'requestIdleCallback' in window ? window.requestIdleCallback : undefined
@@ -333,7 +333,7 @@ export default function Hero({ lang, still, ready, onAdd }: { lang: DemoLang; st
         <div ref={discRef} className="qp-disc" aria-hidden>
           {/* fotograma 00 = LCP; el canvas lo reemplaza cuando hay fotogramas decodificados */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={frameUrl(0)} alt="" width={FR.w} height={FR.h} draggable={false} decoding="async" fetchPriority="high" />
+          <picture><source media={CINTA_M} srcSet={cintaUrl(0, true)} /><img src={cintaUrl(0, false)} alt="" width={FR.w} height={FR.h} draggable={false} decoding="async" fetchPriority="high" /></picture>
           <canvas ref={cvRef} />
         </div>
         <div className="qp-bags">

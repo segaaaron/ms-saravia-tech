@@ -223,3 +223,8 @@
 :where(.ti) .nf-link:hover { text-decoration: underline; }
 /* Zona táctil >= 44 px de ancho en enlaces cortos (Work, Demos) sin cambiar el aspecto */
 .desktop-nav a::before, .ft-cols ul a::before { content: ''; position: absolute; inset: 0 -6px; }
+
+/* Interiores (servicios, nearshore, blog, casos): el mismo fondo de cabecera que /work */
+#main:not(:has(.ti)) { background: radial-gradient(60% 420px at 0% 0, #eaf0fe, transparent 70%), linear-gradient(180deg, #f5f7fb, #eef2fa 460px, #f6f7fa 760px); }
+#main:not(:has(.ti)) > :is(article, div) { background: transparent !important; }
+.in-card { border: 1px solid #e1e5ee; border-radius: 16px; background: #fff; box-shadow: 0 1px 0 #fff inset, 0 18px 32px -26px rgba(17, 32, 90, 0.45); }

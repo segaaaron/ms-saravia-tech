@@ -2,7 +2,7 @@ import Link from 'next/link'
 import TrackLink from '@/components/nav/TrackLink'
 import { eventFromAttrs } from '@/lib/analytics'
 
-// CTA primario del sitio marketing: índigo sólido (#4F46E5, R2) + texto blanco (6.29:1 sobre
+// CTA primario del sitio marketing: ultramarino sólido (token indigo-600) + texto blanco (6.29:1 sobre
 // blanco). Consistente en TODAS las páginas del sitio (no aplica a los demos).
 //
 // Auditoría premium 2026-11-23 (docs/diseno/auditoria-premium-2026-11-23.md § 3/§ 5 P0-P4):
@@ -41,7 +41,7 @@ export default function CtaButton({
   const style = {
     background: 'var(--color-indigo-600)',
     color: '#FFFFFF',
-    boxShadow: '0 8px 24px -8px rgba(79,70,229,0.5)',
+    boxShadow: '0 8px 24px -8px rgba(37,72,232,0.5)',
   }
 
   if (external) {

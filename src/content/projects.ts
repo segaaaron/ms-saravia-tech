@@ -9,7 +9,7 @@ export const projects = [
     desc: 'Complete digital presence for a premium aesthetic medicine practice.',
     url: 'https://yasminmedrano.com',
     status: 'live' as const,
-    color: '#5BC0FF',
+    color: '#8FB4FF',
   },
   {
     id: 'readycv',
@@ -18,7 +18,7 @@ export const projects = [
     desc: 'AI-powered resume builder helping professionals land their dream jobs.',
     url: 'https://www.valhallaresume.com',
     status: 'live' as const,
-    color: '#C5F23A',
+    color: '#B5CBEF',
   },
   {
     id: 'nova',
@@ -27,7 +27,7 @@ export const projects = [
     desc: 'Smart nutrition tracking powered by AI. Coming soon.',
     url: null,
     status: 'soon' as const,
-    color: '#FF6A3D',
+    color: '#A9B6F7',
   },
 ] as const
 

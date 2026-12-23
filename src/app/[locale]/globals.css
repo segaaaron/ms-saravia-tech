@@ -12,23 +12,24 @@
   --color-white: #FFFFFF;        /* paneles, marcos, sección alterna */
 
   /* Texto */
-  --color-ink-900: #1B1940;      /* texto principal, nunca fondo */
-  --color-ink-600: #4A4766;      /* único texto secundario */
-  --color-ink-400: #7C7898;      /* solo borde de control (>=3:1). Nunca texto */
+  --color-ink-900: #11151C;      /* texto principal, nunca fondo */
+  --color-ink-600: #566070;      /* único texto secundario */
+  --color-ink-400: #737D90;      /* solo borde de control (>=3:1). Nunca texto */
 
   /* Acción y marca (R2) */
-  --color-indigo-600: #4F46E5;
-  --color-indigo-700: #4338CA;
-  --color-indigo-800: #3730A3;
+  /* Ultramarino de la portada (`--blue` de chrome.css); el nombre del token se conserva */
+  --color-indigo-600: #2548E8;
+  --color-indigo-700: #1A36B8;
+  --color-indigo-800: #142A91;
 
   /* Acento firma del hero */
-  --color-lime-400: #C5F23A;
+  --color-lime-400: #B5CBEF;
 
-  /* Colores de servicio */
-  --color-sky-400: #5BC0FF;  --color-sky-800: #075985;  --color-sky-100: #DFF3FF;
-  --color-coral-500: #FF6A3D; --color-coral-700: #B4380F; --color-coral-100: #FFE5DC;
-  --color-lime-800: #3F6212;  --color-lime-100: #F0FCCB;
-  --color-sun-400: #FFC83D;  --color-sun-800: #92400E;  --color-sun-100: #FFF2CC;
+  /* Colores de servicio: una sola familia, titanio y ultramarino */
+  --color-sky-400: #8FB4FF;  --color-sky-800: #075985;  --color-sky-100: #E8F0FF;
+  --color-coral-500: #A9B6F7; --color-coral-700: #B4380F; --color-coral-100: #ECEFFE;
+  --color-lime-800: #3F6212;  --color-lime-100: #EAF1FB;
+  --color-sun-400: #C5D0E2;  --color-sun-800: #92400E;  --color-sun-100: #EDF1F8;
 
   /* Estado */
   --color-error-700: #B42318; --color-error-100: #FDE8E6;
@@ -76,7 +77,7 @@ body {
 }
 
 ::selection {
-  background: rgba(79,70,229,0.2);
+  background: rgba(37,72,232,0.2);
   color: var(--color-ink-900);
 }
 
@@ -99,8 +100,8 @@ body {
    encima). Sin regla: propuesta a validar sobre captura, dentro del rango 560-600 que pide la
    auditoría. */
 .font-display-xl { font-family: var(--font-display); font-variation-settings: "wdth" 120, "wght" 640; letter-spacing: -0.035em; line-height: 1; }
-.font-display-l { font-family: var(--font-display); font-variation-settings: "wdth" 120, "wght" 600; letter-spacing: -0.03em; line-height: 1.05; }
-.font-display-m { font-family: var(--font-display); font-variation-settings: "wdth" 118, "wght" 600; letter-spacing: -0.02em; line-height: 1.1; }
+.font-display-l { font-family: var(--font-space, var(--font-display)); font-weight: 600; text-wrap: balance; font-variation-settings: "wdth" 120, "wght" 600; letter-spacing: -0.03em; line-height: 1.05; }
+.font-display-m { font-family: var(--font-space, var(--font-display)); font-weight: 600; font-variation-settings: "wdth" 118, "wght" 600; letter-spacing: -0.02em; line-height: 1.1; }
 
 /* Capa de microinteracción (auditoría P4 § 14): curva y duraciones medidas en Stripe
    (cubic-bezier(.25,1,.5,1), 300ms) — docs/diseno/auditoria-premium-2026-11-23.md fila "Capa de

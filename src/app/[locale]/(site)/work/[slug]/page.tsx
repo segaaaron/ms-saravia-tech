@@ -5,6 +5,9 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { ArrowLeft, Check } from 'lucide-react'
 import Image from 'next/image'
+import valhalla from '@/assets/home/work-valhalla.webp'
+import valhallaEn from '@/assets/home/work-valhalla-en.webp'
+import yasmin from '@/assets/home/work-yasmin.webp'
 import CtaButton from '@/components/ui/CtaButton'
 import { getCaseStudyPage, getProjectForCaseStudy } from '@/content/seo'
 import { buildAlternates, buildOpenGraph, localizedUrl } from '@/lib/seo'
@@ -93,11 +96,8 @@ export default async function CaseStudyPage({
   }
 
   const workBase = locale === 'es' ? '/es/work' : '/work'
-  const SHOT: Record<string, string> = {
-    'yasmin-medrano': '/showcase/thumbs/yasmin-medrano.webp',
-    'valhalla-resume': '/showcase/thumbs/valhalla-resume.webp',
-  }
-  const shot = SHOT[slug]
+  // Las mismas capturas grandes de la portada: el marco ocupa hasta 960 px.
+  const shot = { 'yasmin-medrano': yasmin, 'valhalla-resume': locale === 'en' ? valhallaEn : valhalla }[slug]
 
   return (
     <>
@@ -114,15 +114,15 @@ export default async function CaseStudyPage({
 
       {/* Banda de cabecera: altura fija 40vh (no a sangre toda la pantalla, para que
           reto/solución/resultados no queden bajo el pliegue — spec § 7 "/work/[slug]"). */}
-      <header className="flex flex-col items-start justify-center px-4 sm:px-6 lg:px-8 h-[40vh] min-h-[280px]" style={{ background: accent }}>
-        <div className="mx-auto w-full max-w-4xl space-y-4">
+      <header className="flex flex-col items-start justify-center px-4 sm:px-6 lg:px-8 min-h-[300px] py-12" style={{ background: `linear-gradient(160deg, ${accent}, #EEF2FA)` }}>
+        <div className="mx-auto w-full max-w-5xl lg:px-8 space-y-4">
           <span className="text-sm font-semibold" style={{ color: 'var(--color-ink-900)' }}>{project.category}</span>
           <h1 className="font-display-l text-4xl sm:text-5xl" style={{ color: 'var(--color-ink-900)' }}>{project.title}</h1>
           <p className="max-w-2xl text-lg leading-[1.6]" style={{ color: 'var(--color-ink-900)' }}>{project.desc}</p>
         </div>
       </header>
 
-      <article className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pb-24 pt-10" style={{ background: 'var(--color-porcelain)' }}>
+      <article className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pb-24 pt-10" style={{ background: 'var(--color-porcelain)' }}>
         {/* Hechos como <dl> semántico (spec § 7: alcance, año, estado) */}
         <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <div className="flex items-baseline gap-2">
@@ -168,15 +168,10 @@ export default async function CaseStudyPage({
                   {tCase('visitSite')}
                 </span>
               </div>
-              <div className="relative flex h-48 items-center justify-center overflow-hidden sm:h-60" style={{ background: accent }}>
+              <div className="case-shot relative flex aspect-[16/10] items-center justify-center overflow-hidden" style={{ background: accent }}>
                 {shot ? (
-                  // object-contain, no object-cover: un marco de altura fija (192-240px) cortaba
-                  // el titular de la captura a mitad de palabra con cover+top (revisor-ui D1,
-                  // auditoría premium 2026-11-23). contain + el mismo `accent` de fondo que ya
-                  // tenía el contenedor muestra la captura entera, con barras del color de marca
-                  // a los lados en vez de perder texto — válido para cualquier captura futura,
-                  // no solo esta imagen.
-                  <Image src={shot} alt="" aria-hidden fill sizes="(max-width: 1024px) 100vw, 896px" className="object-contain" />
+                  // El marco tiene la proporción de las capturas (16:10): se ven enteras y sin franjas laterales.
+                  <Image src={shot} alt="" aria-hidden fill sizes="(max-width: 1024px) 100vw, 960px" className="object-cover object-top" />
                 ) : (
                   <span className="font-display-l text-2xl sm:text-3xl" style={{ color: 'var(--color-ink-900)' }}>{project.title}</span>
                 )}
@@ -204,7 +199,7 @@ export default async function CaseStudyPage({
             <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {highlights.map((h) => (
                 <li key={h} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(79,70,229,0.1)', border: '1px solid var(--color-indigo-600)' }}>
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(37,72,232,0.1)', border: '1px solid var(--color-indigo-600)' }}>
                     <Check size={12} style={{ color: 'var(--color-indigo-600)' }} aria-hidden="true" />
                   </span>
                   <span className="text-[15px] leading-[1.6]" style={{ color: 'var(--color-ink-900)' }}>{h}</span>

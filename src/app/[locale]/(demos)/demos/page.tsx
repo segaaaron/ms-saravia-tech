@@ -229,7 +229,7 @@ export default async function DemosGallery({ params }: { params: Promise<{ local
 
       <style>{`
         .gal{min-height:100vh;color:#EAF0F7;font-family:var(--font-inter-demo),system-ui,sans-serif;padding:clamp(32px,4vw,56px) clamp(20px,5vw,64px) clamp(56px,8vw,112px);overflow-x:clip;
-          background:radial-gradient(60rem 38rem at 12% -8%,rgba(79,70,229,.22),transparent 60%),radial-gradient(50rem 34rem at 92% 8%,rgba(0,229,255,.12),transparent 60%),radial-gradient(48rem 30rem at 50% 118%,rgba(79,70,229,.16),transparent 62%),#060810}
+          background:radial-gradient(60rem 38rem at 12% -8%,rgba(37,72,232,.22),transparent 60%),radial-gradient(50rem 34rem at 92% 8%,rgba(0,229,255,.12),transparent 60%),radial-gradient(48rem 30rem at 50% 118%,rgba(79,70,229,.16),transparent 62%),#060810}
         .gal{position:relative;isolation:isolate}
         .gal::before{content:"";position:absolute;inset:0 0 auto;height:120vh;z-index:-1;pointer-events:none;background:url(/demos/galeria/gl-fondo-atmosfera-d.webp) center top/cover no-repeat;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
         @media (max-width:667px){.gal::before{background-image:url(/demos/galeria/gl-fondo-atmosfera-m.webp)}}
@@ -250,7 +250,7 @@ export default async function DemosGallery({ params }: { params: Promise<{ local
         .gal-foot-cta{display:flex;gap:12px;flex-wrap:wrap}
         .gal-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#EAF0F7;font:600 14px var(--font-manrope),sans-serif;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s}
         .gal-btn:hover{border-color:#EAF0F7}
-        .gal-btn-p{background:#4F46E5;border-color:#4F46E5}.gal-btn-p:hover{background:#6258f0;border-color:#6258f0}
+        .gal-btn-p{background:#2548E8;border-color:#2548E8}.gal-btn-p:hover{background:#6258f0;border-color:#6258f0}
         .gal-btn:focus-visible{outline:2px solid #00E5FF;outline-offset:3px}
         .gal-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,2.4vw,32px)}
         @media (min-width:640px){.gal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gal-grid>a:last-child{grid-column:span 2}}

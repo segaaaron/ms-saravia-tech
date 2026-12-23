@@ -147,7 +147,7 @@ export default async function NearshorePage({
                   <th
                     scope="col"
                     className="p-4 font-display-m text-sm"
-                    style={{ color: 'var(--color-indigo-700)', background: 'rgba(79,70,229,0.06)', borderLeft: '2px solid var(--color-indigo-600)' }}
+                    style={{ color: 'var(--color-indigo-700)', background: 'rgba(37,72,232,0.06)', borderLeft: '2px solid var(--color-indigo-600)' }}
                   >
                     {cols.nearshore}
                   </th>
@@ -161,7 +161,7 @@ export default async function NearshorePage({
                     <th scope="row" className="p-4 align-top font-medium" style={{ color: 'var(--color-ink-900)' }}>{row.label}</th>
                     <td
                       className="p-4 align-top"
-                      style={{ color: 'var(--color-ink-900)', background: 'rgba(79,70,229,0.04)', borderLeft: '2px solid var(--color-indigo-600)' }}
+                      style={{ color: 'var(--color-ink-900)', background: 'rgba(37,72,232,0.04)', borderLeft: '2px solid var(--color-indigo-600)' }}
                     >
                       {row.nearshore}
                     </td>
@@ -226,7 +226,7 @@ export default async function NearshorePage({
           <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {trust.map((item) => (
               <li key={item.title} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(79,70,229,0.1)', border: '1px solid var(--color-indigo-600)' }}>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(37,72,232,0.1)', border: '1px solid var(--color-indigo-600)' }}>
                   <Check size={12} style={{ color: 'var(--color-indigo-600)' }} aria-hidden="true" />
                 </span>
                 <div>
